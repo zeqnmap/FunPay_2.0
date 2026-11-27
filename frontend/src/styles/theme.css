@@ -1,0 +1,16 @@
+:root {
+  color-scheme: dark;
+  font: 16px/1.5 system-ui, sans-serif;
+  background: #08090c;
+  color: #f4f5fa;
+  --canvas: #08090c;
+  --surface: #101116;
+  --raised: #181a21;
+  --ink: #f4f5fa;
+  --muted: #a5a9b8;
+  --line: #292c37;
+  --accent: #a9b5ff;
+  --focus: #98b2ff;
+  --gutter: clamp(18px, 4vw, 64px);
+  --shell: 1440px;
+}

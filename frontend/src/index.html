@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Объявления · FunPay 2.0</title>
+  <link rel="stylesheet" href="/styles/main.css">
+  <script type="module" src="/main.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" aria-label="FunPay 2.0">
+        <span class="brand-mark" aria-hidden="true"></span>FunPay <small>2.0</small>
+      </a>
+      <span class="mode">Демо-режим</span>
+    </div>
+  </header>
+  <main>
+    <header class="page-header">
+      <div class="hero-copy">
+        <p class="section-label">Кабинет продавца</p>
+        <h1>Мои объявления</h1>
+        <p>Найдите нужные товары и поднимите их одним действием.</p>
+      </div>
+      <div class="hero-field" aria-hidden="true"></div>
+    </header>
+    <section class="panel" aria-labelledby="listing-heading">
+      <div class="panel-heading">
+        <h2 id="listing-heading">Список объявлений</h2>
+        <span id="result-count" class="count"></span>
+      </div>
+      <div class="filters">
+        <label class="search">Поиск
+          <input id="search" type="search" placeholder="Название объявления">
+        </label>
+        <label>Категория
+          <select id="category">
+            <option value="">Все категории</option>
+            <option>Цифровые товары</option>
+            <option>Подписки</option>
+            <option>Услуги</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <label class="checkbox-label"><input id="select-all" type="checkbox"> Выбрать по фильтру</label>
+        <button id="promote" type="button" disabled>Поднять выбранные</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col"><span class="sr-only">Выбор</span></th><th scope="col">Объявление</th><th scope="col">Категория</th><th scope="col">Цена</th><th scope="col">Поднятие</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty" hidden>По этому фильтру ничего не найдено.</p>
+    </section>
+    <p id="feedback" class="feedback" role="status"></p>
+  </main>
+</body>
+</html>
