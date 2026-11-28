@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { catalogReveal, letterOffset } from '../src/features/marketplace/intro-motion.mjs';
+import { catalogPreview, letterOffset } from '../src/features/marketplace/intro-motion.mjs';
 
 test('all letters start above the mask and end on the same baseline', () => {
   for (let index = 0; index < 12; index += 1) {
@@ -18,10 +18,14 @@ test('the reveal staggers letters in reading order and follows scroll in both di
   assert.ok(letterOffset(0.6, 4, 12) < middle);
 });
 
-test('the catalog fades in while the final letters are still descending', () => {
-  assert.equal(catalogReveal(0.65), 0);
-  assert.ok(catalogReveal(0.8) > 0.2);
-  assert.ok(catalogReveal(0.9) < catalogReveal(0.95));
+test('the catalog starts opening with the first letter and finishes with the last', () => {
+  const initial = catalogPreview(0, 300);
+  const early = catalogPreview(0.1, 300);
+
+  assert.deepEqual(initial, { offset: 300, opacity: 0.46 });
+  assert.ok(early.offset < initial.offset);
+  assert.ok(early.opacity > initial.opacity);
+  assert.ok(letterOffset(0.1, 0, 12) < letterOffset(0, 0, 12));
   assert.ok(letterOffset(0.9, 11, 12) > 0);
-  assert.equal(catalogReveal(1), 1);
+  assert.deepEqual(catalogPreview(1, 300), { offset: 0, opacity: 1 });
 });
