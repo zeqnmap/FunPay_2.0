@@ -29,8 +29,19 @@ input::placeholder { color: var(--muted); }
 select { padding: 7px; font-size: .875rem; }
 .game-list { display: grid; gap: 4px; margin-top: 13px; color: var(--muted); font-size: .875rem; }
 .game-list button { display: flex; align-items: center; gap: 9px; padding: 8px; text-align: left; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 8px; }
-.game-list button:hover, .offer:hover { background: var(--surface); color: var(--ink); }
-.game-list button[aria-pressed="true"], .offer[aria-pressed="true"] { color: var(--ink); background: #201c36; border-color: #5e608e; }
+.game-list button[aria-pressed="false"]:hover, .offer[aria-pressed="false"]:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.game-list button[aria-pressed="true"] .game-name,
+.offer[aria-pressed="true"] .offer-copy strong {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .3em;
+}
 .game-mark, .tile { flex: none; display: grid; place-items: center; color: var(--accent); background: #211e38; border: 1px solid #444961; font-weight: 700; }
 .game-mark { width: 28px; height: 28px; border-radius: 6px; font-size: .75rem; }
 .tile { width: 40px; height: 40px; border-radius: 8px; font-size: .875rem; }
