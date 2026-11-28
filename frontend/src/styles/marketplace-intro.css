@@ -1,41 +1,18 @@
 .marketplace {
   container-type: inline-size;
-  --intro-height: 60px;
   position: relative;
   overflow-anchor: none;
 }
 
-.intro-heading {
-  position: sticky;
-  z-index: 2;
-  top: 0;
-  display: flex;
-  align-items: flex-start;
-  block-size: var(--intro-height);
-  padding-block-start: 10px;
-  border-bottom: 1px solid var(--line);
-  background: var(--canvas);
-}
-
-.intro-title {
-  margin: 0;
-  font-size: clamp(1.3rem, 4cqi, 1.75rem);
-  font-weight: 800;
-  line-height: 1.32;
-  letter-spacing: -.045em;
-  white-space: nowrap;
-  transform-origin: top left;
-}
-
 #market-catalog,
 #market-catalog :is(button, input, select) {
-  scroll-margin-top: calc(var(--intro-height) + 12px);
+  scroll-margin-top: calc(var(--topbar-height) + 12px);
 }
 
 .scroll-cue { display: none; }
 
 .marketplace .market {
-  min-block-size: calc(100dvh - var(--intro-height));
+  min-block-size: calc(100dvh - var(--topbar-height));
 }
 
 @media (prefers-reduced-motion: no-preference) {
