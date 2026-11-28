@@ -1,4 +1,4 @@
-import { catalogPreview, letterOffset } from './intro-motion.mjs';
+import { catalogPreview, foldProgress, introDuration, letterOffset, openingProgress } from './intro-motion.mjs';
 
 const marketplace = document.querySelector('.marketplace');
 const title = marketplace.querySelector('.intro-title');
@@ -21,138 +21,111 @@ const glyphs = Array.from(titleText, (character) => {
 });
 letters.append(...glyphs);
 
+const introStorageKey = 'marketplace-intro-completed';
 let frame = null;
-let distance = 1;
-let previewOffset = 0;
-let shownProgress = 0;
-let previousFrame = null;
-let reachedEnd = false;
-let locked = false;
+let geometry;
+let startedAt = null;
+
+function hasSeenIntro() {
+  try {
+    return sessionStorage.getItem(introStorageKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function rememberIntro() {
+  try {
+    sessionStorage.setItem(introStorageKey, '1');
+  } catch {
+    // The intro still works when browser storage is disabled.
+  }
+}
 
 function measure() {
-  distance = topbar.offsetHeight + space.offsetHeight;
   const viewportHeight = window.innerHeight;
-  const previewHeight = Math.min(108, Math.max(72, viewportHeight * 0.12));
-  previewOffset = viewportHeight - previewHeight - distance - heading.offsetHeight;
+  const previewHeight = Math.min(144, Math.max(66, viewportHeight * 0.14));
+  const catalogTop = catalog.offsetTop + marketplace.getBoundingClientRect().top + window.scrollY;
+  const expandedScale = Math.max(1, Math.min(
+    heading.clientWidth * 0.94 / title.offsetWidth,
+    viewportHeight * 0.27 / (title.offsetHeight * 1.27),
+    6.2,
+  ));
+  const expandedY = Math.min(68, viewportHeight * 0.08);
+  const expandedHeight = title.offsetHeight * expandedScale * 1.27;
 
-  letters.style.removeProperty('font-size');
-  const available = heading.clientWidth;
-  const required = letters.getBoundingClientRect().width;
-  if (required > available) {
-    const fontSize = Number.parseFloat(getComputedStyle(title).fontSize);
-    letters.style.fontSize = `${fontSize * (available - 2) / required}px`;
-  }
-
-  scheduleDraw();
+  geometry = {
+    expandedScale,
+    expandedX: Math.max(0, (heading.clientWidth - title.offsetWidth * expandedScale) / 2),
+    expandedY,
+    scrollDistance: topbar.offsetHeight,
+    previewOffset: viewportHeight - previewHeight - catalogTop,
+    titleClearance: Math.max(0, expandedY + expandedHeight - heading.offsetHeight + 16),
+  };
 }
 
-function scrollProgress() {
-  return Math.min(1, Math.max(0, window.scrollY / distance));
-}
+function draw(elapsed) {
+  const opening = openingProgress(elapsed);
+  const fold = foldProgress(elapsed);
+  const expanded = 1 - fold;
+  const x = geometry.expandedX * expanded;
+  const y = geometry.expandedY * expanded;
+  const scaleX = 1 + (geometry.expandedScale - 1) * expanded;
+  const scaleY = 1 + (geometry.expandedScale * 1.27 - 1) * expanded;
+  title.style.transform = `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})`;
 
-function draw(progress) {
-  space.style.setProperty('--intro-progress', progress);
-  const scrollOffset = Math.min(distance, Math.max(0, window.scrollY));
-  const preview = catalogPreview(progress, previewOffset + scrollOffset);
-  catalog.style.setProperty('--catalog-offset', `${preview.offset}px`);
-  catalog.style.setProperty('--catalog-opacity', String(preview.opacity));
-  catalog.inert = progress < 0.25;
   glyphs.forEach((glyph, index) => {
-    const offset = letterOffset(progress, index, glyphs.length);
+    const offset = letterOffset(opening, index, glyphs.length);
     glyph.style.transform = `translateY(-${offset}%)`;
   });
+
+  space.style.setProperty('--intro-progress', opening);
+  const preview = catalogPreview(opening, geometry.previewOffset);
+  const catalogOffset = (preview.offset + geometry.titleClearance * opening) * expanded;
+  catalog.style.setProperty('--catalog-offset', `${catalogOffset}px`);
+  catalog.style.setProperty('--catalog-opacity', String(preview.opacity));
+  catalog.inert = opening < 0.25;
+
+  window.scrollTo({ top: geometry.scrollDistance * fold, behavior: 'instant' });
+}
+
+function finishIntro() {
+  window.removeEventListener('resize', measure);
+  motion.removeEventListener('change', updateMotion);
+  if (frame !== null) cancelAnimationFrame(frame);
+  frame = null;
+
+  marketplace.classList.remove('has-intro');
+  title.style.removeProperty('transform');
+  for (const glyph of glyphs) glyph.style.removeProperty('transform');
+  catalog.inert = false;
 }
 
 function animate(timestamp) {
   frame = null;
-  const currentProgress = scrollProgress();
-  reachedEnd ||= currentProgress === 1;
-  const target = reachedEnd ? 1 : currentProgress;
-  const elapsed = previousFrame === null ? 16 : timestamp - previousFrame;
-  const difference = target - shownProgress;
-  const atTarget = Math.abs(difference) < 0.001;
-  shownProgress = atTarget ? target : shownProgress + difference * (1 - Math.exp(-elapsed / 54));
-  draw(shownProgress);
+  startedAt ??= timestamp;
+  const elapsed = timestamp - startedAt;
+  draw(elapsed);
 
-  previousFrame = atTarget ? null : timestamp;
-  if (shownProgress === 1) {
-    lockIntro();
-  } else if (!atTarget) {
-    scheduleDraw();
+  if (elapsed >= introDuration) {
+    rememberIntro();
+    finishIntro();
+  } else {
+    frame = requestAnimationFrame(animate);
   }
-}
-
-function scheduleDraw() {
-  if (frame === null) frame = requestAnimationFrame(animate);
-}
-
-function drawImmediately() {
-  if (frame !== null) cancelAnimationFrame(frame);
-  frame = null;
-  previousFrame = null;
-  shownProgress = scrollProgress();
-  draw(shownProgress);
-  if (shownProgress === 1) lockIntro();
-}
-
-function stopTracking() {
-  window.removeEventListener('scroll', scheduleDraw);
-  window.removeEventListener('resize', measure);
-  window.removeEventListener('pageshow', scheduleDraw);
-  if (frame !== null) cancelAnimationFrame(frame);
-  frame = null;
-}
-
-function lockIntro() {
-  locked = true;
-  stopTracking();
-  const overflowScroll = Math.max(0, window.scrollY - distance);
-  const before = title.getBoundingClientRect();
-
-  marketplace.classList.remove('has-intro');
-  catalog.inert = false;
-  marketplace.classList.add('intro-locked');
-  title.removeAttribute('aria-label');
-  title.textContent = titleText;
-  window.scrollTo({ top: topbar.offsetHeight + overflowScroll, behavior: 'instant' });
-
-  const after = title.getBoundingClientRect();
-  const deltaX = before.left - after.left;
-  const deltaY = before.top - after.top;
-  const scaleX = before.width / after.width;
-  const scaleY = before.height / after.height;
-  title.animate(
-    [
-      { transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})` },
-      { transform: 'translate(0, 0) scale(1)' },
-    ],
-    { duration: 540, easing: 'cubic-bezier(.36, 0, .24, 1)' },
-  );
 }
 
 function updateMotion() {
-  if (locked) return;
-
-  if (motion.matches) {
-    marketplace.classList.add('has-intro');
-    title.setAttribute('aria-label', titleText);
-    title.replaceChildren(letters);
-    measure();
-    drawImmediately();
-    if (locked) return;
-    window.addEventListener('scroll', scheduleDraw, { passive: true });
-    window.addEventListener('resize', measure);
-    window.addEventListener('pageshow', scheduleDraw);
-    return;
-  }
-
-  stopTracking();
-  reachedEnd = false;
-  marketplace.classList.remove('has-intro');
-  catalog.inert = false;
-  title.removeAttribute('aria-label');
-  title.textContent = titleText;
+  if (!motion.matches) finishIntro();
 }
 
-motion.addEventListener('change', updateMotion);
-updateMotion();
+if (motion.matches && !hasSeenIntro() && window.scrollY === 0) {
+  marketplace.classList.add('has-intro');
+  title.setAttribute('aria-label', titleText);
+  title.replaceChildren(letters);
+  measure();
+  draw(0);
+  window.addEventListener('resize', measure);
+  motion.addEventListener('change', updateMotion);
+  frame = requestAnimationFrame(animate);
+}

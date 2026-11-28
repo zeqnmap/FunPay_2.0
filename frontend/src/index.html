@@ -24,11 +24,19 @@
       <div class="scroll-cue"><span></span></div>
     </div>
     <div class="market" id="market-catalog">
-      <aside class="games" aria-labelledby="games-heading">
-        <h2 id="games-heading">Игры</h2>
-        <input id="game-search" type="search" aria-label="Найти игру" placeholder="Найти игру">
-        <div id="game-list" class="game-list"></div>
-      </aside>
+      <div class="catalog-drawer">
+        <button class="catalog-toggle" type="button" aria-label="Каталог игр" aria-expanded="false" aria-controls="games-panel">
+          <span class="catalog-toggle-label" aria-hidden="true">
+            <span>К</span><span>А</span><span>Т</span><span>А</span><span>Л</span><span>О</span><span>Г</span>
+          </span>
+          <span class="catalog-toggle-chevron" aria-hidden="true"></span>
+        </button>
+        <aside id="games-panel" class="games" aria-labelledby="games-heading" inert>
+          <h2 id="games-heading">Игры</h2>
+          <input id="game-search" type="search" aria-label="Найти игру" placeholder="Найти игру">
+          <div id="game-list" class="game-list"></div>
+        </aside>
+      </div>
 
       <section class="catalog" aria-labelledby="catalog-heading">
         <header class="catalog-heading">
