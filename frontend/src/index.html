@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Marketplace</title>
-  <link rel="preload" href="/fonts/roboto-condensed-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/roboto-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/marketplace.css">
   <script type="module" src="/features/marketplace/page.mjs"></script>
   <script type="module" src="/features/marketplace/intro.mjs"></script>
@@ -62,7 +62,10 @@
               <span class="catalog-menu-icon" aria-hidden="true"></span>
               <span class="catalog-toggle-label">КАТАЛОГ</span>
             </button>
-            <input class="offer-search" id="offer-search" type="search" aria-label="поиск предложений" placeholder="ПОИСК ПРЕДЛОЖЕНИЙ">
+            <div class="offer-search-field">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input class="offer-search" id="offer-search" type="search" aria-label="поиск предложений" placeholder="ПОИСК ПРЕДЛОЖЕНИЙ">
+            </div>
           </div>
           <div class="game-cards" id="game-cards" role="group" aria-label="Выбор игры"></div>
           <div class="results-heading"><h2 id="offers-heading">Предложения</h2><span id="offer-count" role="status"></span></div>

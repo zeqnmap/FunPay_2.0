@@ -37,7 +37,7 @@
   min-block-size: 42px;
   padding: 7px clamp(6px, 1.1vw, 14px);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--muted);
   font-size: clamp(.875rem, 1.3vw, 1rem);
@@ -68,6 +68,7 @@
   list-style: none;
   border: 1px solid var(--line);
   border-radius: 50%;
+  background: var(--raised);
   color: var(--muted);
   cursor: pointer;
 }
@@ -77,6 +78,18 @@
 .header-popover summary:hover, .header-popover[open] summary {
   color: var(--ink);
   background: var(--surface);
+}
+
+.header-popover:has(.account-icon) summary {
+  border-color: #62568b;
+  background: #30274e;
+  color: var(--lilac-light);
+  box-shadow: 0 3px 0 #141022;
+}
+
+.header-popover:has(.account-icon) summary:hover,
+.header-popover[open]:has(.account-icon) summary {
+  background: #463969;
 }
 
 .account-icon {
@@ -91,7 +104,7 @@
   position: absolute;
   inset-inline: 0;
   margin-inline: auto;
-  border: 1px solid currentColor;
+  background: currentColor;
 }
 
 .account-icon::before {
@@ -115,7 +128,7 @@
   inline-size: min(240px, calc(100vw - 90px));
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 18px;
   background: var(--surface);
   box-shadow: 0 12px 30px #0008;
 }
