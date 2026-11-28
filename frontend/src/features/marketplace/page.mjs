@@ -36,7 +36,10 @@ function renderGames() {
     tile.setAttribute('aria-hidden', 'true');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(id === activeGame));
-    button.append(tile, title);
+    const label = document.createElement('span');
+    label.className = 'game-name';
+    label.textContent = title;
+    button.append(tile, label);
     button.addEventListener('click', () => {
       activeGame = id;
       for (const item of gameList.children) {
