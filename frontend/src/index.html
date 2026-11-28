@@ -3,59 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Объявления · FunPay 2.0</title>
-  <link rel="stylesheet" href="/styles/main.css">
-  <script type="module" src="/main.mjs"></script>
+  <title>Маркетплейс · FunPay 2.0</title>
+  <link rel="stylesheet" href="/styles/marketplace.css">
+  <script type="module" src="/features/marketplace/page.mjs"></script>
+  <script type="module" src="/features/marketplace/intro.mjs"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#" aria-label="FunPay 2.0">
-        <span class="brand-mark" aria-hidden="true"></span>FunPay <small>2.0</small>
-      </a>
-      <span class="mode">Демо-режим</span>
+    <div class="shell topbar-inner">
+      <a class="brand" href="/" aria-label="FunPay 2.0"><span class="brand-mark" aria-hidden="true"></span>FunPay <small>2.0</small></a>
+      <span class="demo">Демо</span>
     </div>
   </header>
-  <main>
-    <header class="page-header">
-      <div class="hero-copy">
-        <p class="section-label">Кабинет продавца</p>
-        <h1>Мои объявления</h1>
-        <p>Найдите нужные товары и поднимите их одним действием.</p>
-      </div>
-      <div class="hero-field" aria-hidden="true"></div>
-    </header>
-    <section class="panel" aria-labelledby="listing-heading">
-      <div class="panel-heading">
-        <h2 id="listing-heading">Список объявлений</h2>
-        <span id="result-count" class="count"></span>
-      </div>
-      <div class="filters">
-        <label class="search">Поиск
-          <input id="search" type="search" placeholder="Название объявления">
-        </label>
-        <label>Категория
-          <select id="category">
-            <option value="">Все категории</option>
-            <option>Цифровые товары</option>
-            <option>Подписки</option>
-            <option>Услуги</option>
+
+  <main class="shell marketplace">
+    <div class="intro-heading">
+      <h1 class="intro-title">Маркетплейс</h1>
+    </div>
+    <div class="intro-space" aria-hidden="true">
+      <div class="scroll-cue"><span></span></div>
+    </div>
+    <div class="market" id="market-catalog">
+      <aside class="games" aria-labelledby="games-heading">
+        <h2 id="games-heading">Игры</h2>
+        <input id="game-search" type="search" aria-label="Найти игру" placeholder="Найти игру">
+        <div id="game-list" class="game-list"></div>
+      </aside>
+
+      <section class="catalog" aria-labelledby="catalog-heading">
+        <header class="catalog-heading">
+          <h2 id="catalog-heading">Каталог</h2>
+          <p>Аккаунты, цифровые товары и игровые услуги</p>
+        </header>
+        <input id="offer-search" type="search" aria-label="Поиск предложений" placeholder="Поиск предложений">
+        <div class="filters">
+          <select id="region" aria-label="Регион">
+            <option value="">Все регионы</option>
+            <option value="EU">Европа</option>
+            <option value="ASIA">Азия</option>
+            <option value="GLOBAL">Весь мир</option>
           </select>
-        </label>
-      </div>
-      <div class="actions">
-        <label class="checkbox-label"><input id="select-all" type="checkbox"> Выбрать по фильтру</label>
-        <button id="promote" type="button" disabled>Поднять выбранные</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col"><span class="sr-only">Выбор</span></th><th scope="col">Объявление</th><th scope="col">Категория</th><th scope="col">Цена</th><th scope="col">Поднятие</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
-      <p id="empty" class="empty" hidden>По этому фильтру ничего не найдено.</p>
-    </section>
-    <p id="feedback" class="feedback" role="status"></p>
+          <select id="delivery" aria-label="Получение">
+            <option value="">Любая выдача</option>
+            <option value="auto">Автовыдача</option>
+            <option value="manual">Ручная выдача</option>
+          </select>
+          <select id="sort" aria-label="Порядок предложений">
+            <option value="featured">По умолчанию</option>
+            <option value="price-asc">Сначала дешевле</option>
+            <option value="price-desc">Сначала дороже</option>
+          </select>
+        </div>
+        <div class="results-heading"><h2>Предложения</h2><span id="offer-count" role="status"></span></div>
+        <ul id="offers" class="offers"></ul>
+        <p id="no-offers" class="muted" hidden>По этим фильтрам ничего не найдено.</p>
+      </section>
+
+      <section class="details" aria-labelledby="details-heading">
+        <h2 id="details-heading">Карточка товара</h2>
+        <div id="offer-details"></div>
+      </section>
+    </div>
   </main>
+
+  <template id="offer-template">
+    <li><button class="offer" type="button" aria-pressed="false">
+      <span class="tile" aria-hidden="true"></span>
+      <span class="offer-copy"><strong></strong><small></small></span>
+      <span class="offer-price"></span>
+    </button></li>
+  </template>
+  <template id="details-template">
+    <div class="detail-art" aria-hidden="true">
+      <span class="detail-mark"></span>
+      <div class="detail-sculpture"><i></i><i></i><i></i></div>
+    </div>
+    <div class="detail-body">
+      <p class="detail-meta muted"></p>
+      <h3></h3>
+      <div class="price-block"><strong></strong><button class="buy" type="button">Купить</button></div>
+      <p class="purchase-feedback muted" role="status"></p>
+      <dl class="specs"></dl>
+      <h4>Описание</h4>
+      <p class="description muted"></p>
+    </div>
+  </template>
 </body>
 </html>
