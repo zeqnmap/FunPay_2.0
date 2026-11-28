@@ -62,7 +62,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .intro-heading {
-    transition: block-size 360ms cubic-bezier(.22, 1, .36, 1);
+    transition: block-size 540ms cubic-bezier(.36, 0, .24, 1);
   }
 }
 
@@ -118,11 +118,9 @@
 
   .has-intro .market {
     min-block-size: calc(100dvh - var(--intro-height));
-    opacity: var(--catalog-reveal, 0);
-    translate: 0 calc(18px * (1 - var(--catalog-reveal, 0)));
+    opacity: var(--catalog-opacity, 0);
+    translate: 0 var(--catalog-offset, 0px);
   }
-
-  .has-intro:not(.intro-catalog-visible) .market { visibility: hidden; }
 
   .intro-letters {
     display: flex;

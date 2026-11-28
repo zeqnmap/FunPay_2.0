@@ -5,8 +5,9 @@ export function letterOffset(progress, index, letterCount) {
   return 112 * (1 - eased);
 }
 
-export function catalogReveal(progress) {
-  const revealStart = 0.69;
-  const phase = Math.max(0, Math.min(1, (progress - revealStart) / (1 - revealStart)));
-  return phase * phase * (3 - 2 * phase);
+export function catalogPreview(progress, distanceFromPreview) {
+  return {
+    offset: distanceFromPreview * (1 - progress),
+    opacity: 0.46 + 0.54 * progress,
+  };
 }

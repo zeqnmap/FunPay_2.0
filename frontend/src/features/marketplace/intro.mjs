@@ -1,4 +1,4 @@
-import { catalogReveal, letterOffset } from './intro-motion.mjs';
+import { catalogPreview, letterOffset } from './intro-motion.mjs';
 
 const marketplace = document.querySelector('.marketplace');
 const title = marketplace.querySelector('.intro-title');
@@ -23,6 +23,7 @@ letters.append(...glyphs);
 
 let frame = null;
 let distance = 1;
+let previewOffset = 0;
 let shownProgress = 0;
 let previousFrame = null;
 let reachedEnd = false;
@@ -30,6 +31,9 @@ let locked = false;
 
 function measure() {
   distance = topbar.offsetHeight + space.offsetHeight;
+  const viewportHeight = window.innerHeight;
+  const previewHeight = Math.min(108, Math.max(72, viewportHeight * 0.12));
+  previewOffset = viewportHeight - previewHeight - distance - heading.offsetHeight;
 
   letters.style.removeProperty('font-size');
   const available = heading.clientWidth;
@@ -47,10 +51,12 @@ function scrollProgress() {
 }
 
 function draw(progress) {
-  const reveal = catalogReveal(progress);
   space.style.setProperty('--intro-progress', progress);
-  catalog.style.setProperty('--catalog-reveal', reveal);
-  marketplace.classList.toggle('intro-catalog-visible', reveal > 0);
+  const scrollOffset = Math.min(distance, Math.max(0, window.scrollY));
+  const preview = catalogPreview(progress, previewOffset + scrollOffset);
+  catalog.style.setProperty('--catalog-offset', `${preview.offset}px`);
+  catalog.style.setProperty('--catalog-opacity', String(preview.opacity));
+  catalog.inert = progress < 0.25;
   glyphs.forEach((glyph, index) => {
     const offset = letterOffset(progress, index, glyphs.length);
     glyph.style.transform = `translateY(-${offset}%)`;
@@ -103,19 +109,24 @@ function lockIntro() {
   const overflowScroll = Math.max(0, window.scrollY - distance);
   const before = title.getBoundingClientRect();
 
-  marketplace.classList.remove('has-intro', 'intro-catalog-visible');
+  marketplace.classList.remove('has-intro');
+  catalog.inert = false;
   marketplace.classList.add('intro-locked');
   title.removeAttribute('aria-label');
   title.textContent = titleText;
   window.scrollTo({ top: topbar.offsetHeight + overflowScroll, behavior: 'instant' });
 
   const after = title.getBoundingClientRect();
+  const deltaX = before.left - after.left;
+  const deltaY = before.top - after.top;
+  const scaleX = before.width / after.width;
+  const scaleY = before.height / after.height;
   title.animate(
     [
-      { transform: `scale(${before.width / after.width}, ${before.height / after.height})` },
-      { transform: 'scale(1)' },
+      { transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})` },
+      { transform: 'translate(0, 0) scale(1)' },
     ],
-    { duration: 360, easing: 'cubic-bezier(.22, 1, .36, 1)' },
+    { duration: 540, easing: 'cubic-bezier(.36, 0, .24, 1)' },
   );
 }
 
@@ -137,7 +148,8 @@ function updateMotion() {
 
   stopTracking();
   reachedEnd = false;
-  marketplace.classList.remove('has-intro', 'intro-catalog-visible');
+  marketplace.classList.remove('has-intro');
+  catalog.inert = false;
   title.removeAttribute('aria-label');
   title.textContent = titleText;
 }
