@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { catalogPreview, letterOffset } from '../src/features/marketplace/intro-motion.mjs';
+import { catalogPreview, foldProgress, foldStart, introDuration, letterOffset, openingDuration, openingProgress } from '../src/features/marketplace/intro-motion.mjs';
 
 test('all letters start above the mask and end on the same baseline', () => {
   for (let index = 0; index < 12; index += 1) {
@@ -28,4 +28,28 @@ test('the catalog starts opening with the first letter and finishes with the las
   assert.ok(letterOffset(0.1, 0, 12) < letterOffset(0, 0, 12));
   assert.ok(letterOffset(0.9, 11, 12) > 0);
   assert.deepEqual(catalogPreview(1, 300), { offset: 0, opacity: 1 });
+});
+
+test('automatic opening moves from hidden to complete on one timeline', () => {
+  assert.equal(openingProgress(0), 0);
+  assert.ok(openingProgress(250) > 0);
+  assert.ok(openingProgress(750) > openingProgress(250));
+  assert.ok(openingProgress(1100) < 1);
+  assert.equal(openingProgress(1150), 1);
+  assert.equal(openingProgress(2000), 1);
+});
+
+test('folding begins while the last letter is still finishing its reveal', () => {
+  const progress = openingProgress(foldStart);
+  assert.ok(foldStart < openingDuration);
+  assert.ok(letterOffset(progress, 11, 12) > 0);
+  assert.equal(letterOffset(openingProgress(openingDuration), 11, 12), 0);
+});
+
+test('the fold is already in motion when reveal finishes and settles only once', () => {
+  assert.equal(foldProgress(foldStart), 0);
+  assert.ok(foldProgress(openingDuration - 1) > 0);
+  assert.ok(foldProgress(openingDuration + 1) > foldProgress(openingDuration - 1));
+  assert.ok(foldProgress(introDuration - 100) < 1);
+  assert.equal(foldProgress(introDuration), 1);
 });

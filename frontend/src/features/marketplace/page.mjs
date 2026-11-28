@@ -13,6 +13,29 @@ const noOffers = document.querySelector('#no-offers');
 const details = document.querySelector('#offer-details');
 const offerTemplate = document.querySelector('#offer-template');
 const detailsTemplate = document.querySelector('#details-template');
+const market = document.querySelector('#market-catalog');
+const drawer = document.querySelector('.catalog-drawer');
+const catalogToggle = drawer.querySelector('.catalog-toggle');
+const gamesPanel = drawer.querySelector('#games-panel');
+
+function setCatalogExpanded(expanded) {
+  catalogToggle.setAttribute('aria-expanded', String(expanded));
+  gamesPanel.inert = !expanded;
+  market.classList.toggle('catalog-expanded', expanded);
+}
+
+catalogToggle.addEventListener('click', () => {
+  setCatalogExpanded(catalogToggle.getAttribute('aria-expanded') === 'false');
+});
+
+drawer.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || gamesPanel.inert) return;
+
+  event.preventDefault();
+  setCatalogExpanded(false);
+  catalogToggle.focus();
+});
+
 
 const currency = new Intl.NumberFormat('ru-RU', {
   style: 'currency', currency: 'RUB', maximumFractionDigits: 0,
