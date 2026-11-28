@@ -4,9 +4,7 @@ import { filterOffers } from './catalog.mjs';
 const gameSearch = document.querySelector('#game-search');
 const gameList = document.querySelector('#game-list');
 const offerSearch = document.querySelector('#offer-search');
-const region = document.querySelector('#region');
-const delivery = document.querySelector('#delivery');
-const sort = document.querySelector('#sort');
+const gameCards = document.querySelector('#game-cards');
 const offerList = document.querySelector('#offers');
 const offerCount = document.querySelector('#offer-count');
 const noOffers = document.querySelector('#no-offers');
@@ -14,28 +12,28 @@ const details = document.querySelector('#offer-details');
 const offerTemplate = document.querySelector('#offer-template');
 const detailsTemplate = document.querySelector('#details-template');
 const market = document.querySelector('#market-catalog');
-const drawer = document.querySelector('.catalog-drawer');
-const catalogToggle = drawer.querySelector('.catalog-toggle');
-const gamesPanel = drawer.querySelector('#games-panel');
+const catalogToggle = market.querySelector('.catalog-toggle');
+const gamesPanel = market.querySelector('#games-panel');
+const catalogClose = gamesPanel.querySelector('.catalog-close');
 
 function setCatalogExpanded(expanded) {
   catalogToggle.setAttribute('aria-expanded', String(expanded));
   gamesPanel.inert = !expanded;
   market.classList.toggle('catalog-expanded', expanded);
+
+  const nextControl = expanded ? catalogClose : catalogToggle;
+  nextControl.focus({ preventScroll: true });
 }
 
-catalogToggle.addEventListener('click', () => {
-  setCatalogExpanded(catalogToggle.getAttribute('aria-expanded') === 'false');
-});
+catalogToggle.addEventListener('click', () => setCatalogExpanded(gamesPanel.inert));
+catalogClose.addEventListener('click', () => setCatalogExpanded(false));
 
-drawer.addEventListener('keydown', (event) => {
+market.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || gamesPanel.inert) return;
 
   event.preventDefault();
   setCatalogExpanded(false);
-  catalogToggle.focus();
 });
-
 
 const currency = new Intl.NumberFormat('ru-RU', {
   style: 'currency', currency: 'RUB', maximumFractionDigits: 0,
@@ -48,6 +46,35 @@ const gameNames = new Map(games.map(({ id, title }) => [id, title]));
 let activeGame = games[0].id;
 let selectedId = null;
 
+function selectGame(id) {
+  activeGame = id;
+  for (const button of [...gameList.children, ...gameCards.children]) {
+    button.setAttribute('aria-pressed', String(button.dataset.game === activeGame));
+  }
+  renderOffers();
+}
+
+function renderGameCards() {
+  gameCards.replaceChildren(...games.map(({ id, title }) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'game-card';
+    card.dataset.game = id;
+    card.setAttribute('aria-pressed', String(id === activeGame));
+
+    const cover = document.createElement('span');
+    cover.className = 'game-card-cover';
+    cover.setAttribute('aria-hidden', 'true');
+
+    const label = document.createElement('span');
+    label.className = 'game-card-name';
+    label.textContent = title;
+    card.append(cover, label);
+    card.addEventListener('click', () => selectGame(id === activeGame ? '' : id));
+    return card;
+  }));
+}
+
 function renderGames() {
   const query = gameSearch.value.trim().toLocaleLowerCase('ru');
   const visible = allGames.filter(({ title }) => title.toLocaleLowerCase('ru').includes(query));
@@ -58,18 +85,13 @@ function renderGames() {
     tile.textContent = mark;
     tile.setAttribute('aria-hidden', 'true');
     button.type = 'button';
+    button.dataset.game = id;
     button.setAttribute('aria-pressed', String(id === activeGame));
     const label = document.createElement('span');
     label.className = 'game-name';
     label.textContent = title;
     button.append(tile, label);
-    button.addEventListener('click', () => {
-      activeGame = id;
-      for (const item of gameList.children) {
-        item.setAttribute('aria-pressed', String(item === button));
-      }
-      renderOffers();
-    });
+    button.addEventListener('click', () => selectGame(id));
     return button;
   }));
   if (!visible.length) gameList.textContent = 'Игра не найдена.';
@@ -117,9 +139,6 @@ function renderOffers() {
   const visible = filterOffers(offers, {
     game: activeGame,
     query: offerSearch.value,
-    region: region.value,
-    delivery: delivery.value,
-    sort: sort.value,
   });
   const selected = visible.find(({ id }) => id === selectedId) ?? visible[0];
   selectedId = selected?.id ?? null;
@@ -148,7 +167,7 @@ function renderOffers() {
 
 gameSearch.addEventListener('input', renderGames);
 offerSearch.addEventListener('input', renderOffers);
-for (const filter of [region, delivery, sort]) filter.addEventListener('change', renderOffers);
 
 renderGames();
+renderGameCards();
 renderOffers();
