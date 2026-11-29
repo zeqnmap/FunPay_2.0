@@ -1,6 +1,7 @@
 @import url("./theme.css");
 @import url("./marketplace-intro.css");
 @import url("./marketplace-header.css");
+@import url("./marketplace-top-up.css");
 
 :root { scrollbar-gutter: stable; }
 
@@ -74,7 +75,7 @@ button { cursor: pointer; }
 }
 
 .catalog-toggle:hover, .catalog-toggle[aria-expanded="true"], .catalog-close:hover { color: var(--ink); }
-.catalog-toggle, .offer-search {
+.catalog-toggle, .offer-search, .results-heading h2 {
   font-family: var(--font-catalog-toolbar);
   font-size: .9375rem;
   font-weight: 650;
@@ -132,7 +133,7 @@ button { cursor: pointer; }
   .market:not(.catalog-expanded) .games { transition-delay: 0s, 0s, 320ms; }
 }
 
-.games h2, .details > h2, .results-heading h2 { font-size: .875rem; font-weight: 650; }
+.games h2, .details > h2 { font-size: .875rem; font-weight: 650; }
 .games h2, .details > h2 { margin-bottom: 12px; color: var(--muted); }
 .games h2 { padding-inline-end: 34px; }
 input, select { min-height: 42px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); }

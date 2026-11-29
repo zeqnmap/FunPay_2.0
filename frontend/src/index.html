@@ -10,6 +10,7 @@
   <script type="module" src="/features/marketplace/page.mjs"></script>
   <script type="module" src="/features/marketplace/intro.mjs"></script>
   <script type="module" src="/features/marketplace/navigation.mjs"></script>
+  <script type="module" src="/features/marketplace/top-up.mjs"></script>
 </head>
 <body>
   <header class="topbar">
@@ -68,7 +69,40 @@
             </div>
           </div>
           <div class="game-cards" id="game-cards" role="group" aria-label="Выбор игры"></div>
-          <div class="results-heading"><h2 id="offers-heading">Предложения</h2><span id="offer-count" role="status"></span></div>
+          <section class="top-up" aria-labelledby="top-up-title">
+            <div class="top-up-heading">
+              <h2 id="top-up-title">Пополнение</h2>
+              <span>Демо</span>
+            </div>
+            <div class="top-up-services" role="group" aria-label="Сервисы пополнения"></div>
+            <form class="top-up-form">
+              <label class="top-up-field">Регион
+                <select id="top-up-region">
+                  <option>Россия</option>
+                  <option>Беларусь</option>
+                  <option>Казахстан</option>
+                </select>
+              </label>
+              <div class="top-up-amount">
+                <label class="top-up-field" for="top-up-amount">Сумма, ₽</label>
+                <input id="top-up-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required>
+                <div class="top-up-presets" role="group" aria-label="Готовые суммы">
+                  <button type="button" data-amount="200" aria-pressed="false">200 ₽</button>
+                  <button type="button" data-amount="500" aria-pressed="false">500 ₽</button>
+                  <button type="button" data-amount="1000" aria-pressed="false">1 000 ₽</button>
+                  <button type="button" data-amount="2000" aria-pressed="false">2 000 ₽</button>
+                </div>
+              </div>
+              <label class="top-up-field" for="top-up-recipient">
+                <span id="top-up-recipient-label">Логин Steam</span>
+                <input id="top-up-recipient" type="text" maxlength="80" required>
+              </label>
+              <button class="top-up-submit" type="submit">Пополнить</button>
+            </form>
+            <p class="top-up-feedback" role="status"></p>
+          </section>
+
+          <div class="results-heading"><h2 id="offers-heading">ПРЕДЛОЖЕНИЯ</h2><span id="offer-count" role="status"></span></div>
           <ul id="offers" class="offers"></ul>
           <p id="no-offers" class="muted" hidden>Предложения не найдены.</p>
         </section>
