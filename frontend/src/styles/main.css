@@ -131,6 +131,10 @@ h2 { font-size: 1.25rem; letter-spacing: -.025em; }
 .positive-change { color: #69d88d; font-size: .8125rem; font-weight: 800; white-space: nowrap; }
 .line-chart-wrap, .bar-chart-wrap { position: relative; margin-top: 15px; }
 .earnings-chart, .sales-bar-chart { display: block; width: 100%; height: 132px; }
+.earnings-chart { cursor: crosshair; }
+.chart-tooltip { position: absolute; z-index: 1; display: grid; gap: 2px; min-width: 116px; padding: 8px 10px; border: 1px solid #4f8d69; border-radius: 6px; background: #101b16; box-shadow: 0 10px 22px #0008; color: var(--ink); font-size: .6875rem; pointer-events: none; transform: translate(-50%, -100%); }
+.chart-tooltip span, .chart-tooltip small { color: var(--muted); }
+.chart-tooltip strong { color: #69d88d; font-size: .9375rem; }
 .sales-bar-chart { height: 104px; }
 .chart-labels { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 2px; color: var(--muted); font-size: .625rem; text-align: center; white-space: nowrap; }
 .range-field select { min-height: 31px; padding: 4px 25px 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); color: var(--ink); font-size: .75rem; font-weight: 700; }
