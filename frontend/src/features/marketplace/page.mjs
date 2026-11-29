@@ -88,9 +88,11 @@ function renderGameCards() {
     card.className = 'game-card';
     card.setAttribute('aria-pressed', String(id === activeGame));
 
-    const cover = document.createElement('span');
+    const cover = document.createElement('img');
     cover.className = 'game-card-cover';
-    cover.setAttribute('aria-hidden', 'true');
+    cover.alt = '';
+    cover.decoding = 'async';
+    cover.src = new URL(`../../images/game-covers/${id}.webp`, import.meta.url).href;
 
     const label = document.createElement('span');
     label.className = 'game-card-name';
