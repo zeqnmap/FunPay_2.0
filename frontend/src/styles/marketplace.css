@@ -2,6 +2,8 @@
 @import url("./marketplace-intro.css");
 @import url("./marketplace-header.css");
 
+:root { scrollbar-gutter: stable; }
+
 * { box-sizing: border-box; }
 body, h1, h2, h3, h4, p, dl, dd { margin: 0; }
 button, input, select { font: inherit; }
@@ -242,8 +244,7 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
 .game-card:hover, .game-card[aria-pressed="true"] { border-color: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .game-card { transition: translate 180ms ease, border-color 180ms ease; }
-  .game-card:hover { translate: 0 -2px; }
+  .game-card { transition: border-color 180ms ease; }
 }
 
 .results-heading { display: flex; align-items: center; gap: 9px; margin-top: 25px; padding-bottom: 9px; color: var(--muted); border-bottom: 1px solid var(--line); }
