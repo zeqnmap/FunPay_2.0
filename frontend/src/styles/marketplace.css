@@ -222,12 +222,8 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
   color: var(--ink);
 }
 
-.game-list button[aria-pressed="true"] .game-name {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: .3em;
+.game-list button[aria-pressed="false"]:hover {
+  border-color: var(--line);
 }
 .game-mark, .tile { flex: none; display: grid; place-items: center; color: var(--accent); background: #211e38; border: 1px solid #444961; font-weight: 700; }
 .game-mark { width: 28px; height: 28px; border-radius: 10px; font-size: .75rem; }
@@ -315,9 +311,13 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
 }
 
 .game-card-cover {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
   min-block-size: 0;
   border-radius: clamp(11px, 3cqi, 19px);
   background: #222334;
+  object-fit: cover;
 }
 
 .game-card[aria-pressed="true"] {
@@ -369,7 +369,11 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
   color: var(--ink);
   text-align: left;
 }
-.offer[aria-pressed="true"] { background: #191a28; border-color: #2d2e43; }
+.game-list button[aria-pressed="true"], .offer[aria-pressed="true"] {
+  background: #191a28;
+  border-color: #2d2e43;
+  color: var(--ink);
+}
 .offer-copy { display: grid; gap: 3px; overflow-wrap: anywhere; }
 .offer-copy small { color: var(--muted); font-size: .875rem; }
 .offer-price, .price-block strong { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
