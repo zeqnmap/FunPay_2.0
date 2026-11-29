@@ -9,6 +9,7 @@ const offerList = document.querySelector('#offers');
 const offerCount = document.querySelector('#offer-count');
 const noOffers = document.querySelector('#no-offers');
 const details = document.querySelector('#offer-details');
+const detailsPanel = document.querySelector('#offer-panel');
 const offerTemplate = document.querySelector('#offer-template');
 const detailsTemplate = document.querySelector('#details-template');
 const market = document.querySelector('#market-catalog');
@@ -98,13 +99,10 @@ function renderGames() {
 }
 
 function renderDetails(offer) {
-  if (!offer) {
-    const empty = document.createElement('p');
-    empty.className = 'details-empty muted';
-    empty.textContent = 'Здесь появится выбранное предложение.';
-    details.replaceChildren(empty);
-    return;
-  }
+  const expanded = Boolean(offer);
+  detailsPanel.inert = !expanded;
+  market.classList.toggle('offer-expanded', expanded);
+  if (!offer) return;
 
   const content = detailsTemplate.content.cloneNode(true);
   const artwork = content.querySelector('.detail-art');
@@ -140,7 +138,7 @@ function renderOffers() {
     game: activeGame,
     query: offerSearch.value,
   });
-  const selected = visible.find(({ id }) => id === selectedId) ?? visible[0];
+  const selected = visible.find(({ id }) => id === selectedId);
   selectedId = selected?.id ?? null;
   offerCount.textContent = String(visible.length);
   noOffers.hidden = visible.length > 0;
@@ -149,16 +147,17 @@ function renderOffers() {
     const row = offerTemplate.content.cloneNode(true);
     const button = row.querySelector('button');
     button.setAttribute('aria-pressed', String(offer.id === selectedId));
+    button.setAttribute('aria-controls', 'offer-panel');
     row.querySelector('.tile').textContent = offer.mark;
     row.querySelector('strong').textContent = offer.title;
     row.querySelector('small').textContent = `${offer.type} · ${regions[offer.region]} · ${deliveryTypes[offer.delivery]}`;
     row.querySelector('.offer-price').textContent = currency.format(offer.price);
     button.addEventListener('click', () => {
-      selectedId = offer.id;
+      selectedId = selectedId === offer.id ? null : offer.id;
       for (const item of offerList.querySelectorAll('.offer')) {
-        item.setAttribute('aria-pressed', String(item === button));
+        item.setAttribute('aria-pressed', String(selectedId !== null && item === button));
       }
-      renderDetails(offer);
+      renderDetails(selectedId === null ? null : offer);
     });
     return row;
   }));

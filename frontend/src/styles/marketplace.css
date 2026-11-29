@@ -23,12 +23,57 @@ button { cursor: pointer; }
 .market {
   --panel-width: clamp(178px, 15vw, 320px);
   --drawer-width: 0px;
+  --market-gap: clamp(12px, 2.15vw, 54px);
+  --details-gap: 0px;
   --content-bottom-space: clamp(28px, 5vw, 96px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(12.8rem, 23.2%);
-  gap: clamp(12px, 2.15vw, 54px);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   padding-block-start: clamp(16px, 3vw, 56px);
+}
+
+.market.offer-expanded { --details-gap: var(--market-gap); }
+
+@media (min-width: 901px) {
+  .market {
+    --details-width: max(12.8rem, 23.2cqi);
+    --details-track: 0px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--details-track));
+    column-gap: var(--details-gap);
+  }
+
+  .market.offer-expanded { --details-track: var(--details-width); }
+  .details-slot > .details { inline-size: var(--details-width); }
+}
+
+.details-slot {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.offer-expanded .details-slot { grid-template-rows: minmax(0, 1fr); }
+
+.details-slot > .details {
+  min-block-size: 0;
+  justify-self: end;
+  opacity: 0;
+  transform: translateX(12px);
+  visibility: hidden;
+}
+
+.offer-expanded .details-slot > .details {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .market { transition: grid-template-columns 320ms cubic-bezier(.22, .61, .36, 1), column-gap 320ms cubic-bezier(.22, .61, .36, 1); }
+  .details-slot { transition: grid-template-rows 320ms cubic-bezier(.22, .61, .36, 1), margin-block-start 320ms ease; }
+  .details-slot > .details { transition: opacity 260ms ease, transform 320ms ease, visibility 0s linear 320ms; }
+  .offer-expanded .details-slot > .details { transition-delay: 0s; }
 }
 
 .market.catalog-expanded { --drawer-width: var(--panel-width); }
@@ -328,7 +373,7 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
   }
 }
 
-.detail-body, .details-empty { padding: clamp(12px, 5cqi, 28px); overflow-wrap: anywhere; }
+.detail-body { padding: clamp(12px, 5cqi, 28px); overflow-wrap: anywhere; }
 .detail-meta { color: #ade9e0; font-size: .875rem; }
 .detail-body h3 { margin-top: 4px; font-size: clamp(1.2rem, 7cqi, 2.1rem); line-height: 1.2; letter-spacing: -.03em; }
 .price-block { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
@@ -343,22 +388,22 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
 .description { margin-top: 5px; }
 
 @media (max-width: 900px) {
-  .market { grid-template-columns: minmax(0, 1fr); }
   .catalog { padding-block-end: 0; }
-  .details {
-    justify-self: end;
+  .details-slot { margin-block-start: var(--details-gap); }
+  .details-slot > .details {
     inline-size: 80%;
+    transform: translateY(-12px);
   }
 }
 
 @media (max-width: 620px) {
   .market {
     --panel-width: clamp(96px, 30vw, 178px);
-    gap: 10px;
+    --market-gap: 10px;
     padding-top: 22px;
   }
 
-  .details { inline-size: 100%; }
+  .details-slot > .details { inline-size: 100%; }
   .detail-art { min-height: clamp(132px, calc(48cqi + 12px), 272px); }
   .game-list button { gap: 5px; padding-inline: 3px; }
   .game-mark { inline-size: 22px; block-size: 22px; }
