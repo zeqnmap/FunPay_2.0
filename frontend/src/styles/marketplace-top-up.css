@@ -4,7 +4,6 @@
   border: 1px solid var(--soft-edge);
   border-radius: var(--radius-card);
   background: linear-gradient(150deg, #201c31, #12141c 64%);
-  box-shadow: var(--soft-shadow);
 }
 
 .top-up-heading {
