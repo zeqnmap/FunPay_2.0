@@ -246,17 +246,38 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
 }
 
 .game-cards {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(8px, 1.7cqi, 14px);
+  --game-card-gap: clamp(8px, 1.7cqi, 14px);
+  --game-card-height: clamp(112px, 15vw, 195px);
+  display: flex;
 }
+
+.game-card-slot {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding-block-end: 5px;
+  overflow: clip;
+}
+
+:where(.game-card-slot:not(.is-collapsed)) ~ .game-card-slot:not(.is-collapsed) {
+  margin-inline-start: var(--game-card-gap);
+}
+
+.game-card-slot.is-collapsed {
+  flex-grow: 0;
+  margin-inline-start: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.game-card-slot.is-collapsed[data-side="left"] { transform: translateX(-12px); }
+.game-card-slot.is-collapsed[data-side="right"] { transform: translateX(12px); }
 
 .game-card {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   min-inline-size: 0;
-  min-block-size: 112px;
-  aspect-ratio: 4 / 5;
+  inline-size: 100%;
+  block-size: var(--game-card-height);
   overflow: hidden;
   padding: 5px;
   border: 1px solid var(--soft-edge);
@@ -289,8 +310,21 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
 
 .game-card:hover, .game-card[aria-pressed="true"] { border-color: var(--accent); }
 
+.game-card:focus-visible { outline-offset: -3px; }
+
 @media (prefers-reduced-motion: no-preference) {
   .game-card { transition: border-color 180ms ease; }
+
+  .game-card-slot {
+    transition:
+      flex-grow 320ms cubic-bezier(.22, .61, .36, 1),
+      margin-inline-start 320ms cubic-bezier(.22, .61, .36, 1),
+      opacity 260ms ease,
+      transform 320ms ease,
+      visibility 0s linear;
+  }
+
+  .game-card-slot.is-collapsed { transition-delay: 0s, 0s, 0s, 0s, 320ms; }
 }
 
 .results-heading { display: flex; align-items: center; gap: 9px; margin-top: 25px; padding-bottom: 9px; color: var(--muted); border-bottom: 1px solid var(--line); }
@@ -410,7 +444,26 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
 }
 
 @container (max-width: 31rem) {
-  .game-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .game-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--game-card-gap);
+  }
+
+  .game-cards .game-card-slot:not(.is-collapsed) { margin-inline-start: 0; }
+  .game-card-slot.is-collapsed { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .game-cards .game-card-slot {
+      transition: opacity 260ms ease, transform 320ms ease, display 320ms allow-discrete, visibility 0s linear;
+    }
+
+    .game-cards .game-card-slot.is-collapsed { transition-delay: 0s, 0s, 0s, 320ms; }
+
+    @starting-style {
+      .game-card-slot:not(.is-collapsed) { opacity: 0; transform: translateY(6px); }
+    }
+  }
 }
 
 @container (max-width: 20rem) {

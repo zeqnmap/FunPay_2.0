@@ -1,5 +1,5 @@
 import { games, offers } from './demo-data.mjs';
-import { filterOffers } from './catalog.mjs';
+import { filterOffers, visibleGameCards } from './catalog.mjs';
 
 const gameSearch = document.querySelector('#game-search');
 const gameList = document.querySelector('#game-list');
@@ -21,6 +21,7 @@ function setCatalogExpanded(expanded) {
   catalogToggle.setAttribute('aria-expanded', String(expanded));
   gamesPanel.inert = !expanded;
   market.classList.toggle('catalog-expanded', expanded);
+  syncGameCards();
 
   const nextControl = expanded ? catalogClose : catalogToggle;
   nextControl.focus({ preventScroll: true });
@@ -49,18 +50,42 @@ let selectedId = null;
 
 function selectGame(id) {
   activeGame = id;
-  for (const button of [...gameList.children, ...gameCards.children]) {
+  for (const button of gameList.children) {
     button.setAttribute('aria-pressed', String(button.dataset.game === activeGame));
   }
   renderOffers();
 }
 
+function syncGameCards() {
+  const visible = visibleGameCards(games, {
+    catalogOpen: gamesPanel.inert === false,
+    offerOpen: !detailsPanel.inert,
+    activeGame,
+  });
+
+  for (const slot of gameCards.children) {
+    const shown = visible.has(slot.dataset.game);
+    slot.inert = !shown;
+    slot.classList.toggle('is-collapsed', !shown);
+    slot.children[0].setAttribute('aria-pressed', String(slot.dataset.game === activeGame));
+  }
+}
+
 function renderGameCards() {
-  gameCards.replaceChildren(...games.map(({ id, title }) => {
+  const orderedGames = [
+    ...games.filter(({ cardSide }) => cardSide === 'left'),
+    ...games.filter(({ cardSide }) => !cardSide),
+    ...games.filter(({ cardSide }) => cardSide === 'right'),
+  ];
+  gameCards.replaceChildren(...orderedGames.map(({ id, title, cardSide }) => {
+    const slot = document.createElement('div');
+    slot.className = 'game-card-slot';
+    slot.dataset.game = id;
+    if (cardSide) slot.dataset.side = cardSide;
+
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'game-card';
-    card.dataset.game = id;
     card.setAttribute('aria-pressed', String(id === activeGame));
 
     const cover = document.createElement('span');
@@ -72,7 +97,8 @@ function renderGameCards() {
     label.textContent = title;
     card.append(cover, label);
     card.addEventListener('click', () => selectGame(id === activeGame ? '' : id));
-    return card;
+    slot.append(card);
+    return slot;
   }));
 }
 
@@ -102,6 +128,7 @@ function renderDetails(offer) {
   const expanded = Boolean(offer);
   detailsPanel.inert = !expanded;
   market.classList.toggle('offer-expanded', expanded);
+  syncGameCards();
   if (!offer) return;
 
   const content = detailsTemplate.content.cloneNode(true);
