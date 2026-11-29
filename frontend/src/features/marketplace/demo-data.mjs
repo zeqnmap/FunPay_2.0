@@ -4,6 +4,8 @@ export const games = [
   { id: 'valorant', title: 'Valorant', mark: 'V' },
   { id: 'cs2', title: 'Counter-Strike 2', mark: 'CS' },
   { id: 'dota', title: 'Dota 2', mark: 'D2' },
+  { id: 'minecraft', title: 'Minecraft', mark: 'MC', cardSide: 'left' },
+  { id: 'fortnite', title: 'Fortnite', mark: 'FN', cardSide: 'right' },
 ];
 
 export const offers = [
@@ -16,4 +18,6 @@ export const offers = [
   { id: 7, game: 'valorant', title: 'Разбор записи матча', type: 'Услуга', price: 1490, region: 'GLOBAL', delivery: 'manual', seller: 'Astra Level', mark: 'VM', description: 'Разбор позиционирования, экономики и решений по записи одного матча.' },
   { id: 8, game: 'cs2', title: 'Тренировка по картам и гранатам', type: 'Услуга', price: 1190, region: 'GLOBAL', delivery: 'manual', seller: 'Astra Level', mark: 'CS', description: 'Практическое занятие по таймингам, позициям и гранатам на выбранной карте.' },
   { id: 9, game: 'dota', title: 'Разбор игры на выбранной роли', type: 'Услуга', price: 1590, region: 'GLOBAL', delivery: 'manual', seller: 'MoonMarket', mark: 'D2', description: 'Разберём запись игры и сформируем список навыков для тренировки.' },
+  { id: 10, game: 'minecraft', title: 'Настройка сервера Minecraft', type: 'Услуга', price: 1690, region: 'GLOBAL', delivery: 'manual', seller: 'MoonMarket', mark: 'MC', description: 'Настройка мира, прав игроков и резервных копий для частного сервера.' },
+  { id: 11, game: 'fortnite', title: 'Разбор матча Fortnite', type: 'Услуга', price: 1390, region: 'GLOBAL', delivery: 'manual', seller: 'Astra Level', mark: 'FN', description: 'Совместный просмотр записи матча с рекомендациями по позиционированию и выбору маршрута.' },
 ];
