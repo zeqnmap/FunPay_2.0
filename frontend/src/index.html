@@ -234,21 +234,23 @@
             </select>
           </label>
         </div>
-        <section class="sales-listings" aria-labelledby="listings-title">
-          <div class="listing-results">
+        <section class="panel sales-listings" aria-labelledby="listings-title">
+          <div class="panel-heading listing-results">
             <h2 id="listings-title">МОИ ОБЪЯВЛЕНИЯ</h2>
             <span id="listing-count" role="status" aria-label="Найдено объявлений"></span>
           </div>
-          <table class="sales-table" role="table" aria-labelledby="listings-title">
-            <thead role="rowgroup">
-              <tr role="row">
-                <th scope="col" role="columnheader">Объявление</th><th scope="col" role="columnheader">Статус</th>
-                <th scope="col" role="columnheader">Цена</th><th scope="col" role="columnheader"><span class="sr-only">Действия</span></th>
-              </tr>
-            </thead>
-            <tbody id="sales-listings" role="rowgroup"></tbody>
-          </table>
-          <p id="sales-empty" class="sales-empty" hidden>Нет объявлений, которые подходят этому фильтру.</p>
+          <div class="sales-table-content">
+            <table class="sales-table" role="table" aria-labelledby="listings-title">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">Объявление</th><th scope="col" role="columnheader">Статус</th>
+                  <th scope="col" role="columnheader">Цена</th><th scope="col" role="columnheader"><span class="sr-only">Действия</span></th>
+                </tr>
+              </thead>
+              <tbody id="sales-listings" role="rowgroup"></tbody>
+            </table>
+            <p id="sales-empty" class="sales-empty" hidden>Нет объявлений, которые подходят этому фильтру.</p>
+          </div>
         </section>
         <aside class="panel sales-log-panel" aria-labelledby="sales-log-title">
           <div class="panel-heading">
