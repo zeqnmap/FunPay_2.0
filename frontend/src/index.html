@@ -208,7 +208,14 @@
             <div><dt>К прошлому периоду</dt><dd id="sales-change" class="positive-change">+24,8%</dd></div>
           </dl>
           <div class="chart-wrap">
-            <canvas id="sales-bar-chart" role="img" aria-label="Столбчатая диаграмма выручки"></canvas>
+            <div class="chart-plot">
+              <div id="sales-bar-chart" role="group" aria-label="Столбчатая диаграмма выручки"></div>
+              <div id="sales-bar-tooltip" class="chart-tooltip sales-bar-tooltip" aria-hidden="true" hidden>
+                <span></span>
+                <strong></strong>
+                <small></small>
+              </div>
+            </div>
             <div id="sales-bar-labels" class="chart-labels" aria-hidden="true"></div>
           </div>
         </article>
