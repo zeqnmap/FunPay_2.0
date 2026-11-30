@@ -34,6 +34,18 @@ export function earningsSharePercent(values, index) {
   return (values[index] / total) * 100;
 }
 
+export function nearestEarningsPointIndex(points, x) {
+  if (points.length === 0) return -1;
+
+  let nearest = 0;
+  for (let index = 1; index < points.length; index += 1) {
+    if (Math.abs(points[index].x - x) < Math.abs(points[nearest].x - x)) {
+      nearest = index;
+    }
+  }
+  return nearest;
+}
+
 export function updateListingStatus(listings, listingId, status) {
   return listings.map((listing) => (
     listing.id === listingId ? { ...listing, status } : listing

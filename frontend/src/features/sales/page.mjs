@@ -1,4 +1,7 @@
-import { demoSales, earningsSharePercent, filterSalesListings, removeListing, sumEarnings, updateListingStatus } from './sales.mjs';
+import {
+  demoSales, earningsSharePercent, filterSalesListings, nearestEarningsPointIndex,
+  removeListing, sumEarnings, updateListingStatus,
+} from './sales.mjs';
 
 const salesView = document.querySelector("#sales-view");
 const salesListings = document.querySelector('#sales-listings');
@@ -9,6 +12,7 @@ const listingCount = document.querySelector('#listing-count');
 const salesEmpty = document.querySelector('#sales-empty');
 const earningsChart = document.querySelector('#earnings-chart');
 const earningsLabels = document.querySelector('#earnings-labels');
+const earningsPoint = document.querySelector('#earnings-point');
 const earningsTooltip = document.querySelector('#earnings-tooltip');
 const salesBarChart = document.querySelector('#sales-bar-chart');
 const salesBarLabels = document.querySelector('#sales-bar-labels');
@@ -21,6 +25,7 @@ const salesFeedback = document.querySelector('#sales-feedback');
 let listingsState = demoSales.listings;
 let selectedListingId = null;
 let earningsChartState = null;
+let activeEarningsIndex = -1;
 const rubles = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
 
 function createSalesRow(listing) {
@@ -145,47 +150,34 @@ function drawLineChart(canvas, values) {
   context.strokeStyle = '#a9b5ff';
   context.lineWidth = 2.5;
   context.stroke();
-  const finalPoint = points.at(-1);
-  context.fillStyle = '#d4ccff';
-  context.beginPath();
-  context.arc(finalPoint.x, finalPoint.y, 4, 0, Math.PI * 2);
-  context.fill();
-  return { points, width, height };
+  return { points, width };
 }
 
-function hideEarningsTooltip() {
+function hideEarningsPoint() {
+  activeEarningsIndex = -1;
+  earningsPoint.hidden = true;
   earningsTooltip.hidden = true;
   earningsChart.removeAttribute('aria-describedby');
 }
 
-function showEarningsTooltip(index) {
+function showEarningsPointForPointer(event) {
   if (!earningsChartState) return;
   const { labels, values, points } = earningsChartState;
+  const pointerX = event.clientX - earningsChart.getBoundingClientRect().left;
+  const index = nearestEarningsPointIndex(points, pointerX);
+  if (index < 0 || index === activeEarningsIndex) return;
+  activeEarningsIndex = index;
+
   const point = points[index];
+  earningsPoint.style.left = `${point.x}px`;
+  earningsPoint.style.top = `${point.y}px`;
+  earningsPoint.hidden = false;
   const percentage = earningsSharePercent(values, index);
   earningsTooltip.innerHTML = `<span>${labels[index]}</span><strong>${percentage.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%</strong><small>${rubles.format(values[index])} выручки</small>`;
   earningsTooltip.style.left = `${Math.min(Math.max(point.x, 58), earningsChartState.width - 58)}px`;
-  earningsTooltip.style.top = `${Math.max(point.y - 12, 6)}px`;
+  earningsTooltip.style.top = `${point.y - 10}px`;
   earningsTooltip.hidden = false;
   earningsChart.setAttribute('aria-describedby', 'earnings-tooltip');
-}
-
-function showEarningsTooltipForPointer(event) {
-  if (!earningsChartState) return;
-  const rect = earningsChart.getBoundingClientRect();
-  const x = event.clientX - rect.left;
-  const y = event.clientY - rect.top;
-  const { points } = earningsChartState;
-  let closest = { index: 0, distance: Number.POSITIVE_INFINITY };
-  points.forEach((point, index) => {
-    const distance = Math.hypot(x - point.x, y - point.y);
-    if (distance < closest.distance) closest = { index, distance };
-  });
-  if (closest.distance > 24) {
-    hideEarningsTooltip();
-    return;
-  }
-  showEarningsTooltip(closest.index);
 }
 
 function drawBarChart(canvas, values) {
@@ -229,7 +221,7 @@ function renderAnalytics() {
   earningsChart.setAttribute('aria-label', `Линейный график выручки за последние ${period.label}`);
   salesBarChart.setAttribute('aria-label', `Столбчатая диаграмма выручки за последние ${period.label}`);
   earningsChartState = { ...drawLineChart(earningsChart, period.earnings), labels: period.labels, values: period.earnings };
-  hideEarningsTooltip();
+  hideEarningsPoint();
   drawBarChart(salesBarChart, period.earnings);
   drawChartLabels(earningsLabels, period.labels);
   drawChartLabels(salesBarLabels, period.labels.map(compactChartLabel));
@@ -259,8 +251,9 @@ listingSearch.addEventListener('input', renderListings);
 listingGame.addEventListener('change', renderListings);
 listingStatus.addEventListener('change', renderListings);
 salesPeriod.addEventListener('change', renderAnalytics);
-earningsChart.addEventListener('pointermove', showEarningsTooltipForPointer);
-earningsChart.addEventListener('pointerleave', hideEarningsTooltip);
+earningsChart.addEventListener('pointerenter', showEarningsPointForPointer);
+earningsChart.addEventListener('pointermove', showEarningsPointForPointer);
+earningsChart.addEventListener('pointerleave', hideEarningsPoint);
 salesListings.addEventListener('click', (event) => {
   const action = event.target.closest('[data-action]');
   if (!action) return;
