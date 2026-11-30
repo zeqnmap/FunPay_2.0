@@ -1,5 +1,5 @@
 import {
-  demoSales, earningsSharePercent, filterSalesListings, nearestEarningsPointIndex,
+  demoSales, earningsChangePercent, earningsSharePercent, filterSalesListings, nearestEarningsPointIndex,
   removeListing, sumEarnings, updateListingStatus,
 } from './sales.mjs';
 
@@ -16,6 +16,8 @@ const earningsPoint = document.querySelector('#earnings-point');
 const earningsTooltip = document.querySelector('#earnings-tooltip');
 const salesBarChart = document.querySelector('#sales-bar-chart');
 const salesBarLabels = document.querySelector('#sales-bar-labels');
+const salesBarTooltip = document.querySelector('#sales-bar-tooltip');
+const [salesBarDate, salesBarRevenue, salesBarChange] = salesBarTooltip.children;
 const salesPeriod = document.querySelector('#sales-period');
 const listingDialog = document.querySelector('#listing-dialog');
 const listingForm = document.querySelector('#listing-form');
@@ -26,7 +28,9 @@ let listingsState = demoSales.listings;
 let selectedListingId = null;
 let earningsChartState = null;
 let activeEarningsIndex = -1;
+let activeSalesBar = null;
 const rubles = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+const signedPercent = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
 
 function createSalesRow(listing) {
   const row = document.createElement('tr');
@@ -91,7 +95,7 @@ function drawChartLabels(container, labels) {
 
 function compactChartLabel(label) {
   return label
-    .replace(' нояб.', '')
+    .replace(' ноября', '')
     .replace('Нед. ', 'Н');
 }
 
@@ -180,25 +184,67 @@ function showEarningsPointForPointer(event) {
   earningsChart.setAttribute('aria-describedby', 'earnings-tooltip');
 }
 
-function drawBarChart(canvas, values) {
-  const { context, width, height } = prepareCanvas(canvas);
-  const left = 8;
-  const bottom = 8;
-  const top = 10;
-  const gap = Math.max(6, width / 50);
-  const maxValue = Math.max(...values) * 1.15;
-  const chartHeight = height - top - bottom;
-  const barWidth = (width - left * 2 - gap * (values.length - 1)) / values.length;
-  drawGrid(context, width, height, left, bottom);
-  values.forEach((value, index) => {
-    const barHeight = Math.max(4, (value / maxValue) * chartHeight);
-    const x = left + index * (barWidth + gap);
-    const y = height - bottom - barHeight;
-    context.fillStyle = index === values.length - 1 ? '#a9b5ff' : '#625786';
-    context.beginPath();
-    context.roundRect(x, y, barWidth, barHeight, Math.min(5, barWidth / 3));
-    context.fill();
-  });
+function positionSalesBarTooltip(bar) {
+  const chart = salesBarChart.getBoundingClientRect();
+  const rect = bar.getBoundingClientRect();
+  const center = rect.left - chart.left + rect.width / 2;
+  const halfTooltip = salesBarTooltip.offsetWidth / 2;
+  salesBarTooltip.style.left = `${Math.min(Math.max(center, halfTooltip), chart.width - halfTooltip)}px`;
+  salesBarTooltip.style.top = `${rect.top - chart.top - 8}px`;
+}
+
+function hideSalesBar() {
+  activeSalesBar?.classList.remove('is-active');
+  activeSalesBar = null;
+  salesBarTooltip.hidden = true;
+}
+
+function renderSalesBars(period, daily) {
+  hideSalesBar();
+  const { earnings, labels } = period;
+  const maxValue = Math.max(1, ...earnings) * 1.15;
+  salesBarChart.replaceChildren(...earnings.map((value, index) => {
+    const bar = document.createElement('button');
+    bar.type = 'button';
+    bar.className = 'sales-bar';
+    bar.style.height = `${(value / maxValue) * 100}%`;
+
+    const date = labels[index];
+    const revenue = `Выручка ${rubles.format(value)}`;
+    const change = earningsChangePercent(earnings, index);
+    let comparison = daily ? 'Нет данных за предыдущий день' : 'Нет данных за предыдущий интервал';
+    if (change !== null) {
+      const baseline = daily ? 'к предыдущему дню' : 'к предыдущему интервалу';
+      comparison = `${signedPercent.format(change)}% ${baseline}`;
+    } else if (index > 0) {
+      comparison = 'Изменение в процентах недоступно';
+    }
+    bar.setAttribute('aria-label', `${date}. ${revenue}. ${comparison}`);
+
+    const show = () => {
+      if (activeSalesBar === bar) return;
+      activeSalesBar?.classList.remove('is-active');
+      activeSalesBar = bar;
+      bar.classList.add('is-active');
+      salesBarDate.textContent = date;
+      salesBarRevenue.textContent = revenue;
+      salesBarChange.textContent = comparison;
+      salesBarChange.classList.toggle('positive-change', change > 0);
+      salesBarChange.classList.toggle('negative-change', change < 0);
+      salesBarTooltip.hidden = false;
+      positionSalesBarTooltip(bar);
+    };
+    bar.addEventListener('pointerenter', show);
+    bar.addEventListener('focus', show);
+    bar.addEventListener('click', show);
+    bar.addEventListener('pointerleave', () => {
+      if (activeSalesBar === bar && !bar.matches(':focus-visible')) hideSalesBar();
+    });
+    bar.addEventListener('blur', () => {
+      if (activeSalesBar === bar && !bar.matches(':hover')) hideSalesBar();
+    });
+    return bar;
+  }));
 }
 
 function renderListings() {
@@ -206,6 +252,11 @@ function renderListings() {
   listingCount.textContent = filtered.length;
   salesEmpty.hidden = filtered.length > 0;
   salesListings.replaceChildren(...filtered.map(createSalesRow));
+}
+
+function renderEarningsChart(period) {
+  earningsChartState = { ...drawLineChart(earningsChart, period.earnings), labels: period.labels, values: period.earnings };
+  hideEarningsPoint();
 }
 
 function renderAnalytics() {
@@ -220,10 +271,9 @@ function renderAnalytics() {
   document.querySelector('#statistics-title').textContent = `За ${period.label}`;
   earningsChart.setAttribute('aria-label', `Линейный график выручки за последние ${period.label}`);
   salesBarChart.setAttribute('aria-label', `Столбчатая диаграмма выручки за последние ${period.label}`);
-  earningsChartState = { ...drawLineChart(earningsChart, period.earnings), labels: period.labels, values: period.earnings };
-  hideEarningsPoint();
-  drawBarChart(salesBarChart, period.earnings);
-  drawChartLabels(earningsLabels, period.labels);
+  renderEarningsChart(period);
+  renderSalesBars(period, salesPeriod.value === 'week');
+  drawChartLabels(earningsLabels, period.labels.map((label) => label.replace(' ноября', ' нояб.')));
   drawChartLabels(salesBarLabels, period.labels.map(compactChartLabel));
 }
 
@@ -298,5 +348,7 @@ document.querySelector('#open-log').addEventListener('click', () => {
 });
 
 window.addEventListener('resize', () => {
-  if (!salesView.hidden) renderAnalytics();
+  if (salesView.hidden) return;
+  renderEarningsChart(demoSales.periods[salesPeriod.value]);
+  if (activeSalesBar) positionSalesBarTooltip(activeSalesBar);
 });

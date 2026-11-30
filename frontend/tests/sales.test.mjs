@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  demoSales, earningsSharePercent, filterSalesListings, nearestEarningsPointIndex,
+  demoSales, earningsChangePercent, earningsSharePercent, filterSalesListings, nearestEarningsPointIndex,
   removeListing, sumEarnings, updateListingStatus,
 } from '../src/features/sales/sales.mjs';
 
@@ -32,6 +32,18 @@ test('selects the nearest earnings point along the chart’s horizontal axis', (
   assert.equal(nearestEarningsPointIndex(points, 0), 0);
   assert.equal(nearestEarningsPointIndex(points, 120), 2);
   assert.equal(nearestEarningsPointIndex([], 60), -1);
+});
+
+test('compares each bar with the previous amount and handles missing or zero baselines', () => {
+  const earnings = [180, 230, 165, 165, 0, 120];
+
+  assert.equal(earningsChangePercent(earnings, 0), null);
+  assert.equal(earningsChangePercent(earnings, 1).toFixed(1), '27.8');
+  assert.equal(earningsChangePercent(earnings, 2).toFixed(1), '-28.3');
+  assert.equal(earningsChangePercent(earnings, 3), 0);
+  assert.equal(earningsChangePercent(earnings, 4), -100);
+  assert.equal(earningsChangePercent(earnings, 5), null);
+  assert.equal(earningsChangePercent(earnings, 6), null);
 });
 
 test('updates or removes only the targeted listing', () => {
