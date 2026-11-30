@@ -6,12 +6,13 @@ const dialog = document.querySelector('#profile-dialog');
 const form = document.querySelector('#profile-form');
 const dialogTitle = document.querySelector('#dialog-title');
 const dialogNote = document.querySelector('#dialog-note');
+const profileFields = document.querySelector('#profile-fields');
 const contactField = document.querySelector('#contact-field');
+const contactLabel = document.querySelector('#contact-label');
 const contactInput = document.querySelector('#contact-input');
 const nameInput = document.querySelector('#profile-name-input');
 const handleInput = document.querySelector('#profile-handle-input');
-const accountMenu = document.querySelector('#account-menu');
-const accountPopover = document.querySelector('#account-popover');
+const headerSections = document.querySelectorAll('.header-tabs [data-section]');
 let profile = demoProfile;
 let contactTarget = '';
 
@@ -20,8 +21,17 @@ function initials(name) {
 }
 
 function preferenceMarkup(preference) {
-  const mark = preference.id === 'twoFactor' ? '2' : preference.id === 'emailNotifications' ? '@' : 'О';
-  return `<div class="setting-row preference-row"><div class="preference-copy"><span class="setting-icon">${mark}</span><span><strong>${preference.title}</strong><small>${preference.description}</small></span></div><button class="switch" type="button" data-preference="${preference.id}" aria-pressed="${preference.enabled}" aria-label="${preference.title}: ${preference.enabled ? 'включено' : 'выключено'}"><span></span></button></div>`;
+  const icons = { twoFactor: 'lock', emailNotifications: 'bell', publicProfile: 'person' };
+  return `
+    <li class="setting-row">
+      <span class="setting-icon" aria-hidden="true"><span class="icon icon-${icons[preference.id]}"></span></span>
+      <span class="setting-copy">
+        <strong id="preference-${preference.id}">${preference.title}</strong>
+        <small id="description-${preference.id}">${preference.description}</small>
+      </span>
+      <button class="switch" type="button" data-preference="${preference.id}" aria-pressed="${preference.enabled}"
+        aria-labelledby="preference-${preference.id}" aria-describedby="description-${preference.id}"></button>
+    </li>`;
 }
 
 function render() {
@@ -29,8 +39,6 @@ function render() {
   document.querySelectorAll('[data-profile-handle]').forEach((element) => { element.textContent = profile.handle; });
   document.querySelector('[data-profile-email]').textContent = profile.email;
   document.querySelector('[data-profile-phone]').textContent = profile.phone;
-  document.querySelector('.account-menu-name').textContent = profile.name.split(' ')[0];
-  document.querySelector('.mini-avatar').textContent = initials(profile.name);
   document.querySelector('.profile-avatar span').textContent = initials(profile.name);
   preferences.innerHTML = profile.preferences.map(preferenceMarkup).join('');
 }
@@ -39,7 +47,10 @@ function openProfileEditor() {
   contactTarget = '';
   dialogTitle.textContent = 'Редактировать профиль';
   dialogNote.textContent = 'Эти данные отображаются в вашем профиле продавца.';
+  profileFields.hidden = false;
+  profileFields.disabled = false;
   contactField.hidden = true;
+  contactInput.disabled = true;
   nameInput.value = profile.name;
   handleInput.value = profile.handle;
   dialog.showModal();
@@ -50,13 +61,14 @@ function openContactEditor(target) {
   contactTarget = target;
   const isPassword = target === 'password';
   dialogTitle.textContent = isPassword ? 'Обновить пароль' : `Изменить ${target === 'email' ? 'почту' : 'телефон'}`;
-  dialogNote.textContent = isPassword ? 'В демо пароль не сохраняется, но мы покажем результат действия.' : 'Новое значение сохранится только в демонстрационных данных.';
+  dialogNote.textContent = isPassword ? 'Изменение пароля имитируется в демо-режиме.' : 'Новое значение действует до обновления страницы.';
+  profileFields.hidden = true;
+  profileFields.disabled = true;
   contactField.hidden = false;
-  contactField.firstChild.textContent = isPassword ? 'Новый пароль' : target === 'email' ? 'Новая почта' : 'Новый телефон';
+  contactInput.disabled = false;
+  contactLabel.textContent = isPassword ? 'Новый пароль' : target === 'email' ? 'Новая почта' : 'Новый телефон';
   contactInput.type = isPassword ? 'password' : target === 'email' ? 'email' : 'tel';
   contactInput.value = isPassword ? '' : profile[target];
-  nameInput.value = profile.name;
-  handleInput.value = profile.handle;
   dialog.showModal();
   contactInput.focus();
 }
@@ -70,9 +82,9 @@ preferences.addEventListener('click', (event) => {
   const control = event.target.closest('[data-preference]');
   if (!control) return;
   profile = togglePreference(profile, control.dataset.preference);
-  render();
   const updated = profile.preferences.find(({ id }) => id === control.dataset.preference);
-  feedback.textContent = `${updated.title}: ${updated.enabled ? 'включено' : 'выключено'}.`;
+  control.setAttribute('aria-pressed', String(updated.enabled));
+  feedback.textContent = `Настройка «${updated.title}» ${updated.enabled ? 'включена' : 'выключена'}.`;
 });
 
 document.querySelector('#edit-profile').addEventListener('click', openProfileEditor);
@@ -95,14 +107,11 @@ form.addEventListener('submit', (event) => {
   closeDialog();
 });
 
-accountMenu.addEventListener('click', () => {
-  const expanded = accountMenu.getAttribute('aria-expanded') === 'true';
-  accountMenu.setAttribute('aria-expanded', String(!expanded));
-  accountPopover.hidden = expanded;
-});
-
 document.querySelectorAll('[data-section]').forEach((button) => button.addEventListener('click', () => {
-  document.querySelectorAll('.nav-link').forEach((item) => item.classList.toggle('is-active', item === button));
+  if (button.closest('.header-tabs')) {
+    headerSections.forEach((item) => item.removeAttribute('aria-current'));
+    button.setAttribute('aria-current', 'true');
+  }
   feedback.textContent = `${button.dataset.section}: раздел доступен в следующем шаге демо.`;
 }));
 
