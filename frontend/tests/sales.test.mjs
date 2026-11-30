@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { demoSales, earningsSharePercent, filterSalesListings, removeListing, sumEarnings, updateListingStatus } from '../src/features/sales/sales.mjs';
+import {
+  demoSales, earningsSharePercent, filterSalesListings, nearestEarningsPointIndex,
+  removeListing, sumEarnings, updateListingStatus,
+} from '../src/features/sales/sales.mjs';
 
 test('filters sales listings by a case-insensitive query and status', () => {
   assert.deepEqual(filterSalesListings(demoSales.listings, ' XBOX ', 'Xbox', 'Активно').map(({ id }) => id), [3]);
@@ -19,6 +22,16 @@ test('calculates the percentage for an earnings point and handles invalid positi
   assert.equal(earningsSharePercent(values, 1), 40);
   assert.equal(earningsSharePercent(values, -1), 0);
   assert.equal(earningsSharePercent([], 0), 0);
+});
+
+test('selects the nearest earnings point along the chart’s horizontal axis', () => {
+  const points = [{ x: 9, y: 20 }, { x: 59, y: 100 }, { x: 109, y: 45 }];
+  assert.equal(nearestEarningsPointIndex(points, 64), 1);
+  assert.equal(nearestEarningsPointIndex(points, 84), 1);
+  assert.equal(nearestEarningsPointIndex(points, 85), 2);
+  assert.equal(nearestEarningsPointIndex(points, 0), 0);
+  assert.equal(nearestEarningsPointIndex(points, 120), 2);
+  assert.equal(nearestEarningsPointIndex([], 60), -1);
 });
 
 test('updates or removes only the targeted listing', () => {

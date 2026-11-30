@@ -182,15 +182,18 @@
             <span id="earnings-change" class="positive-change">+24,8%</span>
           </div>
           <div class="chart-wrap">
-            <canvas id="earnings-chart" role="img" aria-label="Линейный график выручки"></canvas>
-            <div id="earnings-tooltip" class="chart-tooltip" role="status" hidden></div>
+            <div class="chart-plot">
+              <canvas id="earnings-chart" role="img" aria-label="Линейный график выручки"></canvas>
+              <span id="earnings-point" class="chart-point" aria-hidden="true" hidden></span>
+              <div id="earnings-tooltip" class="chart-tooltip" role="status" hidden></div>
+            </div>
             <div id="earnings-labels" class="chart-labels" aria-hidden="true"></div>
           </div>
         </article>
         <article class="panel sales-card chart-card metrics-card">
           <div class="sales-card-heading">
             <div><h2>Статистика продаж</h2><p id="statistics-title">За 7 дней</p></div>
-            <label>
+            <label class="sales-select">
               <span class="sr-only">Период аналитики</span>
               <select id="sales-period" class="sales-field">
                 <option value="week">7 дней</option>
@@ -211,27 +214,27 @@
         </article>
       </section>
 
-      <div class="sales-workspace">
-        <section id="listings" class="sales-listings" aria-labelledby="listings-title">
-          <div class="listing-filters">
-            <label class="listing-search-field">
-              <span class="sr-only">Поиск объявлений</span>
-              <span class="search-icon" aria-hidden="true"></span>
-              <input id="listing-search" class="sales-field" type="search" placeholder="ПОИСК ОБЪЯВЛЕНИЙ">
-            </label>
-            <label>
-              <span class="sr-only">Игра или категория</span>
-              <select id="listing-game" class="sales-field">
-                <option value="">Все игры</option><option>Steam</option><option>Discord</option><option>Xbox</option><option>Услуги</option><option>PlayStation</option>
-              </select>
-            </label>
-            <label>
-              <span class="sr-only">Статус объявления</span>
-              <select id="listing-status" class="sales-field">
-                <option value="">Все статусы</option><option>Активно</option><option>На модерации</option><option>Продано</option>
-              </select>
-            </label>
-          </div>
+      <div id="listings" class="sales-workspace">
+        <div class="listing-filters" role="group" aria-label="Фильтры объявлений">
+          <label class="listing-search-field">
+            <span class="sr-only">Поиск объявлений</span>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="listing-search" class="sales-field" type="search" placeholder="ПОИСК ОБЪЯВЛЕНИЙ">
+          </label>
+          <label class="sales-select">
+            <span class="sr-only">Игра или категория</span>
+            <select id="listing-game" class="sales-field">
+              <option value="">Все игры</option><option>Steam</option><option>Discord</option><option>Xbox</option><option>Услуги</option><option>PlayStation</option>
+            </select>
+          </label>
+          <label class="sales-select">
+            <span class="sr-only">Статус объявления</span>
+            <select id="listing-status" class="sales-field">
+              <option value="">Все статусы</option><option>Активно</option><option>На модерации</option><option>Продано</option>
+            </select>
+          </label>
+        </div>
+        <section class="sales-listings" aria-labelledby="listings-title">
           <div class="listing-results">
             <h2 id="listings-title">МОИ ОБЪЯВЛЕНИЯ</h2>
             <span id="listing-count" role="status" aria-label="Найдено объявлений"></span>
