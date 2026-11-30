@@ -32,7 +32,7 @@
   gap: clamp(5px, 1.1vw, 16px);
 }
 
-.header-tabs button {
+.header-tabs button, .header-tabs a {
   position: relative;
   min-block-size: 42px;
   padding: 7px clamp(6px, 1.1vw, 14px);
@@ -44,7 +44,13 @@
   font-weight: 650;
 }
 
-.header-tabs button:hover, .header-tabs button[aria-selected="true"] {
+.header-tabs a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.header-tabs button:hover, .header-tabs a:hover, .header-tabs button[aria-selected="true"] {
   background: var(--surface);
   color: var(--ink);
 }
@@ -136,6 +142,39 @@
 .header-popover-content h2 { font-size: .95rem; }
 .header-popover-content p, .section-empty p { margin-top: 6px; color: var(--muted); }
 .header-popover-content p { font-size: .875rem; }
+
+.account-menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+  margin-top: 10px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.account-menu-link:hover, .account-menu-link[aria-current="page"] {
+  border-color: #2d2e43;
+  background: #191a28;
+}
+
+.account-menu-arrow {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border: solid var(--accent);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
 .section-empty { padding-block: clamp(24px, 4vw, 56px); }
 
 .header-intro .header-tabs, .header-intro .header-actions {
