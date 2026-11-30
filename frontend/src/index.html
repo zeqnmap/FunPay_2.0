@@ -4,151 +4,305 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Личный кабинет · FunPay 2.0</title>
+  <link rel="preload" href="/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/styles/sales.css">
   <script type="module" src="/main.mjs"></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="FunPay 2.0, главная"><span class="brand-mark" aria-hidden="true"></span>FunPay <small>2.0</small></a>
-    <nav class="topnav" aria-label="Основная навигация">
-      <button class="nav-link is-active" type="button" data-view="profile">Покупки</button>
-      <button class="nav-link" type="button" data-view="sales">Продажи</button>
-      <button class="nav-link" type="button" data-section="Сообщения">Сообщения</button>
-    </nav>
-    <div class="account-actions">
-      <button class="icon-button" type="button" aria-label="Уведомления" title="Уведомления">Н</button>
-      <button class="icon-button" type="button" aria-label="Справка" title="Справка">?</button>
-      <button id="account-menu" class="account-menu" type="button" aria-expanded="false" aria-controls="account-popover"><span class="mini-avatar" aria-hidden="true">АШ</span><span class="account-menu-name">Алексей</span></button>
-      <div id="account-popover" class="account-popover" hidden><strong>Алексей Шевцов</strong><span>Продавец</span></div>
+    <div class="shell topbar-inner">
+      <a class="intro-title" href="#">Marketplace</a>
+      <nav class="header-tabs" aria-label="Основная навигация">
+        <button type="button" data-view="profile" aria-current="true">Покупки</button>
+        <button type="button" data-view="sales">Продажи</button>
+        <button type="button" data-section="Сообщения">Сообщения</button>
+      </nav>
+      <div class="header-actions">
+        <details class="header-popover" name="header-popup">
+          <summary aria-label="Помощь">?</summary>
+          <div class="header-popover-content">
+            <h2>Помощь</h2>
+            <p>Имя и псевдоним можно изменить в карточке профиля. Контакты и уведомления находятся ниже.</p>
+          </div>
+        </details>
+        <details class="header-popover" name="header-popup">
+          <summary aria-label="Аккаунт"><span class="account-icon" aria-hidden="true"></span></summary>
+          <div id="account-popover" class="header-popover-content">
+            <h2 data-profile-name>Алексей Шевцов</h2>
+            <p>Продавец</p>
+          </div>
+        </details>
+      </div>
     </div>
   </header>
 
-  <div class="app-layout">
+  <div class="shell app-layout">
     <aside class="sidebar" aria-label="Разделы кабинета">
-      <div class="sidebar-title">РАЗДЕЛЫ</div>
-      <nav class="sidebar-nav">
-        <a href="#profile" class="sidebar-link is-active"><span class="nav-glyph">П</span> Профиль</a>
-        <a href="#wallet" class="sidebar-link"><span class="nav-glyph">Б</span> Баланс <span class="nav-count">8 460 ₽</span></a>
-        <a href="#listings" class="sidebar-link"><span class="nav-glyph">О</span> Объявления</a>
-        <a href="#orders" class="sidebar-link"><span class="nav-glyph">З</span> Заказы</a>
-        <a href="#reviews" class="sidebar-link"><span class="nav-glyph">О</span> Отзывы</a>
+      <p class="sidebar-title">Личный кабинет</p>
+      <nav class="sidebar-nav" aria-label="Личный кабинет">
+        <a href="#profile" class="sidebar-link is-active" aria-current="page"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-person"></span></span>Профиль</a>
+        <a href="#wallet" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>Баланс <span class="nav-count">8 460 ₽</span></a>
+        <a href="#listings" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-list"></span></span>Объявления</a>
+        <a href="#orders" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bag"></span></span>Заказы</a>
+        <a href="#reviews" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-symbol">☆</span></span>Отзывы</a>
       </nav>
-      <div class="sidebar-rule"></div>
-      <div class="sidebar-title">БЫСТРЫЙ ДОСТУП</div>
-      <nav class="sidebar-nav sidebar-nav-compact">
-        <a href="#games" class="sidebar-link"><span class="nav-glyph">G</span> Игры</a>
-        <a href="#support" class="sidebar-link"><span class="nav-glyph">?</span> Поддержка</a>
+      <p class="sidebar-title sidebar-title-secondary">Быстрый доступ</p>
+      <nav class="sidebar-nav" aria-label="Быстрый доступ">
+        <a href="#games" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-games"></span></span>Игры</a>
+        <a href="#support" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-help">?</span></span>Поддержка</a>
       </nav>
-      <div class="seller-card"><span class="seller-card-label">КАБИНЕТ ПРОДАВЦА</span><strong>24 завершенные сделки</strong><a href="#listings">Открыть объявления <span aria-hidden="true">›</span></a></div>
+      <div class="seller-card">
+        <p class="seller-card-label">Кабинет продавца</p>
+        <strong>24 завершённые сделки</strong>
+        <a href="#listings">Открыть объявления <span aria-hidden="true">↗</span></a>
+      </div>
     </aside>
 
-    <main id="profile-view" class="content">
-      <header class="page-heading"><p class="eyebrow">Личный кабинет</p><h1>Настройки профиля</h1><p>Управляйте личными данными, безопасностью и настройками аккаунта.</p></header>
-      <section class="profile-hero" aria-labelledby="profile-name">
-        <div class="profile-avatar" aria-hidden="true"><span>АШ</span></div>
-        <div class="profile-identity"><div class="identity-line"><h2 id="profile-name" data-profile-name>Алексей Шевцов</h2><span class="status-chip"><i aria-hidden="true"></i> В сети</span></div><p class="profile-handle" data-profile-handle>@alexey.store</p><p class="member-since">На площадке с ноября 2024</p></div>
-        <button id="edit-profile" class="button button-primary" type="button">Редактировать профиль</button>
-      </section>
-      <div class="summary-strip" aria-label="Статистика аккаунта">
-        <div><span>Рейтинг продавца</span><strong>4.98 <small>/ 5</small></strong></div><div><span>Успешных сделок</span><strong>24</strong></div><div><span>Активных объявлений</span><strong>6</strong></div><div><span>Баланс</span><strong>8 460 <small>₽</small></strong></div>
-      </div>
-
-      <div class="settings-grid">
-        <section class="settings-panel" aria-labelledby="personal-info-title">
-          <div class="panel-heading"><div><p class="panel-kicker">Данные аккаунта</p><h2 id="personal-info-title">Личная информация</h2></div></div>
-          <dl class="setting-list">
-            <div class="setting-row"><dt><span class="setting-icon">@</span><span>Почта<small data-profile-email>alexey@funpay-demo.ru</small></span></dt><dd><button class="text-button" type="button" data-edit="email">Изменить</button></dd></div>
-            <div class="setting-row"><dt><span class="setting-icon">Т</span><span>Телефон<small data-profile-phone>+375 29 555-20-20</small></span></dt><dd><button class="text-button" type="button" data-edit="phone">Изменить</button></dd></div>
-            <div class="setting-row"><dt><span class="setting-icon">*</span><span>Пароль<small>Обновлен 14 дней назад</small></span></dt><dd><button class="text-button" type="button" data-edit="password">Изменить</button></dd></div>
-          </dl>
-        </section>
-        <section class="settings-panel" aria-labelledby="preferences-title">
-          <div class="panel-heading"><div><p class="panel-kicker">Защита и доступ</p><h2 id="preferences-title">Безопасность и уведомления</h2></div></div>
-          <div id="preferences" class="setting-list preference-list"></div>
-        </section>
-      </div>
-
-      <section class="activity-panel" aria-labelledby="activity-title">
-        <div class="panel-heading activity-heading"><div><p class="panel-kicker">История</p><h2 id="activity-title">Последняя активность</h2></div><button class="text-button" type="button" data-section="Полная история">Вся история</button></div>
-        <div class="activity-table-wrap"><table class="activity-table"><thead><tr><th>Действие</th><th>Детали</th><th>Дата</th><th>Статус</th></tr></thead><tbody>
-          <tr><td><span class="activity-icon">+</span>Пополнение баланса</td><td>+5 000 ₽ через банковскую карту</td><td>28 нояб. 2026, 12:40</td><td><span class="status-chip status-complete"><i aria-hidden="true"></i> Выполнено</span></td></tr>
-          <tr><td><span class="activity-icon">✓</span>Заказ подтвержден</td><td>Discord Nitro на месяц</td><td>27 нояб. 2026, 18:05</td><td><span class="status-chip status-complete"><i aria-hidden="true"></i> Выполнено</span></td></tr>
-          <tr><td><span class="activity-icon">↑</span>Объявление поднято</td><td>Подарочная карта Steam</td><td>26 нояб. 2026, 09:23</td><td><span class="status-chip status-complete"><i aria-hidden="true"></i> Выполнено</span></td></tr>
-          <tr><td><span class="activity-icon">◦</span>Профиль обновлен</td><td>Настройки публичного профиля</td><td>25 нояб. 2026, 16:51</td><td><span class="status-chip status-complete"><i aria-hidden="true"></i> Выполнено</span></td></tr>
-        </tbody></table></div>
-      </section>
-      <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
-    </main>
-
-    <main id="sales-view" class="content sales-content" hidden>
-      <header class="page-heading sales-page-heading">
-        <p class="eyebrow">Кабинет продавца</p>
-        <div class="sales-heading-row"><div><h1>Продажи</h1><p>Контролируйте выручку, объявления и последние события магазина.</p></div><button id="new-listing" class="button button-primary" type="button">Новое объявление</button></div>
+    <main id="profile" class="content">
+      <header class="page-heading">
+        <h1>Настройки профиля</h1>
       </header>
 
+      <section class="profile-hero" aria-labelledby="profile-name">
+        <div class="profile-avatar" aria-hidden="true"><span>АШ</span></div>
+        <div class="profile-identity">
+          <div class="identity-line">
+            <h2 id="profile-name" data-profile-name>Алексей Шевцов</h2>
+            <span class="status-chip">В сети</span>
+          </div>
+          <p class="profile-handle" data-profile-handle>@alexey.store</p>
+          <p class="member-since">На площадке с ноября 2024</p>
+        </div>
+        <button id="edit-profile" class="button button-primary" type="button">
+          <span class="icon icon-pencil" aria-hidden="true"></span>
+          Редактировать профиль
+        </button>
+      </section>
+
+      <dl class="summary-strip" aria-label="Статистика аккаунта">
+        <div><dt>Рейтинг продавца</dt><dd>4.98 <small>/ 5</small></dd></div>
+        <div><dt>Успешных сделок</dt><dd>24</dd></div>
+        <div><dt>Активных объявлений</dt><dd>6</dd></div>
+        <div><dt>Баланс</dt><dd>8 460 <small>₽</small></dd></div>
+      </dl>
+
+      <div class="settings-grid">
+        <section class="panel" aria-labelledby="personal-info-title">
+          <div class="panel-heading"><h2 id="personal-info-title">Личная информация</h2></div>
+          <ul class="setting-list">
+            <li class="setting-row">
+              <span class="setting-icon" aria-hidden="true"><span class="icon icon-mail"></span></span>
+              <span class="setting-copy"><strong>Почта</strong><small data-profile-email>alexey@funpay-demo.ru</small></span>
+              <button class="button button-small" type="button" data-edit="email" aria-label="Изменить почту">Изменить</button>
+            </li>
+            <li class="setting-row">
+              <span class="setting-icon" aria-hidden="true"><span class="icon icon-phone"></span></span>
+              <span class="setting-copy"><strong>Телефон</strong><small data-profile-phone>+375 29 555-20-20</small></span>
+              <button class="button button-small" type="button" data-edit="phone" aria-label="Изменить телефон">Изменить</button>
+            </li>
+            <li class="setting-row">
+              <span class="setting-icon" aria-hidden="true"><span class="icon icon-lock"></span></span>
+              <span class="setting-copy"><strong>Пароль</strong><small>Обновлён 14 дней назад</small></span>
+              <button class="button button-small" type="button" data-edit="password" aria-label="Изменить пароль">Изменить</button>
+            </li>
+          </ul>
+        </section>
+        <section class="panel" aria-labelledby="preferences-title">
+          <div class="panel-heading"><h2 id="preferences-title">Безопасность и уведомления</h2></div>
+          <ul id="preferences" class="setting-list"></ul>
+        </section>
+      </div>
+
+      <section class="panel activity-panel" aria-labelledby="activity-title">
+        <div class="panel-heading">
+          <h2 id="activity-title">Последняя активность</h2>
+          <button class="button button-small" type="button" data-section="Полная история">Вся история <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="activity-table-wrap" role="region" aria-label="Таблица последних действий" tabindex="0">
+          <table class="activity-table">
+            <thead>
+              <tr><th scope="col">Действие</th><th scope="col">Детали</th><th scope="col">Дата</th><th scope="col">Статус</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><span class="activity-event"><span class="activity-icon" aria-hidden="true">+</span>Пополнение баланса</span></th>
+                <td>+5 000 ₽ через банковскую карту</td>
+                <td><time datetime="2026-11-28T12:40">28 нояб. 2026, 12:40</time></td>
+                <td><span class="status-chip">Выполнено</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="activity-event"><span class="activity-icon" aria-hidden="true">✓</span>Заказ подтверждён</span></th>
+                <td>Discord Nitro на месяц</td>
+                <td><time datetime="2026-11-27T18:05">27 нояб. 2026, 18:05</time></td>
+                <td><span class="status-chip">Выполнено</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="activity-event"><span class="activity-icon" aria-hidden="true">↑</span>Объявление поднято</span></th>
+                <td>Подарочная карта Steam</td>
+                <td><time datetime="2026-11-26T09:23">26 нояб. 2026, 09:23</time></td>
+                <td><span class="status-chip">Выполнено</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="activity-event"><span class="activity-icon" aria-hidden="true"><span class="icon icon-person"></span></span>Профиль обновлён</span></th>
+                <td>Настройки публичного профиля</td>
+                <td><time datetime="2026-11-25T16:51">25 нояб. 2026, 16:51</time></td>
+                <td><span class="status-chip">Выполнено</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <p id="feedback" class="feedback" role="status"></p>
+    </main>
+
+    <main id="sales-view" class="content" hidden>
+      <header class="page-heading sales-heading">
+        <h1>Продажи</h1>
+        <button id="new-listing" class="button button-primary" type="button">
+          <span class="icon-plus" aria-hidden="true">+</span> Новое объявление
+        </button>
+      </header>
+      <p id="sales-feedback" class="feedback sales-feedback" role="status"></p>
+
       <section class="sales-overview" aria-label="Сводка продаж">
-        <article class="sales-balance-card">
-          <p class="panel-kicker">Доступный баланс</p>
-          <strong id="sales-balance" class="sales-balance-value">8 460 ₽</strong>
+        <article class="panel sales-card balance-card">
+          <h2>Доступный баланс</h2>
+          <strong id="sales-balance" class="balance-value">8 460 ₽</strong>
           <p>Средства доступны для выплаты</p>
-          <div class="balance-actions"><button id="withdraw" class="button button-primary" type="button">Вывести</button><button id="add-funds" class="button button-quiet" type="button">Пополнить</button></div>
+          <div class="balance-actions">
+            <button id="withdraw" class="button button-primary" type="button">Вывести</button>
+            <button id="add-funds" class="button button-quiet" type="button">Пополнить</button>
+          </div>
         </article>
-        <article class="sales-chart-card">
-          <div class="sales-card-heading"><div><p class="panel-kicker">Выручка</p><h2 id="earnings-title">Последние 7 дней</h2></div><span id="earnings-change" class="positive-change">+24.8%</span></div>
-          <div class="line-chart-wrap"><canvas id="earnings-chart" class="earnings-chart" role="img" aria-label="Линейный график выручки за последние семь дней"></canvas><div id="earnings-tooltip" class="chart-tooltip" role="status" hidden></div><div id="earnings-labels" class="chart-labels" aria-hidden="true"></div></div>
+        <article class="panel sales-card chart-card">
+          <div class="sales-card-heading">
+            <div><h2>Выручка</h2><p id="earnings-title">Последние 7 дней</p></div>
+            <span id="earnings-change" class="positive-change">+24,8%</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="earnings-chart" role="img" aria-label="Линейный график выручки"></canvas>
+            <div id="earnings-tooltip" class="chart-tooltip" role="status" hidden></div>
+            <div id="earnings-labels" class="chart-labels" aria-hidden="true"></div>
+          </div>
         </article>
-        <article class="sales-metrics-card">
-          <div class="sales-card-heading"><div><p class="panel-kicker">Статистика продаж</p><h2 id="statistics-title">За 7 дней</h2></div><label class="range-field"><span class="sr-only">Период аналитики</span><select id="sales-period"><option value="week">7 дней</option><option value="month">30 дней</option><option value="quarter">90 дней</option></select></label></div>
-          <div class="metric-pair metric-pair-wide"><div><strong id="sales-total">28 640 ₽</strong><span>общая выручка</span></div><div><strong id="sales-orders">32</strong><span>заказа</span></div><div><strong id="sales-change" class="positive-change">+24.8%</strong><span>к предыдущему периоду</span></div></div>
-          <div class="bar-chart-wrap"><canvas id="sales-bar-chart" class="sales-bar-chart" role="img" aria-label="Столбчатая диаграмма продаж"></canvas><div id="sales-bar-labels" class="chart-labels" aria-hidden="true"></div></div>
+        <article class="panel sales-card chart-card metrics-card">
+          <div class="sales-card-heading">
+            <div><h2>Статистика продаж</h2><p id="statistics-title">За 7 дней</p></div>
+            <label>
+              <span class="sr-only">Период аналитики</span>
+              <select id="sales-period" class="sales-field">
+                <option value="week">7 дней</option>
+                <option value="month">30 дней</option>
+                <option value="quarter">90 дней</option>
+              </select>
+            </label>
+          </div>
+          <dl class="sales-metrics">
+            <div><dt>Общая выручка</dt><dd id="sales-total">28 640 ₽</dd></div>
+            <div><dt>Заказы</dt><dd id="sales-orders">32</dd></div>
+            <div><dt>К прошлому периоду</dt><dd id="sales-change" class="positive-change">+24,8%</dd></div>
+          </dl>
+          <div class="chart-wrap">
+            <canvas id="sales-bar-chart" role="img" aria-label="Столбчатая диаграмма выручки"></canvas>
+            <div id="sales-bar-labels" class="chart-labels" aria-hidden="true"></div>
+          </div>
         </article>
       </section>
 
       <div class="sales-workspace">
-        <section class="listings-panel" aria-labelledby="listings-title">
-          <div class="panel-heading listings-heading"><div><p class="panel-kicker">Витрина продавца</p><h2 id="listings-title">Мои объявления <span id="listing-count" class="table-count"></span></h2></div></div>
+        <section id="listings" class="sales-listings" aria-labelledby="listings-title">
           <div class="listing-filters">
-            <label class="search-field"><span class="sr-only">Поиск объявлений</span><input id="listing-search" type="search" placeholder="Найти объявление"></label>
-            <label class="select-field"><span class="sr-only">Игра или категория</span><select id="listing-game"><option value="">Все игры</option><option>Steam</option><option>Discord</option><option>Xbox</option><option>Услуги</option><option>PlayStation</option></select></label>
-            <label class="select-field"><span class="sr-only">Статус объявления</span><select id="listing-status"><option value="">Все статусы</option><option>Активно</option><option>На модерации</option><option>Продано</option></select></label>
+            <label class="listing-search-field">
+              <span class="sr-only">Поиск объявлений</span>
+              <span class="search-icon" aria-hidden="true"></span>
+              <input id="listing-search" class="sales-field" type="search" placeholder="ПОИСК ОБЪЯВЛЕНИЙ">
+            </label>
+            <label>
+              <span class="sr-only">Игра или категория</span>
+              <select id="listing-game" class="sales-field">
+                <option value="">Все игры</option><option>Steam</option><option>Discord</option><option>Xbox</option><option>Услуги</option><option>PlayStation</option>
+              </select>
+            </label>
+            <label>
+              <span class="sr-only">Статус объявления</span>
+              <select id="listing-status" class="sales-field">
+                <option value="">Все статусы</option><option>Активно</option><option>На модерации</option><option>Продано</option>
+              </select>
+            </label>
           </div>
-          <div class="sales-table-wrap"><table class="sales-table"><thead><tr><th>Объявление</th><th>Статус</th><th>Цена</th><th><span class="sr-only">Действие</span></th></tr></thead><tbody id="sales-listings"></tbody></table></div>
+          <div class="listing-results">
+            <h2 id="listings-title">МОИ ОБЪЯВЛЕНИЯ</h2>
+            <span id="listing-count" role="status" aria-label="Найдено объявлений"></span>
+          </div>
+          <table class="sales-table" role="table" aria-labelledby="listings-title">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Объявление</th><th scope="col" role="columnheader">Статус</th>
+                <th scope="col" role="columnheader">Цена</th><th scope="col" role="columnheader"><span class="sr-only">Действия</span></th>
+              </tr>
+            </thead>
+            <tbody id="sales-listings" role="rowgroup"></tbody>
+          </table>
           <p id="sales-empty" class="sales-empty" hidden>Нет объявлений, которые подходят этому фильтру.</p>
         </section>
-
-        <aside class="sales-log-panel" aria-labelledby="sales-log-title">
-          <div class="panel-heading"><div><p class="panel-kicker">Журнал магазина</p><h2 id="sales-log-title">Последняя активность</h2></div><button id="open-log" class="text-button" type="button">Вся история</button></div>
+        <aside class="panel sales-log-panel" aria-labelledby="sales-log-title">
+          <div class="panel-heading">
+            <h2 id="sales-log-title">Последняя активность</h2>
+            <button id="open-log" class="button button-small" type="button">Вся история</button>
+          </div>
           <ol class="sales-log">
-            <li><span class="log-mark log-order">+</span><div><strong>Новый заказ</strong><span>Подарочная карта Steam · 950 ₽</span></div><time>2 мин</time></li>
-            <li><span class="log-mark log-payout">↑</span><div><strong>Выплата обработана</strong><span>3 000 ₽ поступят на карту</span></div><time>28 мин</time></li>
-            <li><span class="log-mark log-order">+</span><div><strong>Новый заказ</strong><span>Discord Nitro на месяц · 790 ₽</span></div><time>1 ч</time></li>
-            <li><span class="log-mark log-listing">○</span><div><strong>Объявление продано</strong><span>Настройка игрового сервера</span></div><time>2 ч</time></li>
-            <li><span class="log-mark log-listing">↑</span><div><strong>Объявление поднято</strong><span>Цифровой код Xbox</span></div><time>3 ч</time></li>
+            <li><span class="log-mark" aria-hidden="true">+</span><div><strong>Новый заказ</strong><span>Подарочная карта Steam · 950 ₽</span></div><time>2 мин</time></li>
+            <li><span class="log-mark" aria-hidden="true">↑</span><div><strong>Выплата обработана</strong><span>3 000 ₽ поступят на карту</span></div><time>28 мин</time></li>
+            <li><span class="log-mark" aria-hidden="true">+</span><div><strong>Новый заказ</strong><span>Discord Nitro на месяц · 790 ₽</span></div><time>1 ч</time></li>
+            <li><span class="log-mark" aria-hidden="true">✓</span><div><strong>Объявление продано</strong><span>Настройка игрового сервера</span></div><time>2 ч</time></li>
+            <li><span class="log-mark" aria-hidden="true">↑</span><div><strong>Объявление поднято</strong><span>Цифровой код Xbox</span></div><time>3 ч</time></li>
           </ol>
         </aside>
       </div>
-      <p id="sales-feedback" class="feedback" role="status" aria-live="polite"></p>
     </main>
   </div>
 
   <dialog id="profile-dialog" class="profile-dialog" aria-labelledby="dialog-title">
     <form id="profile-form" method="dialog">
-      <div class="dialog-heading"><div><p class="panel-kicker">Личный кабинет</p><h2 id="dialog-title">Редактировать профиль</h2></div><button id="close-dialog" class="icon-button close-button" type="button" aria-label="Закрыть" title="Закрыть">×</button></div>
-      <label class="form-field">Имя профиля<input id="profile-name-input" name="name" required maxlength="40"></label>
-      <label class="form-field">Псевдоним<input id="profile-handle-input" name="handle" required maxlength="40"></label>
-      <label id="contact-field" class="form-field" hidden>Значение<input id="contact-input" name="contact" maxlength="80"></label>
+      <div class="dialog-heading">
+        <h2 id="dialog-title">Редактировать профиль</h2>
+        <button id="close-dialog" class="button close-button" type="button" aria-label="Закрыть" title="Закрыть">×</button>
+      </div>
+      <fieldset id="profile-fields" class="form-fields" aria-label="Данные профиля">
+        <label class="form-field">Имя профиля<input id="profile-name-input" name="name" required maxlength="40"></label>
+        <label class="form-field">Псевдоним<input id="profile-handle-input" name="handle" required maxlength="40"></label>
+      </fieldset>
+      <label id="contact-field" class="form-field" hidden>
+        <span id="contact-label">Значение</span>
+        <input id="contact-input" name="contact" maxlength="80" disabled>
+      </label>
       <p id="dialog-note" class="dialog-note">Эти данные отображаются в вашем профиле продавца.</p>
-      <div class="dialog-actions"><button id="cancel-dialog" class="button button-quiet" type="button">Отмена</button><button class="button button-primary" type="submit">Сохранить</button></div>
+      <div class="dialog-actions">
+        <button id="cancel-dialog" class="button button-quiet" type="button">Отмена</button>
+        <button class="button button-primary" type="submit">Сохранить</button>
+      </div>
     </form>
   </dialog>
 
-  <dialog id="listing-dialog" class="profile-dialog listing-dialog" aria-labelledby="listing-dialog-title">
+  <dialog id="listing-dialog" class="profile-dialog" aria-labelledby="listing-dialog-title">
     <form id="listing-form" method="dialog">
-      <div class="dialog-heading"><div><p class="panel-kicker">Мои объявления</p><h2 id="listing-dialog-title">Изменить объявление</h2></div><button id="close-listing-dialog" class="icon-button close-button" type="button" aria-label="Закрыть" title="Закрыть">×</button></div>
+      <div class="dialog-heading">
+        <h2 id="listing-dialog-title">Изменить объявление</h2>
+        <button id="close-listing-dialog" class="button close-button" type="button" aria-label="Закрыть">×</button>
+      </div>
       <p id="listing-dialog-name" class="dialog-listing-name"></p>
-      <label class="form-field">Статус<select id="listing-status-input" name="status"><option>Активно</option><option>На модерации</option><option>Продано</option></select></label>
-      <p class="dialog-note">В демо меняется только статус. Цена и данные объявления появятся в форме после подключения API.</p>
-      <div class="dialog-actions"><button id="cancel-listing-dialog" class="button button-quiet" type="button">Отмена</button><button class="button button-primary" type="submit">Сохранить</button></div>
+      <label class="form-field">Статус
+        <select id="listing-status-input" class="sales-field" name="status">
+          <option>Активно</option><option>На модерации</option><option>Продано</option>
+        </select>
+      </label>
+      <p class="dialog-note">В демо доступно изменение статуса объявления.</p>
+      <div class="dialog-actions">
+        <button id="cancel-listing-dialog" class="button button-quiet" type="button">Отмена</button>
+        <button class="button button-primary" type="submit">Сохранить</button>
+      </div>
     </form>
   </dialog>
 </body>

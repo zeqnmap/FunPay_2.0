@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { demoSales, earningsSharePercent, filterSalesListings, removeListing, sumEarnings, updateListingStatus } from '../src/features/sales/sales.mjs';
+
+test('filters sales listings by a case-insensitive query and status', () => {
+  assert.deepEqual(filterSalesListings(demoSales.listings, ' XBOX ', 'Xbox', 'Активно').map(({ id }) => id), [3]);
+  assert.deepEqual(filterSalesListings(demoSales.listings, 'steam', 'Steam', 'Продано'), []);
+});
+
+test('calculates earnings total without mutating the source values', () => {
+  const values = [180, 230, 165];
+  assert.equal(sumEarnings(values), 575);
+  assert.deepEqual(values, [180, 230, 165]);
+});
+
+test('calculates the percentage for an earnings point and handles invalid positions', () => {
+  const values = [180, 230, 165];
+  assert.equal(earningsSharePercent(values, 1), 40);
+  assert.equal(earningsSharePercent(values, -1), 0);
+  assert.equal(earningsSharePercent([], 0), 0);
+});
+
+test('updates or removes only the targeted listing', () => {
+  const updated = updateListingStatus(demoSales.listings, 2, 'Активно');
+  const remaining = removeListing(updated, 4);
+  assert.equal(updated.find(({ id }) => id === 2).status, 'Активно');
+  assert.equal(demoSales.listings.find(({ id }) => id === 2).status, 'На модерации');
+  assert.equal(remaining.some(({ id }) => id === 4), false);
+  assert.equal(remaining.length, demoSales.listings.length - 1);
+});
