@@ -68,7 +68,11 @@
               <input class="offer-search" id="offer-search" type="search" aria-label="поиск предложений" placeholder="ПОИСК ПРЕДЛОЖЕНИЙ">
             </div>
           </div>
-          <div class="game-cards" id="game-cards" role="group" aria-label="Выбор игры"></div>
+          <div class="game-carousel">
+            <button class="carousel-arrow carousel-prev" type="button" aria-label="Предыдущая игра" aria-controls="game-cards"></button>
+            <div class="game-cards" id="game-cards" role="group" aria-label="Выбор игры"></div>
+            <button class="carousel-arrow carousel-next" type="button" aria-label="Следующая игра" aria-controls="game-cards"></button>
+          </div>
           <section class="top-up" aria-labelledby="top-up-title">
             <div class="top-up-heading">
               <h2 id="top-up-title">Пополнение</h2>
@@ -108,8 +112,7 @@
       </div>
 
       <div class="details-slot">
-        <section class="details" id="offer-panel" aria-labelledby="details-heading" inert>
-          <h2 id="details-heading">Карточка товара</h2>
+        <section class="details" id="offer-panel" aria-labelledby="offer-title" inert>
           <div id="offer-details"></div>
         </section>
       </div>
@@ -125,11 +128,19 @@
   </main>
 
   <template id="offer-template">
-    <li><button class="offer" type="button" aria-pressed="false">
-      <span class="tile" aria-hidden="true"></span>
-      <span class="offer-copy"><strong></strong><small></small></span>
-      <span class="offer-price"></span>
-    </button></li>
+    <li>
+      <button class="offer" type="button" aria-pressed="false" aria-controls="offer-panel">
+        <span class="offer-art" aria-hidden="true">
+          <img alt="" loading="lazy" decoding="async">
+          <span class="offer-mark"></span>
+        </span>
+        <span class="offer-type"></span>
+        <span class="offer-price"></span>
+        <strong class="offer-title"></strong>
+        <small class="offer-meta"></small>
+        <span class="offer-action">Купить</span>
+      </button>
+    </li>
   </template>
   <template id="details-template">
     <div class="detail-art" aria-hidden="true">
@@ -138,7 +149,7 @@
     </div>
     <div class="detail-body">
       <p class="detail-meta muted"></p>
-      <h3></h3>
+      <h2 id="offer-title"></h2>
       <div class="price-block"><strong></strong><button class="buy" type="button">Купить</button></div>
       <p class="purchase-feedback muted" role="status"></p>
       <dl class="specs"></dl>
