@@ -8,16 +8,16 @@
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/main.css">
   <link rel="stylesheet" href="/styles/sales.css">
-  <script type="module" src="/main.mjs"></script>
+  <script type="module" src="/features/account/page.mjs"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="shell topbar-inner">
-      <a class="intro-title" href="#">Marketplace</a>
+      <a class="intro-title" href="/">Marketplace</a>
       <nav class="header-tabs" aria-label="Основная навигация">
-        <button type="button" data-view="profile" aria-current="true">Покупки</button>
-        <button type="button" data-view="sales">Продажи</button>
-        <button type="button" data-section="Сообщения">Сообщения</button>
+        <a href="/#market-catalog">Покупки</a>
+        <a id="nav-sales" href="/account/#sales">Продажи</a>
+        <a href="/#messages">Сообщения</a>
       </nav>
       <div class="header-actions">
         <details class="header-popover" name="header-popup">
@@ -31,7 +31,9 @@
           <summary aria-label="Аккаунт"><span class="account-icon" aria-hidden="true"></span></summary>
           <div id="account-popover" class="header-popover-content">
             <h2 data-profile-name>Алексей Шевцов</h2>
-            <p>Продавец</p>
+            <a class="account-menu-link" href="/account/">
+              Личный кабинет <span class="account-menu-arrow" aria-hidden="true"></span>
+            </a>
           </div>
         </details>
       </div>

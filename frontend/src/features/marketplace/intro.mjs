@@ -105,7 +105,7 @@ function updateMotion() {
   if (!motion.matches) finishIntro();
 }
 
-if (motion.matches && window.scrollY === 0) {
+if (motion.matches && window.scrollY === 0 && !window.location.hash) {
   marketplace.classList.add('has-intro');
   topbar.classList.add('header-intro');
   for (const control of headerControls) control.inert = true;

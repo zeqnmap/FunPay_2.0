@@ -36,7 +36,7 @@ test('a fresh page load animates the title in the header and unlocks its control
 
   Object.assign(globalThis, {
     document: { querySelector: (selector) => page[selector], createElement: () => element() },
-    window: Object.assign(new EventTarget(), { innerHeight: 800, scrollY: 0 }),
+    window: Object.assign(new EventTarget(), { innerHeight: 800, scrollY: 0, location: { hash: '' } }),
     matchMedia: () => Object.assign(new EventTarget(), { matches: true }),
     requestAnimationFrame: (callback) => callbacks.push(callback),
   });
