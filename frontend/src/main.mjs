@@ -1,75 +1,144 @@
-import { demoListings } from './features/listings/demo-data.mjs';
-import { filterListings, promoteListings } from './features/listings/listings.mjs';
+import { demoProfile, togglePreference, updateProfile } from './features/account/account.mjs';
+import { renderSales } from './features/sales/page.mjs';
 
-const search = document.querySelector('#search');
-const category = document.querySelector('#category');
-const selectAll = document.querySelector('#select-all');
-const promote = document.querySelector('#promote');
-const rows = document.querySelector('#rows');
-const empty = document.querySelector('#empty');
+const preferences = document.querySelector('#preferences');
 const feedback = document.querySelector('#feedback');
-const resultCount = document.querySelector('#result-count');
-const priceFormat = new Intl.NumberFormat('ru-RU', {
-  style: 'currency', currency: 'RUB', maximumFractionDigits: 0,
-});
+const dialog = document.querySelector('#profile-dialog');
+const form = document.querySelector('#profile-form');
+const dialogTitle = document.querySelector('#dialog-title');
+const dialogNote = document.querySelector('#dialog-note');
+const profileFields = document.querySelector('#profile-fields');
+const contactField = document.querySelector('#contact-field');
+const contactLabel = document.querySelector('#contact-label');
+const contactInput = document.querySelector('#contact-input');
+const nameInput = document.querySelector('#profile-name-input');
+const handleInput = document.querySelector('#profile-handle-input');
+const headerSections = document.querySelectorAll('.header-tabs [data-view]');
+const profileView = document.querySelector('#profile');
+const salesView = document.querySelector('#sales-view');
+const profileLink = document.querySelector('.sidebar-link[href="#profile"]');
+const salesLink = document.querySelector('.sidebar-link[href="#listings"]');
+let profile = demoProfile;
+let contactTarget = '';
 
-let listings = demoListings;
-const selected = new Set();
-const matching = () => filterListings(listings, search.value, category.value);
+function initials(name) {
+  return name.split(' ').map((part) => part[0]).join('').slice(0, 2);
+}
 
-function updateSelection(visible) {
-  selectAll.disabled = visible.length === 0;
-  selectAll.checked = visible.length > 0 && selected.size === visible.length;
-  selectAll.indeterminate = selected.size > 0 && !selectAll.checked;
-  promote.disabled = selected.size === 0;
-  promote.textContent = selected.size ? `Поднять выбранные (${selected.size})` : 'Поднять выбранные';
+function preferenceMarkup(preference) {
+  const icons = { twoFactor: 'lock', emailNotifications: 'bell', publicProfile: 'person' };
+  return `
+    <li class="setting-row">
+      <span class="setting-icon" aria-hidden="true"><span class="icon icon-${icons[preference.id]}"></span></span>
+      <span class="setting-copy">
+        <strong id="preference-${preference.id}">${preference.title}</strong>
+        <small id="description-${preference.id}">${preference.description}</small>
+      </span>
+      <button class="switch" type="button" data-preference="${preference.id}" aria-pressed="${preference.enabled}"
+        aria-labelledby="preference-${preference.id}" aria-describedby="description-${preference.id}"></button>
+    </li>`;
 }
 
 function render() {
-  const visible = matching();
-  resultCount.textContent = visible.length;
-  empty.hidden = visible.length > 0;
-  rows.replaceChildren(...visible.map((listing) => {
-    const row = document.createElement('tr');
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = selected.has(listing.id);
-    checkbox.setAttribute('aria-label', `Выбрать: ${listing.title}`);
-    checkbox.addEventListener('change', () => {
-      if (checkbox.checked) selected.add(listing.id);
-      else selected.delete(listing.id);
-      updateSelection(visible);
-    });
-    row.insertCell().append(checkbox);
-    for (const value of [listing.title, listing.category, priceFormat.format(listing.price),
-      listing.promotedAt ? 'Поднято' : '—']) {
-      row.insertCell().textContent = value;
-    }
-    return row;
-  }));
-  updateSelection(visible);
+  document.querySelectorAll('[data-profile-name]').forEach((element) => { element.textContent = profile.name; });
+  document.querySelectorAll('[data-profile-handle]').forEach((element) => { element.textContent = profile.handle; });
+  document.querySelector('[data-profile-email]').textContent = profile.email;
+  document.querySelector('[data-profile-phone]').textContent = profile.phone;
+  document.querySelector('.profile-avatar span').textContent = initials(profile.name);
+  preferences.innerHTML = profile.preferences.map(preferenceMarkup).join('');
 }
 
-function resetFiltersSelection() {
-  selected.clear();
-  feedback.textContent = '';
-  render();
+function openProfileEditor() {
+  contactTarget = '';
+  dialogTitle.textContent = 'Редактировать профиль';
+  dialogNote.textContent = 'Эти данные отображаются в вашем профиле продавца.';
+  profileFields.hidden = false;
+  profileFields.disabled = false;
+  contactField.hidden = true;
+  contactInput.disabled = true;
+  nameInput.value = profile.name;
+  handleInput.value = profile.handle;
+  dialog.showModal();
+  nameInput.focus();
 }
 
-search.addEventListener('input', resetFiltersSelection);
-category.addEventListener('change', resetFiltersSelection);
-selectAll.addEventListener('change', () => {
-  selected.clear();
-  if (selectAll.checked) matching().forEach(({ id }) => selected.add(id));
-  render();
+function openContactEditor(target) {
+  contactTarget = target;
+  const isPassword = target === 'password';
+  dialogTitle.textContent = isPassword ? 'Обновить пароль' : `Изменить ${target === 'email' ? 'почту' : 'телефон'}`;
+  dialogNote.textContent = isPassword ? 'Изменение пароля имитируется в демо-режиме.' : 'Новое значение действует до обновления страницы.';
+  profileFields.hidden = true;
+  profileFields.disabled = true;
+  contactField.hidden = false;
+  contactInput.disabled = false;
+  contactLabel.textContent = isPassword ? 'Новый пароль' : target === 'email' ? 'Новая почта' : 'Новый телефон';
+  contactInput.type = isPassword ? 'password' : target === 'email' ? 'email' : 'tel';
+  contactInput.value = isPassword ? '' : profile[target];
+  dialog.showModal();
+  contactInput.focus();
+}
+
+function closeDialog() {
+  dialog.close();
+  contactTarget = '';
+}
+
+preferences.addEventListener('click', (event) => {
+  const control = event.target.closest('[data-preference]');
+  if (!control) return;
+  profile = togglePreference(profile, control.dataset.preference);
+  const updated = profile.preferences.find(({ id }) => id === control.dataset.preference);
+  control.setAttribute('aria-pressed', String(updated.enabled));
+  feedback.textContent = `Настройка «${updated.title}» ${updated.enabled ? 'включена' : 'выключена'}.`;
 });
-promote.addEventListener('click', () => {
-  if (selected.size === 0) return;
-  listings = promoteListings(listings, selected, new Date().toISOString());
-  feedback.textContent = `Объявлений поднято в демо: ${selected.size}.`;
-  selected.clear();
+
+document.querySelector('#edit-profile').addEventListener('click', openProfileEditor);
+document.querySelectorAll('[data-edit]').forEach((button) => button.addEventListener('click', () => openContactEditor(button.dataset.edit)));
+document.querySelector('#close-dialog').addEventListener('click', closeDialog);
+document.querySelector('#cancel-dialog').addEventListener('click', closeDialog);
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (contactTarget === 'password') {
+    feedback.textContent = 'Пароль обновлен в демо-режиме.';
+  } else if (contactTarget) {
+    profile = updateProfile(profile, { [contactTarget]: contactInput.value.trim() });
+    feedback.textContent = `${contactTarget === 'email' ? 'Почта обновлена' : 'Телефон обновлен'} в демо-режиме.`;
+  } else {
+    profile = updateProfile(profile, { name: nameInput.value.trim(), handle: handleInput.value.trim() });
+    feedback.textContent = 'Профиль обновлен в демо-режиме.';
+  }
   render();
-  selectAll.focus();
+  closeDialog();
 });
+
+document.querySelectorAll('[data-section]').forEach((button) => button.addEventListener('click', () => {
+  const visibleFeedback = salesView.hidden ? feedback : document.querySelector('#sales-feedback');
+  visibleFeedback.textContent = `Раздел «${button.dataset.section}» будет доступен на следующем этапе демо.`;
+}));
+
+function showCurrentView() {
+  const hash = window.location.hash;
+  const isSales = hash === '#sales' || hash === '#listings';
+  if (hash && hash !== '#profile' && !isSales) return;
+
+  profileView.hidden = isSales;
+  salesView.hidden = !isSales;
+  headerSections.forEach((button) => {
+    button.setAttribute('aria-current', String(button.dataset.view === (isSales ? 'sales' : 'profile')));
+  });
+  profileLink.classList.toggle('is-active', !isSales);
+  profileLink.setAttribute('aria-current', isSales ? 'false' : 'page');
+  salesLink.classList.toggle('is-active', isSales);
+  salesLink.setAttribute('aria-current', isSales ? 'page' : 'false');
+  if (isSales) renderSales();
+  if (hash === '#listings') document.querySelector('#listings').scrollIntoView();
+}
+
+headerSections.forEach((button) => button.addEventListener('click', () => {
+  window.location.hash = button.dataset.view;
+}));
+window.addEventListener('hashchange', showCurrentView);
 
 render();
+showCurrentView();
