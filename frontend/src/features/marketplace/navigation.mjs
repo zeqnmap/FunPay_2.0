@@ -1,34 +1,21 @@
 import { connectGameCarousel, connectScrollToolbar } from './market-controls.mjs';
 
-const tabList = document.querySelector('.header-tabs');
-const tabs = [...tabList.querySelectorAll('[role="tab"]')];
+const catalog = document.querySelector('#market-catalog');
+const messages = document.querySelector('#messages');
+const purchasesNav = document.querySelector('#nav-purchases');
+const messagesNav = document.querySelector('#nav-messages');
 
-function selectTab(selected) {
-  for (const tab of tabs) {
-    const active = tab === selected;
-    tab.setAttribute('aria-selected', String(active));
-    tab.tabIndex = active ? 0 : -1;
-    document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
-  }
+function showCurrentView() {
+  const isMessages = window.location.hash === '#messages';
+  catalog.hidden = isMessages;
+  messages.hidden = !isMessages;
+  const [active, inactive] = isMessages ? [messagesNav, purchasesNav] : [purchasesNav, messagesNav];
+  active.setAttribute('aria-current', 'page');
+  inactive.removeAttribute('aria-current');
 }
 
-for (const [index, tab] of tabs.entries()) {
-  tab.addEventListener('click', () => selectTab(tab));
-  tab.addEventListener('keydown', (event) => {
-    const destinations = {
-      ArrowRight: (index + 1) % tabs.length,
-      ArrowLeft: (index + tabs.length - 1) % tabs.length,
-      Home: 0,
-      End: tabs.length - 1,
-    };
-    const next = destinations[event.key];
-    if (typeof next !== 'number') return;
-
-    event.preventDefault();
-    selectTab(tabs[next]);
-    tabs[next].focus();
-  });
-}
+window.addEventListener('hashchange', showCurrentView);
+showCurrentView();
 
 const popovers = [...document.querySelectorAll('.header-popover')];
 document.addEventListener('click', (event) => {

@@ -1,5 +1,5 @@
-import { demoProfile, togglePreference, updateProfile } from './features/account/account.mjs';
-import { renderSales } from './features/sales/page.mjs';
+import { demoProfile, togglePreference, updateProfile } from './account.mjs';
+import { renderSales } from '../sales/page.mjs';
 
 const preferences = document.querySelector('#preferences');
 const feedback = document.querySelector('#feedback');
@@ -13,7 +13,8 @@ const contactLabel = document.querySelector('#contact-label');
 const contactInput = document.querySelector('#contact-input');
 const nameInput = document.querySelector('#profile-name-input');
 const handleInput = document.querySelector('#profile-handle-input');
-const headerSections = document.querySelectorAll('.header-tabs [data-view]');
+const salesNav = document.querySelector('#nav-sales');
+const accountNav = document.querySelector('.account-menu-link');
 const profileView = document.querySelector('#profile');
 const salesView = document.querySelector('#sales-view');
 const profileLink = document.querySelector('.sidebar-link[href="#profile"]');
@@ -124,9 +125,13 @@ function showCurrentView() {
 
   profileView.hidden = isSales;
   salesView.hidden = !isSales;
-  headerSections.forEach((button) => {
-    button.setAttribute('aria-current', String(button.dataset.view === (isSales ? 'sales' : 'profile')));
-  });
+  if (isSales) {
+    salesNav.setAttribute('aria-current', 'page');
+    accountNav.removeAttribute('aria-current');
+  } else {
+    salesNav.removeAttribute('aria-current');
+    accountNav.setAttribute('aria-current', 'page');
+  }
   profileLink.classList.toggle('is-active', !isSales);
   profileLink.setAttribute('aria-current', isSales ? 'false' : 'page');
   salesLink.classList.toggle('is-active', isSales);
@@ -135,9 +140,6 @@ function showCurrentView() {
   if (hash === '#listings') document.querySelector('#listings').scrollIntoView();
 }
 
-headerSections.forEach((button) => button.addEventListener('click', () => {
-  window.location.hash = button.dataset.view;
-}));
 window.addEventListener('hashchange', showCurrentView);
 
 render();

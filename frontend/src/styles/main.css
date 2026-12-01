@@ -40,14 +40,6 @@ a { color: inherit; }
 }
 
 .intro-title { text-decoration: none; }
-.header-tabs button[aria-current="true"] { background: var(--surface); color: var(--ink); }
-.header-tabs button[aria-current="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 24% 3px;
-  height: 1px;
-  background: var(--accent);
-}
 
 .app-layout {
   --panel-width: clamp(178px, 15vw, 320px);
