@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { filterOffers, visibleGameCards } from '../src/features/marketplace/catalog.mjs';
+import { filterOffers } from '../src/features/marketplace/catalog.mjs';
 import { games, offers } from '../src/features/marketplace/demo-data.mjs';
 
 test('combines game, text, region and delivery', () => {
@@ -10,32 +10,23 @@ test('combines game, text, region and delivery', () => {
 });
 
 test('an unsupported filter combination gives an empty list', () => {
-  assert.deepEqual(filterOffers(offers, { game: 'cs2', query: '', delivery: 'auto' }), []);
+  assert.deepEqual(filterOffers(offers, { game: 'cs2', query: 'гранатам', delivery: 'auto' }), []);
 });
 
 test('sorts in both directions without changing the source order', () => {
-  const filters = { game: 'genshin', query: '' };
-  assert.deepEqual(filterOffers(offers, { ...filters, sort: 'price-asc' }).map(({ id }) => id), [5, 4, 3, 2, 1]);
-  assert.deepEqual(filterOffers(offers, { ...filters, sort: 'price-desc' }).map(({ id }) => id), [1, 2, 3, 4, 5]);
-  assert.deepEqual(offers.slice(0, 5).map(({ id }) => id), [1, 2, 3, 4, 5]);
+  const filters = { game: 'genshin', query: 'героев 5★' };
+  assert.deepEqual(filterOffers(offers, { ...filters, sort: 'price-asc' }).map(({ id }) => id), [3, 2, 1]);
+  assert.deepEqual(filterOffers(offers, { ...filters, sort: 'price-desc' }).map(({ id }) => id), [1, 2, 3]);
+  assert.deepEqual(filterOffers(offers, filters).map(({ id }) => id), [1, 2, 3]);
 });
 
-test('each closed panel reveals its adjacent game card', () => {
-  const bothOpen = visibleGameCards(games, { catalogOpen: true, offerOpen: true });
-  const leftClosed = visibleGameCards(games, { catalogOpen: false, offerOpen: true });
-  const rightClosed = visibleGameCards(games, { catalogOpen: true, offerOpen: false });
-  const bothClosed = visibleGameCards(games, { catalogOpen: false, offerOpen: false });
+test('every game has 18 distinct demo offers and IDs are unique across games', () => {
+  assert.equal(offers.length, games.length * 18);
+  assert.equal(new Set(offers.map(({ id }) => id)).size, offers.length);
 
-  assert.equal(bothOpen.size, 5);
-  assert.deepEqual([...leftClosed.difference(bothOpen)], ['minecraft']);
-  assert.deepEqual([...rightClosed.difference(bothOpen)], ['fortnite']);
-  assert.equal(bothClosed.size, 7);
-});
-
-test('opening both panels keeps a selected extra game within the five visible cards', () => {
-  const visible = visibleGameCards(games, { catalogOpen: true, offerOpen: true, activeGame: 'fortnite' });
-  assert.equal(visible.size, 5);
-  assert.ok(visible.has('fortnite'));
-  assert.ok(visible.has('genshin'));
-  assert.ok(!visible.has('minecraft'));
+  for (const { id } of games) {
+    const gameOffers = filterOffers(offers, { game: id, query: '' });
+    assert.equal(gameOffers.length, 18, id);
+    assert.equal(new Set(gameOffers.map(({ title }) => title)).size, 18, id);
+  }
 });

@@ -1,5 +1,5 @@
 import { games, offers } from './demo-data.mjs';
-import { filterOffers, visibleGameCards } from './catalog.mjs';
+import { filterOffers } from './catalog.mjs';
 
 const gameSearch = document.querySelector('#game-search');
 const gameList = document.querySelector('#game-list');
@@ -21,7 +21,6 @@ function setCatalogExpanded(expanded) {
   catalogToggle.setAttribute('aria-expanded', String(expanded));
   gamesPanel.inert = !expanded;
   market.classList.toggle('catalog-expanded', expanded);
-  syncGameCards();
 
   const nextControl = expanded ? catalogClose : catalogToggle;
   nextControl.focus({ preventScroll: true });
@@ -44,6 +43,9 @@ const regions = { EU: 'Европа', ASIA: 'Азия', GLOBAL: 'Весь мир
 const deliveryTypes = { auto: 'Автовыдача', manual: 'Ручная выдача' };
 const allGames = [{ id: '', title: 'Все игры', mark: '＋' }, ...games];
 const gameNames = new Map(games.map(({ id, title }) => [id, title]));
+const gameCovers = new Map(games.map(({ id }) => [
+  id, new URL(`../../images/game-covers/${id}.webp`, import.meta.url).href,
+]));
 
 let activeGame = games[0].id;
 let selectedId = null;
@@ -53,54 +55,32 @@ function selectGame(id) {
   for (const button of gameList.children) {
     button.setAttribute('aria-pressed', String(button.dataset.game === activeGame));
   }
+  for (const card of gameCards.children) {
+    card.setAttribute('aria-pressed', String(card.dataset.game === activeGame));
+  }
   renderOffers();
 }
 
-function syncGameCards() {
-  const visible = visibleGameCards(games, {
-    catalogOpen: gamesPanel.inert === false,
-    offerOpen: !detailsPanel.inert,
-    activeGame,
-  });
-
-  for (const slot of gameCards.children) {
-    const shown = visible.has(slot.dataset.game);
-    slot.inert = !shown;
-    slot.classList.toggle('is-collapsed', !shown);
-    slot.children[0].setAttribute('aria-pressed', String(slot.dataset.game === activeGame));
-  }
-}
-
 function renderGameCards() {
-  const orderedGames = [
-    ...games.filter(({ cardSide }) => cardSide === 'left'),
-    ...games.filter(({ cardSide }) => !cardSide),
-    ...games.filter(({ cardSide }) => cardSide === 'right'),
-  ];
-  gameCards.replaceChildren(...orderedGames.map(({ id, title, cardSide }) => {
-    const slot = document.createElement('div');
-    slot.className = 'game-card-slot';
-    slot.dataset.game = id;
-    if (cardSide) slot.dataset.side = cardSide;
-
+  gameCards.replaceChildren(...[...games, ...games, ...games].map(({ id, title }) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'game-card';
+    card.dataset.game = id;
     card.setAttribute('aria-pressed', String(id === activeGame));
 
     const cover = document.createElement('img');
     cover.className = 'game-card-cover';
     cover.alt = '';
     cover.decoding = 'async';
-    cover.src = new URL(`../../images/game-covers/${id}.webp`, import.meta.url).href;
+    cover.src = gameCovers.get(id);
 
     const label = document.createElement('span');
     label.className = 'game-card-name';
     label.textContent = title;
     card.append(cover, label);
     card.addEventListener('click', () => selectGame(id === activeGame ? '' : id));
-    slot.append(card);
-    return slot;
+    return card;
   }));
 }
 
@@ -130,7 +110,6 @@ function renderDetails(offer) {
   const expanded = Boolean(offer);
   detailsPanel.inert = !expanded;
   market.classList.toggle('offer-expanded', expanded);
-  syncGameCards();
   if (!offer) return;
 
   const content = detailsTemplate.content.cloneNode(true);
@@ -138,7 +117,7 @@ function renderDetails(offer) {
   artwork.dataset.composition = String(offer.id % 3);
   artwork.querySelector('.detail-mark').textContent = offer.mark;
   content.querySelector('.detail-meta').textContent = `${gameNames.get(offer.game)} · ${offer.type}`;
-  content.querySelector('h3').textContent = offer.title;
+  content.querySelector('#offer-title').textContent = offer.title;
   content.querySelector('.price-block strong').textContent = currency.format(offer.price);
   content.querySelector('.description').textContent = offer.description;
 
@@ -173,22 +152,27 @@ function renderOffers() {
   noOffers.hidden = visible.length > 0;
 
   offerList.replaceChildren(...visible.map((offer) => {
-    const row = offerTemplate.content.cloneNode(true);
-    const button = row.querySelector('button');
+    const card = offerTemplate.content.cloneNode(true);
+    const button = card.querySelector('button');
     button.setAttribute('aria-pressed', String(offer.id === selectedId));
-    button.setAttribute('aria-controls', 'offer-panel');
-    row.querySelector('.tile').textContent = offer.mark;
-    row.querySelector('strong').textContent = offer.title;
-    row.querySelector('small').textContent = `${offer.type} · ${regions[offer.region]} · ${deliveryTypes[offer.delivery]}`;
-    row.querySelector('.offer-price').textContent = currency.format(offer.price);
+    card.querySelector('.offer-art').dataset.composition = String(offer.id % 3);
+    card.querySelector('img').src = gameCovers.get(offer.game);
+    card.querySelector('.offer-mark').textContent = offer.mark;
+    card.querySelector('.offer-type').textContent = offer.type;
+    card.querySelector('.offer-title').textContent = offer.title;
+    card.querySelector('.offer-meta').textContent = `${regions[offer.region]} · ${deliveryTypes[offer.delivery]}`;
+    card.querySelector('.offer-price').textContent = currency.format(offer.price);
     button.addEventListener('click', () => {
       selectedId = selectedId === offer.id ? null : offer.id;
       for (const item of offerList.querySelectorAll('.offer')) {
         item.setAttribute('aria-pressed', String(selectedId !== null && item === button));
       }
       renderDetails(selectedId === null ? null : offer);
+      if (selectedId !== null && matchMedia('(max-width: 900px)').matches) {
+        detailsPanel.scrollIntoView({ block: 'start' });
+      }
     });
-    return row;
+    return card;
   }));
   renderDetails(selected);
 }

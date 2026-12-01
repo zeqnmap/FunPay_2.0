@@ -1,3 +1,5 @@
+import { connectGameCarousel, connectScrollToolbar } from './market-controls.mjs';
+
 const tabList = document.querySelector('.header-tabs');
 const tabs = [...tabList.querySelectorAll('[role="tab"]')];
 
@@ -42,3 +44,5 @@ for (const popover of popovers) {
     popover.querySelector('summary').focus();
   });
 }
+connectGameCarousel(document.querySelector('.game-carousel'));
+connectScrollToolbar(document.querySelector('.catalog-toolbar'), document.querySelector('.topbar'));
