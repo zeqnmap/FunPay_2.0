@@ -3,59 +3,159 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Объявления · FunPay 2.0</title>
-  <link rel="stylesheet" href="/styles/main.css">
-  <script type="module" src="/main.mjs"></script>
+  <title>Marketplace</title>
+  <link rel="preload" href="/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles/marketplace.css">
+  <script type="module" src="/features/marketplace/page.mjs"></script>
+  <script type="module" src="/features/marketplace/intro.mjs"></script>
+  <script type="module" src="/features/marketplace/navigation.mjs"></script>
+  <script type="module" src="/features/marketplace/top-up.mjs"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#" aria-label="FunPay 2.0">
-        <span class="brand-mark" aria-hidden="true"></span>FunPay <small>2.0</small>
-      </a>
-      <span class="mode">Демо-режим</span>
+    <div class="shell topbar-inner">
+      <h1 class="intro-title">Marketplace</h1>
+      <div class="header-tabs" role="tablist" aria-label="Разделы Marketplace">
+        <button type="button" id="tab-purchases" role="tab" aria-selected="true" aria-controls="market-catalog">Покупки</button>
+        <button type="button" id="tab-sales" role="tab" aria-selected="false" aria-controls="sales-panel" tabindex="-1">Продажи</button>
+        <button type="button" id="tab-messages" role="tab" aria-selected="false" aria-controls="messages-panel" tabindex="-1">Сообщения</button>
+      </div>
+      <div class="header-actions">
+        <details class="header-popover">
+          <summary aria-label="Помощь">?</summary>
+          <div class="header-popover-content">
+            <h2>Помощь</h2>
+            <p>Откройте каталог игр слева от поиска или воспользуйтесь поиском по предложениям.</p>
+          </div>
+        </details>
+        <details class="header-popover">
+          <summary aria-label="Аккаунт"><span class="account-icon" aria-hidden="true"></span></summary>
+          <div class="header-popover-content">
+            <h2>Аккаунт</h2>
+            <p>Вы просматриваете каталог как гость.</p>
+          </div>
+        </details>
+      </div>
     </div>
   </header>
-  <main>
-    <header class="page-header">
-      <div class="hero-copy">
-        <p class="section-label">Кабинет продавца</p>
-        <h1>Мои объявления</h1>
-        <p>Найдите нужные товары и поднимите их одним действием.</p>
+
+  <main class="shell marketplace">
+    <div class="intro-space" aria-hidden="true">
+      <div class="scroll-cue"><span></span></div>
+    </div>
+    <div class="market" id="market-catalog" role="tabpanel" aria-labelledby="tab-purchases">
+      <div class="market-browse">
+        <div class="catalog-drawer">
+          <aside id="games-panel" class="games" aria-labelledby="games-heading" inert>
+            <button class="catalog-close" type="button" aria-label="Закрыть каталог игр">
+              <span class="catalog-chevron" aria-hidden="true"></span>
+            </button>
+            <h2 id="games-heading">Игры</h2>
+            <input id="game-search" type="search" aria-label="Найти игру" placeholder="Найти игру">
+            <div id="game-list" class="game-list"></div>
+          </aside>
+        </div>
+
+        <section class="catalog" aria-labelledby="offers-heading">
+          <div class="catalog-toolbar">
+            <button class="catalog-toggle" type="button" aria-expanded="false" aria-controls="games-panel">
+              <span class="catalog-menu-icon" aria-hidden="true"></span>
+              <span class="catalog-toggle-label">КАТАЛОГ</span>
+            </button>
+            <div class="offer-search-field">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input class="offer-search" id="offer-search" type="search" aria-label="поиск предложений" placeholder="ПОИСК ПРЕДЛОЖЕНИЙ">
+            </div>
+          </div>
+          <div class="game-carousel">
+            <button class="carousel-arrow carousel-prev" type="button" aria-label="Предыдущая игра" aria-controls="game-cards"></button>
+            <div class="game-cards" id="game-cards" role="group" aria-label="Выбор игры"></div>
+            <button class="carousel-arrow carousel-next" type="button" aria-label="Следующая игра" aria-controls="game-cards"></button>
+          </div>
+          <section class="top-up" aria-labelledby="top-up-title">
+            <div class="top-up-heading">
+              <h2 id="top-up-title">Пополнение</h2>
+              <span>Демо</span>
+            </div>
+            <div class="top-up-services" role="group" aria-label="Сервисы пополнения"></div>
+            <form class="top-up-form">
+              <label class="top-up-field">Регион
+                <select id="top-up-region">
+                  <option>Россия</option>
+                  <option>Беларусь</option>
+                  <option>Казахстан</option>
+                </select>
+              </label>
+              <div class="top-up-amount">
+                <label class="top-up-field" for="top-up-amount">Сумма, ₽</label>
+                <input id="top-up-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required>
+                <div class="top-up-presets" role="group" aria-label="Готовые суммы">
+                  <button type="button" data-amount="200" aria-pressed="false">200 ₽</button>
+                  <button type="button" data-amount="500" aria-pressed="false">500 ₽</button>
+                  <button type="button" data-amount="1000" aria-pressed="false">1 000 ₽</button>
+                </div>
+              </div>
+              <label class="top-up-field" for="top-up-recipient">
+                <span id="top-up-recipient-label">Логин Steam</span>
+                <input id="top-up-recipient" type="text" maxlength="80" required>
+              </label>
+              <button class="top-up-submit" type="submit">Пополнить</button>
+            </form>
+            <p class="top-up-feedback" role="status"></p>
+          </section>
+
+          <div class="results-heading"><h2 id="offers-heading">ПРЕДЛОЖЕНИЯ</h2><span id="offer-count" role="status"></span></div>
+          <ul id="offers" class="offers"></ul>
+          <p id="no-offers" class="muted" hidden>Предложения не найдены.</p>
+        </section>
       </div>
-      <div class="hero-field" aria-hidden="true"></div>
-    </header>
-    <section class="panel" aria-labelledby="listing-heading">
-      <div class="panel-heading">
-        <h2 id="listing-heading">Список объявлений</h2>
-        <span id="result-count" class="count"></span>
+
+      <div class="details-slot">
+        <section class="details" id="offer-panel" aria-labelledby="offer-title" inert>
+          <div id="offer-details"></div>
+        </section>
       </div>
-      <div class="filters">
-        <label class="search">Поиск
-          <input id="search" type="search" placeholder="Название объявления">
-        </label>
-        <label>Категория
-          <select id="category">
-            <option value="">Все категории</option>
-            <option>Цифровые товары</option>
-            <option>Подписки</option>
-            <option>Услуги</option>
-          </select>
-        </label>
-      </div>
-      <div class="actions">
-        <label class="checkbox-label"><input id="select-all" type="checkbox"> Выбрать по фильтру</label>
-        <button id="promote" type="button" disabled>Поднять выбранные</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col"><span class="sr-only">Выбор</span></th><th scope="col">Объявление</th><th scope="col">Категория</th><th scope="col">Цена</th><th scope="col">Поднятие</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
-      <p id="empty" class="empty" hidden>По этому фильтру ничего не найдено.</p>
+    </div>
+    <section id="sales-panel" class="section-empty" role="tabpanel" aria-labelledby="tab-sales" tabindex="0" hidden>
+      <h2>Продажи</h2>
+      <p>Здесь будут ваши объявления и заказы.</p>
     </section>
-    <p id="feedback" class="feedback" role="status"></p>
+    <section id="messages-panel" class="section-empty" role="tabpanel" aria-labelledby="tab-messages" tabindex="0" hidden>
+      <h2>Сообщения</h2>
+      <p>Здесь появятся переписки по заказам.</p>
+    </section>
   </main>
+
+  <template id="offer-template">
+    <li>
+      <button class="offer" type="button" aria-pressed="false" aria-controls="offer-panel">
+        <span class="offer-art" aria-hidden="true">
+          <img alt="" loading="lazy" decoding="async">
+          <span class="offer-mark"></span>
+        </span>
+        <span class="offer-type"></span>
+        <span class="offer-price"></span>
+        <strong class="offer-title"></strong>
+        <small class="offer-meta"></small>
+        <span class="offer-action">Купить</span>
+      </button>
+    </li>
+  </template>
+  <template id="details-template">
+    <div class="detail-art" aria-hidden="true">
+      <span class="detail-mark"></span>
+      <div class="detail-sculpture"><i></i><i></i><i></i></div>
+    </div>
+    <div class="detail-body">
+      <p class="detail-meta muted"></p>
+      <h2 id="offer-title"></h2>
+      <div class="price-block"><strong></strong><button class="buy" type="button">Купить</button></div>
+      <p class="purchase-feedback muted" role="status"></p>
+      <dl class="specs"></dl>
+      <h4>Описание</h4>
+      <p class="description muted"></p>
+    </div>
+  </template>
 </body>
 </html>
