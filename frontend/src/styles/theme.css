@@ -55,4 +55,8 @@
   --lilac-light: #d4ccff;
   --gutter: clamp(18px, 4vw, 64px);
   --shell: 1440px;
+  --page-gutter: clamp(12px, 3.4vw, 96px);
+  --panel-gradient: linear-gradient(150deg, #201c31, #12141c 64%);
+  --success: #a3e9b9;
+  --success-surface: #142c22;
 }
