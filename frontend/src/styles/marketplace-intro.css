@@ -1,0 +1,82 @@
+.marketplace {
+  container-type: inline-size;
+  position: relative;
+  overflow-anchor: none;
+}
+
+#market-catalog,
+#market-catalog :is(button, input, select) {
+  scroll-margin-top: calc(var(--topbar-height) + 12px);
+}
+
+.scroll-cue { display: none; }
+
+.marketplace .market {
+  min-block-size: calc(100dvh - var(--topbar-height));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marketplace.has-intro .intro-space {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: clamp(84px, 36svh, 340px);
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .has-intro .scroll-cue {
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    gap: 9px;
+    color: var(--accent);
+    opacity: clamp(0, calc(1 - var(--intro-progress, 0) * 3), 1);
+  }
+
+  .scroll-cue span {
+    position: relative;
+    inline-size: 26px;
+    block-size: 40px;
+    border: 1px solid currentColor;
+    border-radius: 14px;
+  }
+
+  .scroll-cue span::before {
+    content: "";
+    position: absolute;
+    inset: 8px 0 auto;
+    margin-inline: auto;
+    inline-size: 4px;
+    block-size: 7px;
+    border-radius: 4px;
+    background: currentColor;
+    animation: scroll-cue-dot 1.8s ease-in-out infinite;
+  }
+
+  .scroll-cue::after {
+    content: "";
+    inline-size: 8px;
+    block-size: 8px;
+    border-inline-end: 1px solid currentColor;
+    border-block-end: 1px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  @keyframes scroll-cue-dot {
+    0%, 100% { transform: translateY(0); opacity: .5; }
+    50% { transform: translateY(9px); opacity: 1; }
+  }
+
+  .has-intro .market {
+    opacity: var(--catalog-opacity, 0);
+    translate: 0 var(--catalog-offset, 0px);
+  }
+
+  .intro-letters {
+    display: flex;
+    inline-size: max-content;
+    overflow: hidden;
+  }
+  .intro-letter { flex: none; }
+}
