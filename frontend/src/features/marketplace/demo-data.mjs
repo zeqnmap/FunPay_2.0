@@ -9,17 +9,18 @@ export const games = [
 ];
 
 const featuredOffers = [
-  { id: 1, game: 'genshin', title: 'Аккаунт AR 60 · 18 героев 5★', type: 'Аккаунт', price: 8990, region: 'EU', delivery: 'auto', seller: 'LunarStore', mark: '60', description: 'Аккаунт для поздних этапов игры с 18 пятизвёздочными героями. Доступен на ПК и мобильных устройствах.' },
-  { id: 2, game: 'genshin', title: 'Аккаунт AR 55 · 12 героев 5★', type: 'Аккаунт', price: 5490, region: 'EU', delivery: 'manual', seller: 'MoonMarket', mark: '55', description: 'Аккаунт с открытыми регионами и 12 пятизвёздочными героями. Способ передачи согласуется с продавцом.' },
-  { id: 3, game: 'genshin', title: 'Аккаунт AR 50 · 8 героев 5★', type: 'Аккаунт', price: 3490, region: 'ASIA', delivery: 'auto', seller: 'LunarStore', mark: '50', description: 'Аккаунт для азиатского сервера с восемью пятизвёздочными героями.' },
-  { id: 4, game: 'genshin', title: 'Помощь с Витой Бездной', type: 'Услуга', price: 1290, region: 'EU', delivery: 'manual', seller: 'Astra Level', mark: 'AB', description: 'Совместно подберём команды и разберём прохождение этажей Витой Бездны.' },
-  { id: 5, game: 'genshin', title: 'Разбор отряда и артефактов', type: 'Услуга', price: 990, region: 'GLOBAL', delivery: 'manual', seller: 'Astra Level', mark: 'AR', description: 'Разбор текущего состава и рекомендации по сборкам героев и прокачке.' },
-  { id: 6, game: 'star-rail', title: 'Аккаунт · 10 героев 5★', type: 'Аккаунт', price: 6290, region: 'EU', delivery: 'manual', seller: 'LunarStore', mark: '10', description: 'Аккаунт с десятью пятизвёздочными героями и открытым Виртуальным миром.' },
-  { id: 7, game: 'valorant', title: 'Разбор записи матча', type: 'Услуга', price: 1490, region: 'GLOBAL', delivery: 'manual', seller: 'Astra Level', mark: 'VM', description: 'Разбор позиционирования, экономики и решений по записи одного матча.' },
-  { id: 8, game: 'cs2', title: 'Тренировка по картам и гранатам', type: 'Услуга', price: 1190, region: 'GLOBAL', delivery: 'manual', seller: 'Astra Level', mark: 'CS', description: 'Практическое занятие по таймингам, позициям и гранатам на выбранной карте.' },
-  { id: 9, game: 'dota', title: 'Разбор игры на выбранной роли', type: 'Услуга', price: 1590, region: 'GLOBAL', delivery: 'manual', seller: 'MoonMarket', mark: 'D2', description: 'Разберём запись игры и сформируем список навыков для тренировки.' },
-  { id: 10, game: 'minecraft', title: 'Настройка сервера Minecraft', type: 'Услуга', price: 1690, region: 'GLOBAL', delivery: 'manual', seller: 'MoonMarket', mark: 'MC', description: 'Настройка мира, прав игроков и резервных копий для частного сервера.' },
-  { id: 11, game: 'fortnite', title: 'Разбор матча Fortnite', type: 'Услуга', price: 1390, region: 'GLOBAL', delivery: 'manual', seller: 'Astra Level', mark: 'FN', description: 'Совместный просмотр записи матча с рекомендациями по позиционированию и выбору маршрута.' },
+  { id: 1, game: 'genshin', title: 'Аккаунт AR 60 · 18 героев 5★', type: 'Аккаунт', price: 8990, region: 'EU', delivery: 'auto', receiptMethod: 'account-login', seller: 'LunarStore', mark: '60', detailTitle: 'Игровой аккаунт', description: 'Аккаунт для поздних этапов игры. Доступен на ПК и мобильных устройствах.' },
+  { id: 2, game: 'genshin', title: 'Аккаунт AR 55 · 12 героев 5★', type: 'Аккаунт', price: 5490, region: 'EU', delivery: 'manual', receiptMethod: 'account-login', seller: 'MoonMarket', mark: '55', detailTitle: 'Игровой аккаунт', description: 'Аккаунт с открытыми регионами. Способ передачи согласуется с продавцом.' },
+  { id: 3, game: 'genshin', title: 'Аккаунт AR 50 · 8 героев 5★', type: 'Аккаунт', price: 3490, region: 'ASIA', delivery: 'auto', receiptMethod: 'account-login', seller: 'LunarStore', mark: '50', detailTitle: 'Игровой аккаунт', description: 'Готовый аккаунт на азиатском сервере Genshin Impact. Доступ выдаётся автоматически.' },
+  { id: 4, game: 'genshin', title: 'Помощь с Витой Бездной', type: 'Услуга', price: 1290, region: 'EU', delivery: 'manual', receiptMethod: 'session', seller: 'Astra Level', mark: 'AB', description: 'Совместно подберём команды и разберём прохождение этажей Витой Бездны.' },
+  { id: 5, game: 'genshin', title: 'Разбор отряда и артефактов', type: 'Услуга', price: 990, region: 'GLOBAL', delivery: 'manual', receiptMethod: 'without-login', seller: 'Astra Level', mark: 'AR', description: 'Разбор текущего состава и рекомендации по сборкам героев и прокачке.' },
+  { id: 6, game: 'star-rail', title: 'Аккаунт · 10 героев 5★', type: 'Аккаунт', price: 6290, region: 'EU', delivery: 'manual', receiptMethod: 'account-login', seller: 'LunarStore', mark: '10', detailTitle: 'Игровой аккаунт', description: 'Аккаунт с открытым Виртуальным миром. Доступ передаёт продавец.' },
+  { id: 7, game: 'valorant', title: 'Разбор записи матча', type: 'Услуга', price: 1490, region: 'GLOBAL', delivery: 'manual', receiptMethod: 'without-login', seller: 'Astra Level', mark: 'VM', description: 'Разбор позиционирования, экономики и решений по записи одного матча.' },
+  { id: 8, game: 'cs2', title: 'Тренировка по картам и гранатам', type: 'Услуга', price: 1190, region: 'GLOBAL', delivery: 'manual', receiptMethod: 'session', seller: 'Astra Level', mark: 'CS', description: 'Практическое занятие по таймингам, позициям и гранатам на выбранной карте.' },
+  { id: 9, game: 'dota', title: 'Разбор игры на выбранной роли', type: 'Услуга', price: 1590, region: 'GLOBAL', delivery: 'manual', receiptMethod: 'without-login', seller: 'MoonMarket', mark: 'D2', description: 'Разберём запись игры и сформируем список навыков для тренировки.' },
+  { id: 10, game: 'minecraft', title: 'Настройка сервера Minecraft', type: 'Услуга', price: 1690, region: 'GLOBAL', delivery: 'manual', receiptMethod: 'without-login', seller: 'MoonMarket', mark: 'MC', description: 'Настройка мира, прав игроков и резервных копий для частного сервера.' },
+  { id: 11, game: 'fortnite', title: 'Разбор матча Fortnite', type: 'Услуга', price: 1390, region: 'GLOBAL', delivery: 'manual', receiptMethod: 'session', seller: 'Astra Level', mark: 'FN', description: 'Совместный просмотр записи матча с рекомендациями по позиционированию и выбору маршрута.' },
+  { id: 12, game: 'fortnite', title: 'Подарочная карта Fortnite', type: 'Цифровой товар', price: 1490, region: 'EU', delivery: 'auto', receiptMethod: 'gift-card', seller: 'LunarStore', mark: 'FN', description: 'Демонстрационное предложение с кодом подарочной карты.' },
 ];
 
 const offerTopics = {
@@ -82,9 +83,9 @@ const offerTopics = {
 };
 
 const offerFormats = [
-  { label: 'Гайд', type: 'Цифровой товар', delivery: 'auto', seller: 'LunarStore', surcharge: 0, description: 'Пошаговое руководство с примерами и чек-листом.' },
-  { label: 'Консультация', type: 'Услуга', delivery: 'manual', seller: 'MoonMarket', surcharge: 500, description: 'Тридцатиминутная консультация с ответами на вопросы и индивидуальными рекомендациями.' },
-  { label: 'Практическое занятие', type: 'Услуга', delivery: 'manual', seller: 'Astra Level', surcharge: 1000, description: 'Час практики с продавцом и краткий план самостоятельной работы.' },
+  { label: 'Гайд', type: 'Цифровой товар', delivery: 'auto', receiptMethod: 'without-login', seller: 'LunarStore', surcharge: 0, description: 'Пошаговое руководство с примерами и чек-листом.' },
+  { label: 'Консультация', type: 'Услуга', delivery: 'manual', receiptMethod: 'without-login', seller: 'MoonMarket', surcharge: 500, description: 'Тридцатиминутная консультация с ответами на вопросы и индивидуальными рекомендациями.' },
+  { label: 'Практическое занятие', type: 'Услуга', delivery: 'manual', receiptMethod: 'session', seller: 'Astra Level', surcharge: 1000, description: 'Час практики с продавцом и краткий план самостоятельной работы.' },
 ];
 
 const offersPerGame = 18;
@@ -99,6 +100,7 @@ const extraOffers = games.flatMap(({ id: game, mark }) => {
     price: topic.price + format.surcharge,
     region: 'GLOBAL',
     delivery: format.delivery,
+    receiptMethod: format.receiptMethod,
     seller: format.seller,
     mark,
     description: format.description,

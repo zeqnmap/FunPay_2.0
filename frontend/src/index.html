@@ -114,7 +114,7 @@
       </div>
 
       <div class="details-slot">
-        <section class="details" id="offer-panel" aria-labelledby="offer-title" inert>
+        <section class="details" id="offer-panel" aria-labelledby="offer-title offer-context" inert>
           <div id="offer-details"></div>
         </section>
       </div>
@@ -141,18 +141,32 @@
     </li>
   </template>
   <template id="details-template">
-    <div class="detail-art" aria-hidden="true">
-      <span class="detail-mark"></span>
-      <div class="detail-sculpture"><i></i><i></i><i></i></div>
+    <div class="detail-cover">
+      <img alt="" decoding="async">
     </div>
     <div class="detail-body">
-      <p class="detail-meta muted"></p>
-      <h2 id="offer-title"></h2>
-      <div class="price-block"><strong></strong><button class="buy" type="button">Купить</button></div>
-      <p class="purchase-feedback muted" role="status"></p>
-      <dl class="specs"></dl>
-      <h4>Описание</h4>
-      <p class="description muted"></p>
+      <header class="detail-heading">
+        <p id="offer-context"></p>
+        <h2 id="offer-title"></h2>
+      </header>
+      <div class="detail-purchase">
+        <div class="detail-price"><span>Стоимость</span><strong></strong></div>
+        <button class="buy" type="button">Купить</button>
+        <p class="purchase-feedback" role="status"></p>
+      </div>
+      <dl class="detail-facts">
+        <div><dt>Регион</dt><dd class="detail-region"></dd></div>
+        <div><dt>Выдача</dt><dd class="detail-delivery"></dd></div>
+        <div><dt>Способ получения</dt><dd class="detail-receipt"></dd></div>
+      </dl>
+      <section class="detail-description" aria-labelledby="offer-description-title">
+        <h3 id="offer-description-title">О предложении</h3>
+        <p></p>
+      </section>
+      <div class="detail-seller">
+        <span class="detail-seller-icon" aria-hidden="true"></span>
+        <div><span>Продавец</span><strong></strong></div>
+      </div>
     </div>
   </template>
 </body>

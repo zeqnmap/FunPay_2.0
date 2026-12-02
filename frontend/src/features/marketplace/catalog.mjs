@@ -10,3 +10,10 @@ export function filterOffers(offers, { game, query, region, delivery, sort }) {
   if (sort === 'price-desc') visible.sort((left, right) => right.price - left.price);
   return visible;
 }
+
+export const receiptMethods = new Map([
+  ['without-login', 'Без входа в аккаунт'],
+  ['account-login', 'Вход в аккаунт'],
+  ['gift-card', 'Подарочная карта'],
+  ['session', 'Совместная сессия'],
+]);
