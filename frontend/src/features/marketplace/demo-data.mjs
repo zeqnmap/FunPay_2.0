@@ -8,6 +8,10 @@ export const games = [
   { id: 'fortnite', title: 'Fortnite', mark: 'FN' },
 ];
 
+export const gameCovers = new Map(games.map(({ id }) => [
+  id, new URL(`../../images/game-covers/${id}.webp`, import.meta.url).href,
+]));
+
 const featuredOffers = [
   { id: 1, game: 'genshin', title: 'Аккаунт AR 60 · 18 героев 5★', type: 'Аккаунт', price: 8990, region: 'EU', delivery: 'auto', receiptMethod: 'account-login', seller: 'LunarStore', mark: '60', detailTitle: 'Игровой аккаунт', description: 'Аккаунт для поздних этапов игры. Доступен на ПК и мобильных устройствах.' },
   { id: 2, game: 'genshin', title: 'Аккаунт AR 55 · 12 героев 5★', type: 'Аккаунт', price: 5490, region: 'EU', delivery: 'manual', receiptMethod: 'account-login', seller: 'MoonMarket', mark: '55', detailTitle: 'Игровой аккаунт', description: 'Аккаунт с открытыми регионами. Способ передачи согласуется с продавцом.' },

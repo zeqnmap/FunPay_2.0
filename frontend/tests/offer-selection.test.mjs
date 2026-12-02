@@ -10,9 +10,14 @@ class Element extends EventTarget {
   dataset = {};
   value = '';
   scrollCalls = 0;
+  animations = [];
 
   setAttribute(name, value) { this.attributes.set(name, value); }
   scrollIntoView() { this.scrollCalls += 1; }
+  animate(keyframes, options) {
+    this.animations.push({ keyframes, options });
+    return { cancel() {} };
+  }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   querySelector(selector) {
@@ -31,7 +36,8 @@ test('offer cards show product data and open the same details panel on desktop a
     page.querySelector(selector).content = { cloneNode: () => new Element() };
   }
   let narrowScreen = false;
-  globalThis.matchMedia = () => ({ matches: narrowScreen });
+  let reducedMotion = false;
+  globalThis.matchMedia = (query) => ({ matches: query === '(prefers-reduced-motion: reduce)' ? reducedMotion : narrowScreen });
   t.after(() => {
     delete globalThis.document;
     delete globalThis.matchMedia;
@@ -94,7 +100,12 @@ test('offer cards show product data and open the same details panel on desktop a
 
   const gameCards = page.querySelector('#game-cards').children;
   for (const [game, label] of [['valorant', 'Valorant'], ['cs2', 'Counter-Strike 2'], ['fortnite', 'Fortnite']]) {
-    gameCards.find(({ dataset }) => dataset.game === game).dispatchEvent(new Event('click'));
+    const gameCard = gameCards.find(({ dataset }) => dataset.game === game);
+    gameCard.dispatchEvent(new Event('click'));
+    assert.equal(gameCard.animations.length, 1);
+    assert.deepEqual(gameCard.animations[0].keyframes.map(({ transform }) => transform), [
+      'translateY(0)', 'translateY(-20%)', 'translateY(0)',
+    ]);
     const [offer] = list.querySelectorAll('.offer');
     offer.dispatchEvent(new Event('click'));
     const [details] = page.querySelector('#offer-details').children;
@@ -117,4 +128,12 @@ test('offer cards show product data and open the same details panel on desktop a
   search.dispatchEvent(new Event('input'));
   assert.equal(panel.inert, true);
   assert.equal(list.children.length, 0);
+
+  const fortnite = gameCards.find(({ dataset }) => dataset.game === 'fortnite');
+  fortnite.dispatchEvent(new Event('click'));
+  assert.equal(fortnite.animations.length, 1);
+  reducedMotion = true;
+  fortnite.dispatchEvent(new Event('click'));
+  assert.equal(fortnite.animations.length, 1);
+  assert.equal(fortnite.attributes.get('aria-pressed'), 'true');
 });
