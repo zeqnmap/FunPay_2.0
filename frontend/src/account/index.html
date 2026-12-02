@@ -16,7 +16,7 @@
       <a class="intro-title" href="/">Marketplace</a>
       <nav class="header-tabs" aria-label="Основная навигация">
         <a href="/#market-catalog">Покупки</a>
-        <a id="nav-sales" href="/account/#sales">Панель продавца</a>
+        <a href="#overview" aria-current="page">Кабинет</a>
         <a href="/#messages">Сообщения</a>
       </nav>
       <div class="header-actions">
@@ -31,7 +31,7 @@
           <summary aria-label="Аккаунт"><span class="account-icon" aria-hidden="true"></span></summary>
           <div id="account-popover" class="header-popover-content">
             <h2 data-profile-name>Алексей Шевцов</h2>
-            <a class="account-menu-link" href="#profile">
+            <a class="account-menu-link" href="#overview">
               Личный кабинет <span class="account-menu-arrow" aria-hidden="true"></span>
             </a>
           </div>
@@ -44,15 +44,16 @@
     <aside class="sidebar" aria-label="Разделы кабинета">
       <p class="sidebar-title">Личный кабинет</p>
       <nav class="sidebar-nav" aria-label="Личный кабинет">
-        <a href="#profile" class="sidebar-link" aria-current="page"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-person"></span></span>Профиль</a>
-        <a href="#orders" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bag"></span></span>Заказы</a>
+        <a href="#overview" class="sidebar-link" aria-current="page"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-grid"></span></span>Обзор</a>
+        <a href="#profile" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-person"></span></span>Профиль</a>
+        <a href="#purchases" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bag"></span></span>Мои покупки</a>
+        <a href="#wallet" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>Баланс</a>
         <a href="#reviews" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-symbol">☆</span></span>Отзывы</a>
       </nav>
       <p class="sidebar-title sidebar-title-secondary">Продавцу</p>
       <nav class="sidebar-nav" aria-label="Продавцу">
-        <a href="#sales" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-chart"></span></span>Панель продавца</a>
+        <a href="#sales" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-chart"></span></span>Мои продажи</a>
         <a href="#listings" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-list"></span></span>Объявления</a>
-        <a href="#wallet" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>Баланс <span class="nav-count">8 460 ₽</span></a>
       </nav>
       <p class="sidebar-title sidebar-title-secondary">Быстрый доступ</p>
       <nav class="sidebar-nav" aria-label="Быстрый доступ">
@@ -66,7 +67,38 @@
       </div>
     </aside>
 
-    <main id="profile-view" class="content">
+    <main id="overview-view" class="content">
+      <header class="page-heading"><h1>Личный кабинет</h1></header>
+      <ul class="account-shortcuts">
+        <li><a class="panel account-shortcut" href="#purchases">
+          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bag"></span></span>
+          <span><strong>Мои покупки</strong><small>Заказы, которые вы оформили</small></span>
+        </a></li>
+        <li><a class="panel account-shortcut" href="#sales">
+          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-chart"></span></span>
+          <span><strong>Мои продажи</strong><small>Выручка, заказы и активность</small></span>
+        </a></li>
+        <li><a class="panel account-shortcut" href="#listings">
+          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-list"></span></span>
+          <span><strong>Объявления</strong><small>Управление вашими предложениями</small></span>
+        </a></li>
+        <li><a class="panel account-shortcut" href="#wallet">
+          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>
+          <span><strong>Баланс</strong><small>Доступные средства и выплаты</small></span>
+        </a></li>
+      </ul>
+    </main>
+
+    <main id="purchases-view" class="content" hidden>
+      <header class="page-heading"><h1>Мои покупки</h1></header>
+      <section class="panel purchases-empty" aria-labelledby="purchases-empty-title">
+        <h2 id="purchases-empty-title">Покупок пока нет</h2>
+        <p>Оформленные заказы будут отображаться здесь.</p>
+        <a class="button button-primary" href="/#market-catalog">Перейти в каталог</a>
+      </section>
+    </main>
+
+    <main id="profile-view" class="content" hidden>
       <header class="page-heading">
         <h1>Настройки профиля</h1>
       </header>
@@ -165,14 +197,15 @@
 
     <main id="sales-view" class="content" hidden>
       <header class="page-heading sales-heading">
-        <h1 id="seller-heading">Панель продавца</h1>
+        <h1 id="seller-heading">Мои продажи</h1>
         <button id="new-listing" class="button button-primary" type="button">
           <span class="icon-plus" aria-hidden="true">+</span> Новое объявление
         </button>
       </header>
       <p id="sales-feedback" class="feedback sales-feedback" role="status"></p>
 
-      <section id="sales-overview" class="sales-overview" aria-label="Сводка продаж">
+      <h2 class="sales-statistics-heading" data-sales-only>Статистика продаж</h2>
+      <section id="sales-overview" class="sales-overview" aria-label="Сводка">
         <article class="panel sales-card balance-card">
           <h2>Доступный баланс</h2>
           <strong id="sales-balance" class="balance-value">8 460 ₽</strong>
@@ -182,7 +215,7 @@
             <button id="add-funds" class="button button-quiet" type="button">Пополнить</button>
           </div>
         </article>
-        <article class="panel sales-card chart-card">
+        <article class="panel sales-card chart-card" data-sales-only>
           <div class="sales-card-heading">
             <div><h2>Выручка</h2><p id="earnings-title">Последние 7 дней</p></div>
             <span id="earnings-change" class="positive-change">+24,8%</span>
@@ -196,9 +229,9 @@
             <div id="earnings-labels" class="chart-labels" aria-hidden="true"></div>
           </div>
         </article>
-        <article class="panel sales-card chart-card metrics-card">
+        <article class="panel sales-card chart-card metrics-card" data-sales-only>
           <div class="sales-card-heading">
-            <div><h2>Статистика продаж</h2><p id="statistics-title">За 7 дней</p></div>
+            <div><h2>Ключевые показатели</h2><p id="statistics-title">За 7 дней</p></div>
             <label class="sales-select">
               <span class="sr-only">Период аналитики</span>
               <select id="sales-period" class="sales-field">
@@ -227,7 +260,7 @@
         </article>
       </section>
 
-      <div class="sales-workspace">
+      <div id="sales-workspace" class="sales-workspace">
         <div class="listing-filters" role="group" aria-label="Фильтры объявлений">
           <label class="listing-search-field">
             <span class="sr-only">Поиск объявлений</span>

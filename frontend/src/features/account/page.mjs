@@ -1,5 +1,5 @@
 import { demoProfile, togglePreference, updateProfile } from './account.mjs';
-import { renderListings, renderSales } from '../sales/page.mjs';
+import { renderBalance, renderListings, renderSales } from '../sales/page.mjs';
 
 const preferences = document.querySelector('#preferences');
 const feedback = document.querySelector('#feedback');
@@ -13,14 +13,25 @@ const contactLabel = document.querySelector('#contact-label');
 const contactInput = document.querySelector('#contact-input');
 const nameInput = document.querySelector('#profile-name-input');
 const handleInput = document.querySelector('#profile-handle-input');
-const salesNav = document.querySelector('#nav-sales');
 const accountNav = document.querySelector('.account-menu-link');
-const profileView = document.querySelector('#profile-view');
 const salesView = document.querySelector('#sales-view');
 const sellerHeading = document.querySelector('#seller-heading');
 const salesOverview = document.querySelector('#sales-overview');
+const salesWorkspace = document.querySelector('#sales-workspace');
 const salesActivity = document.querySelector('#sales-activity');
-const sidebarViews = ['#profile', '#sales', '#listings'].map((hash) => [
+const newListing = document.querySelector('#new-listing');
+const salesStatistics = document.querySelectorAll('[data-sales-only]');
+const accountViews = new Map([
+  ['#overview', document.querySelector('#overview-view')],
+  ['#profile', document.querySelector('#profile-view')],
+  ['#purchases', document.querySelector('#purchases-view')],
+]);
+const sellerViews = new Map([
+  ['#sales', { mode: 'sales', title: 'Мои продажи', render: renderSales }],
+  ['#listings', { mode: 'listings', title: 'Мои объявления', render: renderListings }],
+  ['#wallet', { mode: 'balance', title: 'Баланс', render: renderBalance }],
+]);
+const sidebarViews = [...accountViews.keys(), ...sellerViews.keys()].map((hash) => [
   hash, document.querySelector(`.sidebar-link[href="${hash}"]`),
 ]);
 let profile = demoProfile;
@@ -124,26 +135,30 @@ document.querySelectorAll('[data-section]').forEach((button) => button.addEventL
 }));
 
 function showCurrentView(event) {
-  const hash = window.location.hash || '#profile';
-  const isSales = hash === '#sales';
-  const isListings = hash === '#listings';
-  const isSellerView = isSales || isListings;
-  if (hash === activeView || (hash !== '#profile' && !isSellerView)) return;
+  const hash = window.location.hash || '#overview';
+  const sellerView = sellerViews.get(hash);
+  const view = sellerView ? salesView : accountViews.get(hash);
+  if (!view || hash === activeView) return;
   activeView = hash;
 
-  profileView.hidden = isSellerView;
-  salesView.hidden = !isSellerView;
-  salesView.dataset.view = isListings ? 'listings' : 'sales';
-  salesOverview.hidden = isListings;
-  salesActivity.hidden = isListings;
-  sellerHeading.textContent = isListings ? 'Мои объявления' : 'Панель продавца';
-  for (const [view, link] of [...sidebarViews, ['#sales', salesNav], ['#profile', accountNav]]) {
-    if (view === hash) link.setAttribute('aria-current', 'page');
+  for (const section of [...accountViews.values(), salesView]) section.hidden = section !== view;
+  for (const [route, link] of [...sidebarViews, ['#overview', accountNav]]) {
+    if (route === hash) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  if (isSales) renderSales();
-  if (isListings) renderListings();
-  if (event || isListings) window.scrollTo({ top: 0, behavior: 'instant' });
+
+  if (sellerView) {
+    const { mode, title, render } = sellerView;
+    salesView.dataset.view = mode;
+    sellerHeading.textContent = title;
+    salesOverview.hidden = mode === 'listings';
+    salesWorkspace.hidden = mode === 'balance';
+    salesActivity.hidden = mode !== 'sales';
+    newListing.hidden = mode === 'balance';
+    for (const statistic of salesStatistics) statistic.hidden = mode !== 'sales';
+    render();
+  }
+  if (event || hash === '#listings') window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 window.addEventListener('hashchange', showCurrentView);
