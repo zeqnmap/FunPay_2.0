@@ -1,4 +1,4 @@
-import { demoProfile, togglePreference, updateProfile } from './features/account/account.mjs';
+import { dealSuccessRate, demoProfile, togglePreference, updateProfile } from './features/account/account.mjs';
 
 const preferences = document.querySelector('#preferences');
 const feedback = document.querySelector('#feedback');
@@ -39,6 +39,12 @@ function render() {
   document.querySelectorAll('[data-profile-handle]').forEach((element) => { element.textContent = profile.handle; });
   document.querySelector('[data-profile-email]').textContent = profile.email;
   document.querySelector('[data-profile-phone]').textContent = profile.phone;
+  const { successful, total } = profile.deals;
+  const { percent, level } = dealSuccessRate(profile.deals);
+  const rate = document.querySelector('[data-deal-rate]');
+  document.querySelector('[data-deal-count]').textContent = `${successful}/${total}`;
+  rate.textContent = `${percent}%`;
+  rate.dataset.level = level;
   document.querySelector('.profile-avatar span').textContent = initials(profile.name);
   preferences.innerHTML = profile.preferences.map(preferenceMarkup).join('');
 }
