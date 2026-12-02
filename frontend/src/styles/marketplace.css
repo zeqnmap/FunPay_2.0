@@ -347,15 +347,17 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
 .carousel-arrow:hover { border-color: var(--accent); }
 
 .game-card {
+  position: relative;
+  isolation: isolate;
   display: grid;
   flex: 0 0 calc((100% - (var(--game-card-count) - 1) * var(--game-card-gap)) / var(--game-card-count));
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: start;
   min-inline-size: 0;
   block-size: var(--game-card-height);
   overflow: hidden;
-  padding: 5px;
-  border: 1px solid var(--soft-edge);
+  padding: 0;
+  border: 0;
   border-radius: clamp(15px, 4cqi, var(--radius-card));
   background: #171824;
   color: var(--ink);
@@ -363,33 +365,39 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
 }
 
 .game-card-cover {
+  position: absolute;
+  inset: 0;
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  min-block-size: 0;
-  border-radius: clamp(11px, 3cqi, 19px);
-  background: #222334;
   object-fit: cover;
 }
 
-.game-card[aria-pressed="true"] {
-  background: #25243c;
+.game-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #08090ce6, #08090c8c 36%, transparent 72%);
+  pointer-events: none;
 }
 
 .game-card-name {
-  padding: 8px;
+  position: relative;
+  z-index: 1;
+  padding: clamp(8px, 1.2cqi, 14px);
   font-size: clamp(.75rem, 2.05cqi, 1rem);
   font-weight: 750;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-.game-card:hover, .game-card[aria-pressed="true"] { border-color: var(--accent); }
+.game-card[aria-pressed="true"] .game-card-name { color: var(--lilac-light); }
+.game-card:hover .game-card-cover { filter: brightness(1.1); }
 
-.game-card:focus-visible { outline-offset: -3px; }
+.game-card:focus-visible { outline-offset: -3px; z-index: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .game-card { transition: border-color 180ms ease; }
+  .game-card-cover { transition: filter 180ms ease; }
 }
 
 .results-heading { display: flex; align-items: center; gap: 9px; margin-top: 25px; padding-bottom: 9px; color: var(--muted); border-bottom: 1px solid var(--line); }
