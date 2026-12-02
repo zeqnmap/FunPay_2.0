@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-import { demoProfile, togglePreference, updateProfile } from '../src/features/account/account.mjs';
+import { dealSuccessRate, demoProfile, togglePreference, updateProfile } from '../src/features/account/account.mjs';
 
 test('links the marketplace to the shared account overview and its sections', async () => {
   const [home, account] = await Promise.all(
@@ -15,6 +15,8 @@ test('links the marketplace to the shared account overview and its sections', as
   assert.match(account, /<a href="\/#market-catalog">Покупки<\/a>/);
   assert.match(account, /<a href="#overview" aria-current="page">Кабинет<\/a>/);
   assert.match(account, /<h1>Настройки профиля<\/h1>/);
+  assert.match(account, /<span data-deal-count>/);
+  assert.match(account, /data-deal-rate data-level="low"/);
   assert.match(account, /class="account-menu-link" href="#overview"/);
   assert.match(account, /<h1>Личный кабинет<\/h1>/);
   assert.match(account, /<h1>Мои покупки<\/h1>/);
@@ -119,6 +121,9 @@ test('opens the shared overview and switches account sections without scrolling 
 
   show('#profile');
   assert.equal(get('#profile-view').hidden, false);
+  assert.equal(get('[data-deal-count]').textContent, '24/100');
+  assert.equal(get('[data-deal-rate]').textContent, '24%');
+  assert.equal(get('[data-deal-rate]').dataset.level, 'low');
   assert.equal(get('#sales-view').hidden, true);
   assert.equal(current('#profile'), true);
   assert.equal(current('#listings'), false);
@@ -131,6 +136,17 @@ test('updates profile fields without changing the source profile', () => {
   assert.equal(updated.name, 'Мария Ковалева');
   assert.equal(updated.handle, '@maria.games');
   assert.equal(demoProfile.name, 'Алексей Шевцов');
+});
+
+test('calculates the deal success rate and uses inclusive thresholds at 40 and 80 percent', () => {
+  assert.deepEqual(dealSuccessRate(demoProfile.deals), { percent: 24, level: 'low' });
+  assert.deepEqual(dealSuccessRate({ successful: 0, total: 100 }), { percent: 0, level: 'low' });
+  assert.deepEqual(dealSuccessRate({ successful: 399, total: 1000 }), { percent: 39, level: 'low' });
+  assert.deepEqual(dealSuccessRate({ successful: 40, total: 100 }), { percent: 40, level: 'medium' });
+  assert.deepEqual(dealSuccessRate({ successful: 799, total: 1000 }), { percent: 79, level: 'medium' });
+  assert.deepEqual(dealSuccessRate({ successful: 80, total: 100 }), { percent: 80, level: 'high' });
+  assert.deepEqual(dealSuccessRate({ successful: 100, total: 100 }), { percent: 100, level: 'high' });
+  assert.deepEqual(dealSuccessRate({ successful: 0, total: 0 }), { percent: 0, level: 'low' });
 });
 
 test('toggles only the selected preference', () => {
