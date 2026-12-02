@@ -193,5 +193,7 @@
     justify-content: center;
   }
 
+  .header-tabs a { text-align: center; }
+
   .header-actions { grid-area: 1 / 2; }
 }

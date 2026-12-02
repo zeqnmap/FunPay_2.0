@@ -12,6 +12,7 @@ function showCurrentView() {
   const [active, inactive] = isMessages ? [messagesNav, purchasesNav] : [purchasesNav, messagesNav];
   active.setAttribute('aria-current', 'page');
   inactive.removeAttribute('aria-current');
+  if (isMessages) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 window.addEventListener('hashchange', showCurrentView);

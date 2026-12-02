@@ -1,8 +1,54 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { connectGameCarousel, connectScrollToolbar } from '../src/features/marketplace/market-controls.mjs';
 import { games } from '../src/features/marketplace/demo-data.mjs';
+
+test('opening messages hides the marketplace grid and opens the section from the top', async (t) => {
+  const element = () => Object.assign(new EventTarget(), {
+    classList: { toggle() {} },
+    setAttribute() {},
+    removeAttribute() {},
+    getBoundingClientRect: () => ({ left: 0, height: 68 }),
+    style: { setProperty() {} },
+  });
+  const track = Object.assign(element(), { children: [element(), element()] });
+  const catalog = element();
+  const messages = element();
+  const nodes = new Map([
+    ['#market-catalog', catalog], ['#messages', messages], ['#nav-purchases', element()],
+    ['#nav-messages', element()], ['.catalog-toolbar', element()], ['.topbar', element()],
+    ['.game-carousel', { querySelector: (selector) => selector === '.game-cards' ? track : element() }],
+  ]);
+  const globals = {
+    document: Object.assign(new EventTarget(), { querySelector: (selector) => nodes.get(selector), querySelectorAll: () => [] }),
+    window: Object.assign(new EventTarget(), { location: { hash: '' }, scrollY: 0, scrollTo: t.mock.fn() }),
+    matchMedia: () => new EventTarget(),
+    requestAnimationFrame: () => 1,
+    ResizeObserver: class { observe() {} },
+    IntersectionObserver: class { observe() {} },
+  };
+  Object.assign(globalThis, globals);
+  t.after(() => {
+    for (const name of Object.keys(globals)) delete globalThis[name];
+  });
+  await import('../src/features/marketplace/navigation.mjs');
+  assert.equal(messages.hidden, true);
+
+  window.location.hash = '#messages';
+  window.dispatchEvent(new Event('hashchange'));
+  assert.equal(catalog.hidden, true);
+  assert.equal(messages.hidden, false);
+  assert.equal(window.scrollTo.mock.calls[0].arguments[0].top, 0);
+
+  window.location.hash = '#market-catalog';
+  window.dispatchEvent(new Event('hashchange'));
+  assert.equal(catalog.hidden, false);
+  assert.equal(messages.hidden, true);
+  const styles = await readFile(new URL('../src/styles/marketplace.css', import.meta.url), 'utf8');
+  assert.match(styles, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+});
 
 function carouselFixture(t, prefersReducedMotion) {
   let resize;
@@ -150,6 +196,11 @@ test('autoplay advances right and resumes three seconds after the last manual mo
 test('scrolling up reveals the pinned search bar on the first frame', (t) => {
   const view = Object.assign(new EventTarget(), { scrollY: 0 });
   let frame;
+  let resizeHeader;
+  globalThis.ResizeObserver = class {
+    constructor(callback) { resizeHeader = callback; }
+    observe() {}
+  };
   globalThis.window = view;
   globalThis.requestAnimationFrame = (callback) => {
     frame = callback;
@@ -158,13 +209,18 @@ test('scrolling up reveals the pinned search bar on the first frame', (t) => {
   t.after(() => {
     delete globalThis.window;
     delete globalThis.requestAnimationFrame;
+    delete globalThis.ResizeObserver;
   });
 
+  let headerHeight = 68;
+  const toolbarStyles = new Map();
   const toolbar = {
     parentElement: { getBoundingClientRect: () => ({ top: 110 - view.scrollY }) },
+    getBoundingClientRect: () => ({ top: Math.max(110 - view.scrollY, headerHeight + 8) }),
     classList: { toggle: (name, value) => classes.set(name, value) },
+    style: { setProperty: (name, value) => toolbarStyles.set(name, value) },
   };
-  const topbar = { getBoundingClientRect: () => ({ bottom: 68 }) };
+  const topbar = { getBoundingClientRect: () => ({ height: headerHeight }) };
   const classes = new Map();
   const scrollTo = (scrollY) => {
     view.scrollY = scrollY;
@@ -173,18 +229,22 @@ test('scrolling up reveals the pinned search bar on the first frame', (t) => {
   };
 
   connectScrollToolbar(toolbar, topbar);
+  frame();
+  assert.equal(toolbarStyles.get('--toolbar-header-height'), '68px');
   assert.equal(classes.get('toolbar-hidden'), false);
   scrollTo(20);
-  assert.equal(classes.get('toolbar-pinned'), false);
+  assert.equal(classes.get('toolbar-hidden'), false);
   scrollTo(1000);
-  assert.equal(classes.get('toolbar-pinned'), true);
   assert.equal(classes.get('toolbar-hidden'), true);
   scrollTo(999);
-  assert.equal(classes.get('toolbar-pinned'), true);
   assert.equal(classes.get('toolbar-hidden'), false);
   scrollTo(1001);
   assert.equal(classes.get('toolbar-hidden'), true);
   scrollTo(0);
-  assert.equal(classes.get('toolbar-pinned'), false);
   assert.equal(classes.get('toolbar-hidden'), false);
+
+  headerHeight = 116;
+  resizeHeader();
+  frame();
+  assert.equal(toolbarStyles.get('--toolbar-header-height'), '116px');
 });

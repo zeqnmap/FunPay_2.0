@@ -172,12 +172,11 @@ export function connectScrollToolbar(toolbar, topbar) {
     frame = null;
     const currentY = Math.max(0, window.scrollY);
     const pinned = currentY > 0
-      && toolbar.parentElement.getBoundingClientRect().top <= topbar.getBoundingClientRect().bottom;
+      && toolbar.getBoundingClientRect().top > toolbar.parentElement.getBoundingClientRect().top;
 
     if (!pinned || currentY < previousY) hidden = false;
     else if (currentY > previousY) hidden = true;
 
-    toolbar.classList.toggle('toolbar-pinned', pinned);
     toolbar.classList.toggle('toolbar-hidden', hidden);
     previousY = currentY;
   }
@@ -186,7 +185,14 @@ export function connectScrollToolbar(toolbar, topbar) {
     if (frame === null) frame = requestAnimationFrame(update);
   }
 
+  function syncHeaderHeight() {
+    const { height } = topbar.getBoundingClientRect();
+    toolbar.style.setProperty('--toolbar-header-height', `${height}px`);
+    scheduleUpdate();
+  }
+
   window.addEventListener('scroll', scheduleUpdate, { passive: true });
-  window.addEventListener('resize', scheduleUpdate);
-  update();
+  window.addEventListener('resize', syncHeaderHeight);
+  new ResizeObserver(syncHeaderHeight).observe(topbar);
+  syncHeaderHeight();
 }

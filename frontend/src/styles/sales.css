@@ -145,8 +145,14 @@
   align-items: start;
   row-gap: 16px;
   margin-top: clamp(18px, 3cqi, 28px);
-  scroll-margin-top: calc(var(--topbar-height) + 12px);
 }
+
+#sales-view[data-view="listings"] .sales-workspace {
+  grid-template-areas: "filters" "listings";
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+}
+
 .sales-listings { grid-area: listings; }
 .sales-log-panel { grid-area: activity; }
 .sales-workspace > .panel { align-self: stretch; }
