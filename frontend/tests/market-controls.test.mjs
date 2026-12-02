@@ -5,7 +5,7 @@ import test from 'node:test';
 import { connectGameCarousel, connectScrollToolbar } from '../src/features/marketplace/market-controls.mjs';
 import { games } from '../src/features/marketplace/demo-data.mjs';
 
-test('opening messages hides the marketplace grid and opens the section from the top', async (t) => {
+test('switches between messages and the marketplace and the home link scrolls to the top', async (t) => {
   const element = () => Object.assign(new EventTarget(), {
     classList: { toggle() {} },
     setAttribute() {},
@@ -16,15 +16,20 @@ test('opening messages hides the marketplace grid and opens the section from the
   const track = Object.assign(element(), { children: [element(), element()] });
   const catalog = element();
   const messages = element();
+  const homeLink = Object.assign(element(), { href: 'http://localhost/#' });
+  const motion = Object.assign(new EventTarget(), { matches: false });
+  const location = { hash: '' };
+  const history = { pushState: (_, __, url) => { location.hash = new URL(url).hash; } };
   const nodes = new Map([
     ['#market-catalog', catalog], ['#messages', messages], ['#nav-purchases', element()],
     ['#nav-messages', element()], ['.catalog-toolbar', element()], ['.topbar', element()],
     ['.game-carousel', { querySelector: (selector) => selector === '.game-cards' ? track : element() }],
+    ['.marketplace-home', homeLink],
   ]);
   const globals = {
     document: Object.assign(new EventTarget(), { querySelector: (selector) => nodes.get(selector), querySelectorAll: () => [] }),
-    window: Object.assign(new EventTarget(), { location: { hash: '' }, scrollY: 0, scrollTo: t.mock.fn() }),
-    matchMedia: () => new EventTarget(),
+    window: Object.assign(new EventTarget(), { location, history, scrollY: 0, scrollTo: t.mock.fn() }),
+    matchMedia: () => motion,
     requestAnimationFrame: () => 1,
     ResizeObserver: class { observe() {} },
     IntersectionObserver: class { observe() {} },
@@ -46,6 +51,20 @@ test('opening messages hides the marketplace grid and opens the section from the
   window.dispatchEvent(new Event('hashchange'));
   assert.equal(catalog.hidden, false);
   assert.equal(messages.hidden, true);
+
+  const clickHome = () => {
+    const click = Object.assign(new Event('click', { cancelable: true }), { button: 0 });
+    homeLink.dispatchEvent(click);
+    assert.equal(click.defaultPrevented, true);
+  };
+  clickHome();
+  assert.equal(location.hash, '');
+  assert.deepEqual(window.scrollTo.mock.calls.at(-1).arguments, [{ top: 0, behavior: 'smooth' }]);
+
+  motion.matches = true;
+  clickHome();
+  assert.deepEqual(window.scrollTo.mock.calls.at(-1).arguments, [{ top: 0, behavior: 'instant' }]);
+
   const styles = await readFile(new URL('../src/styles/marketplace.css', import.meta.url), 'utf8');
   assert.match(styles, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
 });
