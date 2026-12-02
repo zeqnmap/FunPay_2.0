@@ -15,15 +15,17 @@ const nameInput = document.querySelector('#profile-name-input');
 const handleInput = document.querySelector('#profile-handle-input');
 const salesNav = document.querySelector('#nav-sales');
 const accountNav = document.querySelector('.account-menu-link');
-const profileView = document.querySelector('#profile');
+const profileView = document.querySelector('#profile-view');
 const salesView = document.querySelector('#sales-view');
 const sellerHeading = document.querySelector('#seller-heading');
 const salesOverview = document.querySelector('#sales-overview');
 const salesActivity = document.querySelector('#sales-activity');
-const profileLink = document.querySelector('.sidebar-link[href="#profile"]');
-const listingsLink = document.querySelector('.sidebar-link[href="#listings"]');
+const sidebarViews = ['#profile', '#sales', '#listings'].map((hash) => [
+  hash, document.querySelector(`.sidebar-link[href="${hash}"]`),
+]);
 let profile = demoProfile;
 let contactTarget = '';
+let activeView;
 
 function initials(name) {
   return name.split(' ').map((part) => part[0]).join('').slice(0, 2);
@@ -121,12 +123,13 @@ document.querySelectorAll('[data-section]').forEach((button) => button.addEventL
   visibleFeedback.textContent = `Раздел «${button.dataset.section}» будет доступен на следующем этапе демо.`;
 }));
 
-function showCurrentView() {
-  const hash = window.location.hash;
+function showCurrentView(event) {
+  const hash = window.location.hash || '#profile';
   const isSales = hash === '#sales';
   const isListings = hash === '#listings';
   const isSellerView = isSales || isListings;
-  if (hash && hash !== '#profile' && !isSellerView) return;
+  if (hash === activeView || (hash !== '#profile' && !isSellerView)) return;
+  activeView = hash;
 
   profileView.hidden = isSellerView;
   salesView.hidden = !isSellerView;
@@ -134,30 +137,17 @@ function showCurrentView() {
   salesOverview.hidden = isListings;
   salesActivity.hidden = isListings;
   sellerHeading.textContent = isListings ? 'Мои объявления' : 'Панель продавца';
-  if (isSales) {
-    salesNav.setAttribute('aria-current', 'page');
-    accountNav.removeAttribute('aria-current');
-  } else {
-    salesNav.removeAttribute('aria-current');
-    accountNav.setAttribute('aria-current', 'page');
+  for (const [view, link] of [...sidebarViews, ['#sales', salesNav], ['#profile', accountNav]]) {
+    if (view === hash) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   }
-  profileLink.classList.toggle('is-active', !isSellerView);
-  profileLink.setAttribute('aria-current', isSellerView ? 'false' : 'page');
-  listingsLink.classList.toggle('is-active', isListings);
-  listingsLink.setAttribute('aria-current', isListings ? 'page' : 'false');
   if (isSales) renderSales();
-  if (isListings) {
-    renderListings();
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
+  if (isListings) renderListings();
+  if (event || isListings) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 window.addEventListener('hashchange', showCurrentView);
-for (const link of document.querySelectorAll('a[href="#listings"]')) {
-  link.addEventListener('click', () => {
-    if (window.location.hash === '#listings') window.scrollTo({ top: 0, behavior: 'instant' });
-  });
-}
+accountNav.addEventListener('click', () => { accountNav.closest('details').open = false; });
 
 render();
 showCurrentView();

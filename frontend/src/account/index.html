@@ -31,7 +31,7 @@
           <summary aria-label="Аккаунт"><span class="account-icon" aria-hidden="true"></span></summary>
           <div id="account-popover" class="header-popover-content">
             <h2 data-profile-name>Алексей Шевцов</h2>
-            <a class="account-menu-link" href="/account/">
+            <a class="account-menu-link" href="#profile">
               Личный кабинет <span class="account-menu-arrow" aria-hidden="true"></span>
             </a>
           </div>
@@ -44,11 +44,15 @@
     <aside class="sidebar" aria-label="Разделы кабинета">
       <p class="sidebar-title">Личный кабинет</p>
       <nav class="sidebar-nav" aria-label="Личный кабинет">
-        <a href="#profile" class="sidebar-link is-active" aria-current="page"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-person"></span></span>Профиль</a>
-        <a href="#wallet" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>Баланс <span class="nav-count">8 460 ₽</span></a>
-        <a href="#listings" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-list"></span></span>Объявления</a>
+        <a href="#profile" class="sidebar-link" aria-current="page"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-person"></span></span>Профиль</a>
         <a href="#orders" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bag"></span></span>Заказы</a>
         <a href="#reviews" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-symbol">☆</span></span>Отзывы</a>
+      </nav>
+      <p class="sidebar-title sidebar-title-secondary">Продавцу</p>
+      <nav class="sidebar-nav" aria-label="Продавцу">
+        <a href="#sales" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-chart"></span></span>Панель продавца</a>
+        <a href="#listings" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-list"></span></span>Объявления</a>
+        <a href="#wallet" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>Баланс <span class="nav-count">8 460 ₽</span></a>
       </nav>
       <p class="sidebar-title sidebar-title-secondary">Быстрый доступ</p>
       <nav class="sidebar-nav" aria-label="Быстрый доступ">
@@ -62,7 +66,7 @@
       </div>
     </aside>
 
-    <main id="profile" class="content">
+    <main id="profile-view" class="content">
       <header class="page-heading">
         <h1>Настройки профиля</h1>
       </header>

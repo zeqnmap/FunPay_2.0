@@ -80,7 +80,7 @@ a { color: inherit; }
   text-decoration: none;
 }
 .sidebar-link:hover { border-color: var(--line); background: var(--surface); color: var(--ink); }
-.sidebar-link.is-active { border-color: #2d2e43; background: #191a28; color: var(--ink); }
+.sidebar-link[aria-current="page"] { border-color: #2d2e43; background: #191a28; color: var(--ink); }
 .sidebar-mark {
   display: grid;
   flex: none;
@@ -319,6 +319,15 @@ h1, .panel-heading h2 {
 .icon-wallet::after { content: ""; right: 0; width: 5px; height: 4px; border: 1.3px solid currentColor; border-radius: 2px; background: var(--canvas); }
 .icon-list::before { content: ""; inset: 1px 2px; border: 1.3px solid currentColor; border-radius: 2px; }
 .icon-list::after { content: ""; width: 6px; height: 1px; background: currentColor; box-shadow: 0 -3px currentColor, 0 3px currentColor; }
+.icon-chart::before {
+  content: "";
+  inset: 2px 1px;
+  background:
+    linear-gradient(currentColor, currentColor) left bottom / 2px 45%,
+    linear-gradient(currentColor, currentColor) center bottom / 2px 72%,
+    linear-gradient(currentColor, currentColor) right bottom / 2px 100%;
+  background-repeat: no-repeat;
+}
 .icon-bag::before { content: ""; inset: 5px 1px 1px; border: 1.3px solid currentColor; border-radius: 2px; }
 .icon-bag::after { content: ""; top: 1px; width: 5px; height: 5px; border: 1.3px solid currentColor; border-bottom: 0; border-radius: 5px 5px 0 0; }
 .icon-symbol { font-size: 1.06rem; line-height: 1; }
