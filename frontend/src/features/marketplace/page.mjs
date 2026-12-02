@@ -1,5 +1,5 @@
 import { games, offers } from './demo-data.mjs';
-import { filterOffers } from './catalog.mjs';
+import { filterOffers, receiptMethods } from './catalog.mjs';
 
 const gameSearch = document.querySelector('#game-search');
 const gameList = document.querySelector('#game-list');
@@ -113,26 +113,17 @@ function renderDetails(offer) {
   if (!offer) return;
 
   const content = detailsTemplate.content.cloneNode(true);
-  const artwork = content.querySelector('.detail-art');
-  artwork.dataset.composition = String(offer.id % 3);
-  artwork.querySelector('.detail-mark').textContent = offer.mark;
-  content.querySelector('.detail-meta').textContent = `${gameNames.get(offer.game)} · ${offer.type}`;
-  content.querySelector('#offer-title').textContent = offer.title;
-  content.querySelector('.price-block strong').textContent = currency.format(offer.price);
-  content.querySelector('.description').textContent = offer.description;
-
-  const specs = content.querySelector('.specs');
-  for (const [label, value] of [
-    ['Продавец', offer.seller],
-    ['Регион', regions[offer.region]],
-    ['Получение', deliveryTypes[offer.delivery]],
-  ]) {
-    const term = document.createElement('dt');
-    const definition = document.createElement('dd');
-    term.textContent = label;
-    definition.textContent = value;
-    specs.append(term, definition);
-  }
+  const gameName = gameNames.get(offer.game);
+  content.querySelector('.detail-cover img').src = gameCovers.get(offer.game);
+  content.querySelector('#offer-context').textContent = gameName;
+  content.querySelector('#offer-title').textContent = offer.detailTitle ?? offer.title;
+  content.querySelector('.detail-price strong').textContent = currency.format(offer.price);
+  content.querySelector('.detail-description p').textContent = offer.description;
+  content.querySelector('.detail-region').textContent = regions[offer.region];
+  content.querySelector('.detail-delivery').textContent = deliveryTypes[offer.delivery];
+  content.querySelector('.detail-receipt').textContent = receiptMethods.get(offer.receiptMethod) ?? 'Уточнить у продавца';
+  content.querySelector('.detail-seller strong').textContent = offer.seller;
+  content.querySelector('.detail-seller-icon').textContent = offer.seller.slice(0, 1).toUpperCase();
 
   const feedback = content.querySelector('.purchase-feedback');
   content.querySelector('.buy').addEventListener('click', () => {

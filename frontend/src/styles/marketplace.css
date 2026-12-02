@@ -460,7 +460,7 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
 .offer-type { margin-block-start: 4px; }
 .offer-title { font-size: .875rem; line-height: 1.35; }
 .offer-price { font-size: clamp(1.05rem, 1.7cqi, 1.5rem); line-height: 1.2; }
-.offer-price, .price-block strong { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
+.offer-price, .detail-price strong { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
 
 .offer-action {
   display: grid;
@@ -480,73 +480,111 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
 }
 #offer-details {
   overflow: hidden;
-  padding: 5px;
   border: 1px solid var(--soft-edge);
   border-radius: var(--radius-card);
-  background: #171824;
+  background: var(--surface);
 }
-.detail-art {
+
+.detail-cover {
   position: relative;
-  isolation: isolate;
-  display: grid;
-  align-items: end;
-  min-height: clamp(132px, calc(60cqi + 12px), 272px);
-  padding: clamp(12px, 5cqi, 24px);
+  aspect-ratio: 2.4;
   overflow: hidden;
-  border-radius: 19px;
-  background: radial-gradient(ellipse at 82% 10%, #6a58ab, transparent 70%), linear-gradient(140deg, #26204a, #253956);
+  background: #222334;
 }
-.detail-mark { color: var(--lilac-light); text-shadow: 0 3px 0 #211837; font-size: clamp(2.75rem, 22cqi, 7rem); line-height: .95; font-weight: 750; letter-spacing: -.075em; }
 
-/* Three cut-out rings form a different composition for each variant. */
-.detail-sculpture {
+.detail-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.detail-cover::after {
+  content: "";
   position: absolute;
-  z-index: -1;
-  inset: 0 -2% 0 auto;
-  width: 68%;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, var(--surface));
+  pointer-events: none;
+}
+
+.detail-body {
   display: grid;
+  gap: clamp(12px, 5cqi, 22px);
+  padding: clamp(12px, 5cqi, 24px);
+  overflow-wrap: anywhere;
+}
+
+#offer-context {
+  color: var(--accent);
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+
+.detail-heading h2 {
+  margin-block-start: 4px;
+  font-size: clamp(1.25rem, 8cqi, 2.2rem);
+  line-height: 1.12;
+  letter-spacing: -.04em;
+}
+
+.detail-price span,
+.detail-facts dt, .detail-seller div span { color: var(--muted); font-size: .75rem; line-height: 1.2; }
+
+.detail-purchase {
+  display: grid;
+  gap: 10px;
+  padding: clamp(10px, 4cqi, 16px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+}
+
+.detail-price { display: grid; gap: 4px; }
+.detail-price strong { font-size: clamp(1.35rem, 8cqi, 2rem); line-height: 1.1; }
+.buy {
+  min-block-size: 40px;
+  padding: 6px 12px;
+  border: 1px solid #e2daff;
+  border-radius: var(--radius-pill);
+  background: var(--lilac-light);
+  color: #201735;
+  font-weight: 750;
+}
+.buy:hover { background: #e5dfff; }
+.purchase-feedback { color: var(--muted); font-size: .8125rem; }
+.purchase-feedback:empty { position: absolute; }
+
+.detail-facts { display: grid; gap: 8px; }
+.detail-facts > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+}
+.detail-facts dd { font-size: .875rem; font-weight: 650; text-align: end; }
+
+.detail-description { padding-block-start: 12px; border-block-start: 1px solid var(--line); }
+.detail-description h3 { font-size: .875rem; font-weight: 750; }
+.detail-description p { margin-block-start: 4px; color: var(--muted); font-size: .8125rem; }
+
+.detail-seller {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line);
+}
+.detail-seller-icon {
+  display: grid;
+  flex: none;
   place-items: center;
-  perspective: 450px;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 10px;
+  border: 1px solid #37354b;
+  background: #201d31;
+  color: var(--lilac-light);
+  font-size: .875rem;
+  font-weight: 750;
 }
-.detail-sculpture i {
-  grid-area: 1 / 1;
-  width: 70%;
-  max-width: 200px;
-  aspect-ratio: 1;
-  border: clamp(5px, 2.5cqi, 12px) solid transparent;
-  border-radius: 48% 43% 45% 50%;
-  background: linear-gradient(#26234a, #26234a) padding-box, linear-gradient(145deg, #f0dfff, #a998fa 42%, #76d8ce) border-box;
-  box-shadow: 6px 8px 0 #101526aa;
-  transform: translateX(var(--shift)) rotateZ(calc(var(--angle) + var(--turn))) rotateY(-28deg);
-}
-.detail-sculpture i:nth-child(1) { --shift: -29%; --angle: -32deg; }
-.detail-sculpture i:nth-child(2) { --shift: 0%; --angle: 0deg; }
-.detail-sculpture i:nth-child(3) { --shift: 29%; --angle: 32deg; }
-.detail-art { --turn: -16deg; }
-.detail-art[data-composition="1"] { --turn: 8deg; }
-.detail-art[data-composition="2"] { --turn: 33deg; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .detail-sculpture { animation: compose-mark 360ms ease-out both; }
-  @keyframes compose-mark {
-    from { opacity: .3; transform: translateX(12px) rotate(-12deg); }
-    to { opacity: 1; transform: translateX(0) rotate(0); }
-  }
-}
-
-.detail-body { padding: clamp(12px, 5cqi, 28px); overflow-wrap: anywhere; }
-.detail-meta { color: #ade9e0; font-size: .875rem; }
-.detail-body h2 { margin-top: 4px; font-size: clamp(1.2rem, 7cqi, 2.1rem); line-height: 1.2; letter-spacing: -.03em; }
-.price-block { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.price-block strong { font-size: 1.5rem; }
-.buy { padding: 8px 18px; border: 1px solid #dfd7ff; border-radius: var(--radius-pill); background: var(--lilac-light); color: #201735; font-weight: 750; box-shadow: 0 3px 0 #665497; }
-.buy:hover { background: #bec9ff; }
-.purchase-feedback { font-size: .875rem; }
-.purchase-feedback:not(:empty) { margin-top: 8px; }
-.specs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-block: 17px; padding-block: 13px; border-block: 1px solid var(--line); font-size: .875rem; }
-.specs dt { color: var(--muted); }
-.specs dd { text-align: right; }
-.description { margin-top: 5px; }
+.detail-seller div { display: grid; gap: 2px; min-inline-size: 0; }
+.detail-seller strong { font-size: .875rem; }
 
 @media (max-width: 900px) {
   .catalog { padding-block-end: 0; }
@@ -565,7 +603,6 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
   }
 
   .details-slot > .details { inline-size: 100%; }
-  .detail-art { min-height: clamp(132px, calc(48cqi + 12px), 272px); }
   .game-list button { gap: 5px; padding-inline: 3px; }
   .game-mark { inline-size: 22px; block-size: 22px; }
 }
