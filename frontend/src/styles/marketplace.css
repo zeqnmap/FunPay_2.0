@@ -35,7 +35,7 @@ body::before {
 button, input, select { font: inherit; }
 a { color: inherit; }
 button { cursor: pointer; }
-[hidden] { display: none; }
+[hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 .shell {
@@ -140,24 +140,21 @@ button { cursor: pointer; }
 .catalog-toolbar {
   position: sticky;
   z-index: 2;
-  inset-block-start: var(--topbar-height);
+  inset-block-start: calc(var(--toolbar-header-height, var(--topbar-height)) + 8px);
   display: flex;
+  pointer-events: none;
   align-items: center;
   justify-content: space-between;
   gap: clamp(8px, 2cqi, 18px);
   margin-block-end: clamp(14px, 3cqi, 24px);
 }
 
-.catalog-toolbar.toolbar-pinned { background: var(--canvas); }
-
-.catalog-toolbar.toolbar-hidden:not(:focus-within) {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-12px);
-}
+.catalog-toolbar > * { pointer-events: auto; }
+.catalog-toolbar.toolbar-hidden:not(:focus-within) { opacity: 0; }
+.catalog-toolbar.toolbar-hidden:not(:focus-within) > * { pointer-events: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .catalog-toolbar { transition: opacity 160ms ease, transform 160ms ease; }
+  .catalog-toolbar { transition: opacity 160ms ease; }
 }
 
 .catalog-toggle {
@@ -264,6 +261,7 @@ select { max-inline-size: 100%; padding: 7px; font-size: .875rem; }
 }
 
 .offer-search {
+  display: block;
   padding-inline-start: clamp(30px, 6cqi, 43px);
   border-color: var(--soft-edge);
   border-radius: var(--radius-pill);

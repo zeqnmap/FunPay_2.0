@@ -247,7 +247,7 @@ function renderSalesBars(period, daily) {
   }));
 }
 
-function renderListings() {
+export function renderListings() {
   const filtered = filterSalesListings(listingsState, listingSearch.value, listingGame.value, listingStatus.value);
   listingCount.textContent = filtered.length;
   salesEmpty.hidden = filtered.length > 0;
@@ -348,7 +348,7 @@ document.querySelector('#open-log').addEventListener('click', () => {
 });
 
 window.addEventListener('resize', () => {
-  if (salesView.hidden) return;
+  if (salesView.hidden || salesView.dataset.view === 'listings') return;
   renderEarningsChart(demoSales.periods[salesPeriod.value]);
   if (activeSalesBar) positionSalesBarTooltip(activeSalesBar);
 });

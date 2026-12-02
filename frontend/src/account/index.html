@@ -16,7 +16,7 @@
       <a class="intro-title" href="/">Marketplace</a>
       <nav class="header-tabs" aria-label="Основная навигация">
         <a href="/#market-catalog">Покупки</a>
-        <a id="nav-sales" href="/account/#sales">Продажи</a>
+        <a id="nav-sales" href="/account/#sales">Панель продавца</a>
         <a href="/#messages">Сообщения</a>
       </nav>
       <div class="header-actions">
@@ -161,14 +161,14 @@
 
     <main id="sales-view" class="content" hidden>
       <header class="page-heading sales-heading">
-        <h1>Продажи</h1>
+        <h1 id="seller-heading">Панель продавца</h1>
         <button id="new-listing" class="button button-primary" type="button">
           <span class="icon-plus" aria-hidden="true">+</span> Новое объявление
         </button>
       </header>
       <p id="sales-feedback" class="feedback sales-feedback" role="status"></p>
 
-      <section class="sales-overview" aria-label="Сводка продаж">
+      <section id="sales-overview" class="sales-overview" aria-label="Сводка продаж">
         <article class="panel sales-card balance-card">
           <h2>Доступный баланс</h2>
           <strong id="sales-balance" class="balance-value">8 460 ₽</strong>
@@ -223,7 +223,7 @@
         </article>
       </section>
 
-      <div id="listings" class="sales-workspace">
+      <div class="sales-workspace">
         <div class="listing-filters" role="group" aria-label="Фильтры объявлений">
           <label class="listing-search-field">
             <span class="sr-only">Поиск объявлений</span>
@@ -261,7 +261,7 @@
             <p id="sales-empty" class="sales-empty" hidden>Нет объявлений, которые подходят этому фильтру.</p>
           </div>
         </section>
-        <aside class="panel sales-log-panel" aria-labelledby="sales-log-title">
+        <aside id="sales-activity" class="panel sales-log-panel" aria-labelledby="sales-log-title">
           <div class="panel-heading">
             <h2 id="sales-log-title">Последняя активность</h2>
             <button id="open-log" class="button button-small" type="button">Вся история</button>

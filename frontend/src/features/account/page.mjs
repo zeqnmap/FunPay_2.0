@@ -1,5 +1,5 @@
 import { demoProfile, togglePreference, updateProfile } from './account.mjs';
-import { renderSales } from '../sales/page.mjs';
+import { renderListings, renderSales } from '../sales/page.mjs';
 
 const preferences = document.querySelector('#preferences');
 const feedback = document.querySelector('#feedback');
@@ -17,8 +17,11 @@ const salesNav = document.querySelector('#nav-sales');
 const accountNav = document.querySelector('.account-menu-link');
 const profileView = document.querySelector('#profile');
 const salesView = document.querySelector('#sales-view');
+const sellerHeading = document.querySelector('#seller-heading');
+const salesOverview = document.querySelector('#sales-overview');
+const salesActivity = document.querySelector('#sales-activity');
 const profileLink = document.querySelector('.sidebar-link[href="#profile"]');
-const salesLink = document.querySelector('.sidebar-link[href="#listings"]');
+const listingsLink = document.querySelector('.sidebar-link[href="#listings"]');
 let profile = demoProfile;
 let contactTarget = '';
 
@@ -120,11 +123,17 @@ document.querySelectorAll('[data-section]').forEach((button) => button.addEventL
 
 function showCurrentView() {
   const hash = window.location.hash;
-  const isSales = hash === '#sales' || hash === '#listings';
-  if (hash && hash !== '#profile' && !isSales) return;
+  const isSales = hash === '#sales';
+  const isListings = hash === '#listings';
+  const isSellerView = isSales || isListings;
+  if (hash && hash !== '#profile' && !isSellerView) return;
 
-  profileView.hidden = isSales;
-  salesView.hidden = !isSales;
+  profileView.hidden = isSellerView;
+  salesView.hidden = !isSellerView;
+  salesView.dataset.view = isListings ? 'listings' : 'sales';
+  salesOverview.hidden = isListings;
+  salesActivity.hidden = isListings;
+  sellerHeading.textContent = isListings ? 'Мои объявления' : 'Панель продавца';
   if (isSales) {
     salesNav.setAttribute('aria-current', 'page');
     accountNav.removeAttribute('aria-current');
@@ -132,15 +141,23 @@ function showCurrentView() {
     salesNav.removeAttribute('aria-current');
     accountNav.setAttribute('aria-current', 'page');
   }
-  profileLink.classList.toggle('is-active', !isSales);
-  profileLink.setAttribute('aria-current', isSales ? 'false' : 'page');
-  salesLink.classList.toggle('is-active', isSales);
-  salesLink.setAttribute('aria-current', isSales ? 'page' : 'false');
+  profileLink.classList.toggle('is-active', !isSellerView);
+  profileLink.setAttribute('aria-current', isSellerView ? 'false' : 'page');
+  listingsLink.classList.toggle('is-active', isListings);
+  listingsLink.setAttribute('aria-current', isListings ? 'page' : 'false');
   if (isSales) renderSales();
-  if (hash === '#listings') document.querySelector('#listings').scrollIntoView();
+  if (isListings) {
+    renderListings();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
 }
 
 window.addEventListener('hashchange', showCurrentView);
+for (const link of document.querySelectorAll('a[href="#listings"]')) {
+  link.addEventListener('click', () => {
+    if (window.location.hash === '#listings') window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+}
 
 render();
 showCurrentView();
