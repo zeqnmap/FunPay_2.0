@@ -8,7 +8,7 @@
 
 Исходники главной находятся в `frontend/src/index.html`, кабинет — в `frontend/src/account/index.html`. Для просмотра запустите `docker compose up --build -d` из корня проекта. Если порт 8080 занят, используйте `FRONTEND_PORT=8081 docker compose up --build -d`.
 
-Сверяйте общие переменные с `frontend/src/styles/theme.css`, шапку с `marketplace-header.css`, каталог с `marketplace.css`, кабинет с `main.css`, форму пополнения с `marketplace-top-up.css`. Переиспользуйте общие стили и локальные шрифты. Изменения согласованного дизайна фиксируйте в этом файле.
+Сверяйте общие переменные с `frontend/src/styles/theme.css`, шапку с `marketplace-header.css`, каталог с `marketplace-catalog.css`, карусель с `marketplace-carousel.css`, предложения и детали с `marketplace-offers.css` и `marketplace-offer-details.css`. Стили кабинета находятся в `main.css`, форма пополнения — в `marketplace-top-up.css`. Переиспользуйте общие стили и локальные шрифты. Изменения согласованного дизайна фиксируйте в этом файле.
 
 ## Цвет и типографика
 

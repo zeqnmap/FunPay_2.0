@@ -1,4 +1,5 @@
-import { connectGameCarousel, connectScrollToolbar } from './market-controls.mjs';
+import { connectGameCarousel } from './game-carousel.mjs';
+import { connectScrollToolbar } from './scroll-toolbar.mjs';
 
 const catalog = document.querySelector('#market-catalog');
 const messages = document.querySelector('#messages');

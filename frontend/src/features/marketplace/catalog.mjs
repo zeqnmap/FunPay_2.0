@@ -17,3 +17,13 @@ export const receiptMethods = new Map([
   ['gift-card', 'Подарочная карта'],
   ['session', 'Совместная сессия'],
 ]);
+
+const currency = new Intl.NumberFormat('ru-RU', {
+  style: 'currency', currency: 'RUB', maximumFractionDigits: 0,
+});
+export const regions = { EU: 'Европа', ASIA: 'Азия', GLOBAL: 'Весь мир' };
+export const deliveryTypes = { auto: 'Автовыдача', manual: 'Ручная выдача' };
+
+export function formatOfferPrice(price) {
+  return currency.format(price);
+}

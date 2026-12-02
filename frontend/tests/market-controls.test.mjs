@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-import { connectGameCarousel, connectScrollToolbar } from '../src/features/marketplace/market-controls.mjs';
+import { connectGameCarousel } from '../src/features/marketplace/game-carousel.mjs';
+import { connectScrollToolbar } from '../src/features/marketplace/scroll-toolbar.mjs';
 import { games } from '../src/features/marketplace/demo-data.mjs';
 
 test('switches between messages and the marketplace and the home link scrolls to the top', async (t) => {
@@ -65,7 +66,7 @@ test('switches between messages and the marketplace and the home link scrolls to
   clickHome();
   assert.deepEqual(window.scrollTo.mock.calls.at(-1).arguments, [{ top: 0, behavior: 'instant' }]);
 
-  const styles = await readFile(new URL('../src/styles/marketplace.css', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../src/styles/marketplace-layout.css', import.meta.url), 'utf8');
   assert.match(styles, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
 });
 
