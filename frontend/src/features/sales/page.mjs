@@ -259,9 +259,13 @@ function renderEarningsChart(period) {
   hideEarningsPoint();
 }
 
+export function renderBalance() {
+  document.querySelector('#sales-balance').textContent = rubles.format(demoSales.balance);
+}
+
 function renderAnalytics() {
   const period = demoSales.periods[salesPeriod.value];
-  document.querySelector('#sales-balance').textContent = rubles.format(demoSales.balance);
+  renderBalance();
   document.querySelector('#sales-total').textContent = rubles.format(period.total);
   document.querySelector('#sales-orders').textContent = period.orders;
   const change = `+${period.change.toLocaleString('ru-RU')}%`;
@@ -348,7 +352,7 @@ document.querySelector('#open-log').addEventListener('click', () => {
 });
 
 window.addEventListener('resize', () => {
-  if (salesView.hidden || salesView.dataset.view === 'listings') return;
+  if (salesView.hidden || salesView.dataset.view !== 'sales') return;
   renderEarningsChart(demoSales.periods[salesPeriod.value]);
   if (activeSalesBar) positionSalesBarTooltip(activeSalesBar);
 });
