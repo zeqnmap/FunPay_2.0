@@ -15,12 +15,14 @@ test('links the marketplace, profile and sales on the same origin', async () => 
   assert.match(account, /<a href="\/#market-catalog">Покупки<\/a>/);
   assert.match(account, /id="nav-sales" href="\/account\/#sales">Панель продавца<\/a>/);
   assert.match(account, /<h1>Настройки профиля<\/h1>/);
+  assert.match(account, /class="account-menu-link" href="#profile"/);
   assert.match(account, /<h1 id="seller-heading">Панель продавца<\/h1>/);
+  assert.match(account, /aria-label="Продавцу">\s*<a href="#sales" class="sidebar-link">/);
   assert.match(account, /href="#listings" class="sidebar-link"/);
-  assert.doesNotMatch(account, /id="listings"/);
+  assert.doesNotMatch(account, /id="(?:profile|sales|listings)"/);
 });
 
-test('opening listings from the account shows the table at the top without sales analytics', async (t) => {
+test('switches between profile, seller dashboard and listings in one account', async (t) => {
   const elements = new Map();
   const get = (selector) => {
     if (!elements.has(selector)) {
@@ -29,6 +31,7 @@ test('opening listings from the account shows the table at the top without sales
         children: [],
         attributes: new Map(),
         classList: { toggle() {} },
+        style: {},
         value: '',
         setAttribute(name, value) { this.attributes.set(name, value); },
         removeAttribute(name) { this.attributes.delete(name); },
@@ -38,10 +41,17 @@ test('opening listings from the account shows the table at the top without sales
     return elements.get(selector);
   };
   get('#listing-search').value = 'нет такого объявления';
+  get('#sales-period').value = 'week';
+  const drawingMethods = ['scale', 'beginPath', 'moveTo', 'lineTo', 'stroke', 'closePath', 'fill'];
+  const chartContext = Object.fromEntries(drawingMethods.map((method) => [method, () => {}]));
+  chartContext.createLinearGradient = () => ({ addColorStop() {} });
+  get('#earnings-chart').getBoundingClientRect = () => ({ width: 300, height: 100 });
+  get('#earnings-chart').getContext = () => chartContext;
   const scrolls = [];
-  globalThis.document = { querySelector: get, querySelectorAll: () => [] };
+  let created = 0;
+  globalThis.document = { querySelector: get, querySelectorAll: () => [], createElement: () => get(`created-${created++}`) };
   globalThis.window = Object.assign(new EventTarget(), {
-    location: { hash: '#profile' },
+    location: { hash: '' },
     scrollTo: (options) => scrolls.push(options.top),
   });
   t.after(() => {
@@ -50,11 +60,28 @@ test('opening listings from the account shows the table at the top without sales
   });
 
   await import('../src/features/account/page.mjs');
-  assert.equal(get('#profile').hidden, false);
+  const current = (hash) => get(`.sidebar-link[href="${hash}"]`).attributes.has('aria-current');
+  const show = (hash) => {
+    window.location.hash = hash;
+    window.dispatchEvent(new Event('hashchange'));
+  };
+  assert.equal(get('#profile-view').hidden, false);
+  assert.equal(current('#profile'), true);
+  show('#profile');
+  assert.deepEqual(scrolls, []);
 
-  window.location.hash = '#listings';
-  window.dispatchEvent(new Event('hashchange'));
-  assert.equal(get('#profile').hidden, true);
+  show('#sales');
+  assert.equal(get('#profile-view').hidden, true);
+  assert.equal(get('#sales-view').hidden, false);
+  assert.equal(get('#seller-heading').textContent, 'Панель продавца');
+  assert.equal(get('#sales-overview').hidden, false);
+  assert.equal(current('#sales'), true);
+  assert.equal(current('#profile'), false);
+  show('#sales');
+  assert.deepEqual(scrolls, [0]);
+
+  show('#listings');
+  assert.equal(get('#profile-view').hidden, true);
   assert.equal(get('#sales-view').hidden, false);
   assert.equal(get('#sales-view').dataset.view, 'listings');
   assert.equal(get('#seller-heading').textContent, 'Мои объявления');
@@ -62,7 +89,16 @@ test('opening listings from the account shows the table at the top without sales
   assert.equal(get('#sales-activity').hidden, true);
   assert.equal(get('#sales-empty').hidden, false);
   assert.equal(get('#nav-sales').attributes.has('aria-current'), false);
-  assert.deepEqual(scrolls, [0]);
+  assert.equal(current('#listings'), true);
+  assert.equal(current('#sales'), false);
+
+  show('#profile');
+  assert.equal(get('#profile-view').hidden, false);
+  assert.equal(get('#sales-view').hidden, true);
+  assert.equal(current('#profile'), true);
+  assert.equal(current('#listings'), false);
+  show('#profile');
+  assert.deepEqual(scrolls, [0, 0, 0]);
 });
 
 test('updates profile fields without changing the source profile', () => {
