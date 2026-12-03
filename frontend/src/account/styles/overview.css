@@ -9,11 +9,22 @@
   grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem);
   align-items: center;
   gap: clamp(16px, 3cqi, 40px);
-  background: var(--raised);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--soft-edge));
+  background:
+    repeating-radial-gradient(ellipse at 86% 130%, transparent 0 25px, #a9b5ff24 26px 27px, transparent 28px 44px)
+      right center / min(58%, 35rem) 100% no-repeat,
+    linear-gradient(110deg, #30294b, #211d35 62%, #181a2b);
 }
 
 .overview-intro p {
-  color: var(--muted);
+  max-width: 39ch;
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--accent);
+  color: var(--ink);
+  font-size: clamp(1rem, 2cqi, 1.25rem);
+  font-weight: 620;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .overview-sections {
@@ -59,7 +70,32 @@
   text-decoration: none;
 }
 
-.overview-profile { background: var(--surface); }
+.overview-intro .overview-profile {
+  border-color: #5a5174;
+  background: #191727;
+}
+
+.overview-intro .overview-profile:hover {
+  border-color: var(--accent);
+  background: #25213a;
+}
+
+.overview-profile .sidebar-mark {
+  width: 36px;
+  height: 36px;
+  border-color: #655b88;
+  background: #342b50;
+  color: var(--lilac-light);
+}
+
+.overview-profile .overview-arrow {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #302746;
+}
 
 .overview-link-primary {
   border-color: var(--soft-edge);

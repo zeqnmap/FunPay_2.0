@@ -42,7 +42,7 @@
 
 @media (max-width: 900px) {
   .sidebar-nav { display: flex; flex-wrap: wrap; }
-  .sidebar-title-secondary, .sidebar-link[href="#support"] { display: none; }
+  .sidebar-title-secondary { display: none; }
 }
 
 @media (max-width: 620px) {

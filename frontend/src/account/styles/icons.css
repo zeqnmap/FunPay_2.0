@@ -31,7 +31,14 @@
 .icon-help { border: 1.3px solid currentColor; border-radius: 50%; font-size: .68rem; line-height: 1; }
 .icon-bell::before { content: ""; inset: 1px 3px 4px; border: 1.3px solid currentColor; border-radius: 7px 7px 3px 3px; }
 .icon-bell::after { content: ""; bottom: 1px; width: 3px; height: 1px; background: currentColor; }
-.icon-pencil::before { content: ""; width: 12px; height: 3px; border: 1.3px solid currentColor; border-radius: 1px 2px 2px 1px; transform: rotate(-45deg); }
+.icon-pencil::before {
+  content: "";
+  width: 16px;
+  height: 6px;
+  background: currentColor;
+  clip-path: polygon(0 50%, 25% 0, 88% 0, 100% 22%, 100% 78%, 88% 100%, 25% 100%);
+  transform: rotate(-45deg);
+}
 .icon-mail::before { content: ""; inset: 2px 0; border: 1.3px solid currentColor; border-radius: 2px; }
 .icon-mail::after { content: ""; top: 2px; width: 8px; height: 8px; border: solid currentColor; border-width: 0 1.3px 1.3px 0; transform: scaleY(.65) rotate(45deg); }
 .icon-phone::before { content: ""; inset: 0 4px; border: 1.3px solid currentColor; border-radius: 2px; }

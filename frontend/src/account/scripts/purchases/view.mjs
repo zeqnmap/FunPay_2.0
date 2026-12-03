@@ -113,6 +113,10 @@ export function searchPurchases(query) {
   render();
 }
 
+export function getPurchase(id) {
+  return orders.find((order) => order.id === id);
+}
+
 resetFilters.addEventListener('click', () => {
   searchPurchases('');
   search.focus();

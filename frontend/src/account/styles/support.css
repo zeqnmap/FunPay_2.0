@@ -1,0 +1,226 @@
+.support-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, .34fr);
+  align-items: start;
+  gap: clamp(12px, 2cqi, 20px);
+}
+
+.support-chat {
+  --support-inset: clamp(14px, 2.4cqi, 24px);
+}
+
+.support-chat-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: var(--support-inset);
+  border-bottom: 1px solid var(--line);
+}
+
+.support-chat h2 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.support-chat-header p,
+.support-message time,
+.support-message-context,
+.support-message-file,
+.support-context p {
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+.support-status {
+  padding: 4px 9px;
+  border: 1px solid var(--soft-edge);
+  border-radius: var(--radius-pill);
+  background: #191a28;
+  color: var(--accent);
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.support-log {
+  min-height: 180px;
+  max-height: min(52svh, 470px);
+  padding: var(--support-inset);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.support-log ol {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.support-message {
+  width: fit-content;
+  max-width: min(100%, 38rem);
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+.support-message-system {
+  margin-bottom: 10px;
+  background: var(--raised);
+}
+
+.support-message-user {
+  justify-self: end;
+  border-color: #3d3657;
+  background: #211d34;
+}
+
+.support-message strong { font-size: .8125rem; }
+
+.support-message-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.support-message-text { white-space: pre-wrap; }
+
+.support-message-context,
+.support-message-file { margin-top: 5px; }
+
+.support-composer {
+  display: grid;
+  gap: 10px;
+  padding: var(--support-inset);
+  border-top: 1px solid var(--line);
+}
+
+.support-order-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 5px 8px;
+}
+
+#support-order-results {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+.support-topics,
+.support-composer-actions,
+.support-attachment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.support-topics button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #241e38;
+  color: var(--accent);
+}
+
+.support-order-picker input,
+.support-composer select,
+.support-composer textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--soft-edge);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.support-order-picker input,
+.support-composer select { min-height: 42px; }
+
+.support-composer textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.support-composer-actions { justify-content: space-between; }
+
+.support-composer-actions button:disabled { opacity: .6; }
+
+.support-attachment {
+  justify-content: space-between;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+}
+
+.support-attachment span { min-width: 0; }
+
+.support-composer .feedback:not(:empty) { margin-top: 0; }
+
+.support-side {
+  display: grid;
+  gap: 8px;
+}
+
+.support-context {
+  display: grid;
+  gap: 5px;
+  padding: clamp(10px, 1.4cqi, 14px);
+  overflow-wrap: anywhere;
+}
+
+.support-context h2 {
+  font-size: .9375rem;
+  line-height: 1.3;
+}
+
+.support-order-card {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+}
+
+.support-order-card p { margin-block: 4px; }
+
+.support-order-link {
+  color: var(--accent);
+  font-size: .875rem;
+  text-decoration: none;
+}
+
+.support-order-link:hover { text-decoration: underline; }
+
+.support-context ul {
+  padding-inline-start: 18px;
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+.support-context li + li { margin-top: 3px; }
+
+.support-context .button { justify-self: start; }
+
+@container (max-width: 47rem) {
+  .support-layout { grid-template-columns: minmax(0, 1fr); }
+
+  .support-log { min-height: 140px; }
+}
+
+@container (max-width: 36rem) {
+  .support-order-picker { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container (max-width: 22rem) {
+  .support-chat-header { grid-template-columns: auto minmax(0, 1fr); }
+  .support-status { grid-column: 2; justify-self: start; }
+  .support-topics { gap: 5px; }
+  .support-topics button { padding-inline: 8px; }
+}
