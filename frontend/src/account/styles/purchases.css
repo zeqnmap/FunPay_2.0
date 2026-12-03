@@ -1,3 +1,332 @@
-.purchases-empty { padding: clamp(16px, 4cqi, 32px); }
-.purchases-empty p { margin-block: 4px 16px; color: var(--muted); }
-.purchases-empty a { text-decoration: none; }
+.purchases-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: clamp(16px, 2.4cqi, 28px);
+}
+
+.purchases-heading h1 {
+  font-size: clamp(1.75rem, 4.2cqi, 2.75rem);
+  line-height: 1.12;
+}
+
+.purchases-heading p,
+.purchase-attention p {
+  margin-top: 5px;
+  color: var(--muted);
+}
+
+.purchases-heading a,
+.purchases-empty a {
+  text-decoration: none;
+}
+
+.purchase-attention {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: clamp(14px, 2cqi, 22px);
+  padding: clamp(14px, 2.5cqi, 24px);
+  border-color: #3e3a58;
+  background: #191a28;
+}
+
+.purchase-attention .sidebar-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.purchase-attention h2,
+.purchases-history h2 {
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+.purchase-attention-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.purchase-attention-copy p { font-size: .875rem; }
+
+.purchases-history {
+  --purchases-inset: clamp(14px, 2.45cqi, 26px);
+}
+
+.purchases-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 23rem);
+  align-items: center;
+  gap: 14px;
+  padding: var(--purchases-inset);
+  border-bottom: 1px solid var(--line);
+}
+
+.purchases-history-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+#purchases-count {
+  color: var(--muted);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.purchases-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 14px;
+  border: 1px solid var(--soft-edge);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--muted);
+}
+
+.purchases-search:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.purchases-search .search-icon {
+  position: relative;
+  inset: auto;
+  flex: none;
+  transform: none;
+}
+
+.purchases-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.purchases-search input::placeholder { color: var(--muted); }
+
+.purchase-filters {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.purchase-filters button {
+  min-height: 40px;
+  padding: 6px 13px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.purchase-filters button:hover {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.purchase-filters button[aria-pressed="true"] {
+  border-color: #454964;
+  background: #191a28;
+  color: var(--accent);
+}
+
+.purchase-list {
+  display: grid;
+  padding: 0 var(--purchases-inset);
+  list-style: none;
+}
+
+.purchase-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(10rem, 0.62fr) minmax(4.5rem, auto) auto;
+  grid-template-areas: "cover product state price details";
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px 0;
+}
+
+.purchase-row + .purchase-row { border-top: 1px solid var(--line); }
+
+.purchase-cover {
+  grid-area: cover;
+  width: 58px;
+  height: 58px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  object-fit: cover;
+}
+
+.purchase-product {
+  grid-area: product;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.purchase-product h3,
+.purchases-empty h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.purchase-category,
+.purchase-meta,
+.purchase-date {
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+.purchase-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  margin-top: 3px;
+}
+
+.purchase-seller::before {
+  margin-right: 7px;
+  content: "·";
+}
+
+.purchase-state {
+  display: grid;
+  grid-area: state;
+  justify-items: start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.purchase-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--soft-edge);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.purchase-status::before {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.purchase-status[data-status="delivered"] {
+  border-color: #544772;
+  background: #251e3b;
+  color: var(--lilac-light);
+}
+
+.purchase-status[data-status="pending"] {
+  border-color: #56412b;
+  background: #2b2218;
+  color: #f0c992;
+}
+
+.purchase-status[data-status="completed"] {
+  border-color: #254734;
+  background: var(--success-surface);
+  color: var(--success);
+}
+
+.purchase-price {
+  grid-area: price;
+  justify-self: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.purchase-details {
+  grid-area: details;
+  justify-self: end;
+  min-height: 40px;
+}
+
+.purchases-empty {
+  padding: clamp(24px, 5cqi, 52px) var(--purchases-inset);
+  text-align: center;
+}
+
+.purchases-empty p {
+  margin-block: 4px 16px;
+  color: var(--muted);
+}
+
+@container (max-width: 47rem) {
+  .purchase-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "cover product price"
+      "cover state details";
+  }
+}
+
+@container (max-width: 33rem) {
+  .purchases-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .purchase-attention { grid-template-columns: auto minmax(0, 1fr); }
+
+  .purchase-attention .button { grid-column: 1 / -1; }
+
+  .purchase-filters { gap: 4px; }
+
+  .purchase-filters button {
+    padding-inline: 8px;
+    font-size: .8125rem;
+  }
+
+  .purchase-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "cover product"
+      "state state"
+      "price details";
+    gap: 9px;
+  }
+
+  .purchase-cover {
+    width: 46px;
+    height: 46px;
+  }
+
+  .purchase-state {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+
+  .purchase-price { justify-self: start; }
+}
+
+@container (max-width: 21rem) {
+  .purchase-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
