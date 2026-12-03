@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/account/styles/account.css">
   <script type="module" src="/account/scripts/page.mjs"></script>
   <script type="module" src="/account/scripts/purchases/view.mjs"></script>
+  <script type="module" src="/account/scripts/wallet/view.mjs"></script>
 </head>
 <body>
   <header class="topbar">
@@ -230,6 +231,119 @@
             <button id="copy-purchase-id" class="button button-quiet" type="button">Скопировать номер</button>
           </div>
           <p id="purchase-feedback" class="feedback" role="status"></p>
+        </div>
+      </dialog>
+    </main>
+
+    <main id="wallet-view" class="content" hidden>
+      <header class="wallet-heading">
+        <div>
+          <h1>Баланс</h1>
+          <p>Демонстрационный кошелёк</p>
+        </div>
+        <a class="button button-quiet" href="#purchases">Мои покупки <span aria-hidden="true">→</span></a>
+      </header>
+
+      <div class="wallet-top">
+        <section class="panel wallet-card" aria-labelledby="wallet-card-title">
+          <div class="wallet-card-header">
+            <span class="wallet-card-brand"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>Marketplace</span>
+            <button id="wallet-privacy" class="button button-small button-quiet" type="button">Скрыть суммы</button>
+          </div>
+          <div class="wallet-available">
+            <h2 id="wallet-card-title">Доступно на балансе</h2>
+            <p id="wallet-balance">8 460 ₽</p>
+          </div>
+          <p class="wallet-currency">Кошелёк в рублях</p>
+        </section>
+
+        <section class="panel wallet-summary" aria-labelledby="wallet-summary-title">
+          <div class="wallet-summary-heading">
+            <h2 id="wallet-summary-title">Движение средств</h2>
+            <label class="wallet-period">
+              <span class="sr-only">Период выписки</span>
+              <select id="wallet-period"><option value="all">Всё время</option></select>
+            </label>
+          </div>
+          <dl class="wallet-totals">
+            <div class="wallet-total">
+              <dt>Поступления</dt>
+              <dd id="wallet-incoming" class="wallet-income"></dd>
+              <dd id="wallet-incoming-bar" class="wallet-bar wallet-bar-income" aria-hidden="true"><span></span></dd>
+            </div>
+            <div class="wallet-total">
+              <dt>Списания</dt>
+              <dd id="wallet-outgoing"></dd>
+              <dd id="wallet-outgoing-bar" class="wallet-bar" aria-hidden="true"><span></span></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <section class="panel wallet-history" aria-labelledby="wallet-history-title">
+        <div class="wallet-toolbar">
+          <div class="wallet-history-top">
+            <div class="wallet-history-heading">
+              <h2 id="wallet-history-title">История операций</h2>
+              <p id="wallet-count" role="status"></p>
+            </div>
+            <button id="wallet-export" type="button" class="button button-small button-quiet">Скачать CSV <span aria-hidden="true">↓</span></button>
+          </div>
+          <label class="wallet-search">
+            <span class="sr-only">Поиск по названию, продавцу или номеру</span>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="wallet-search" type="search" placeholder="Название, продавец или номер">
+          </label>
+          <div id="wallet-filters" class="wallet-filters" role="group" aria-label="Тип операции">
+            <button type="button" data-wallet-filter="all" aria-pressed="true">Все</button>
+            <button type="button" data-wallet-filter="purchase" aria-pressed="false">Покупки</button>
+            <button type="button" data-wallet-filter="income" aria-pressed="false">Поступления</button>
+            <button type="button" data-wallet-filter="withdrawal" aria-pressed="false">Выводы</button>
+          </div>
+        </div>
+        <div id="wallet-operations"></div>
+        <div id="wallet-empty" class="wallet-empty" hidden>
+          <h3>Операции не найдены</h3>
+          <p>Измените запрос, тип операции или период.</p>
+          <button id="wallet-reset" class="button button-quiet" type="button">Сбросить фильтры</button>
+        </div>
+      </section>
+
+      <template id="wallet-row">
+        <li>
+          <button class="wallet-row" type="button">
+            <span class="wallet-row-icon" aria-hidden="true"></span>
+            <span class="wallet-row-copy"><strong></strong><small></small></span>
+            <span class="wallet-row-amount"></span>
+            <span class="wallet-row-arrow" aria-hidden="true">›</span>
+          </button>
+        </li>
+      </template>
+
+      <dialog id="wallet-dialog" class="profile-dialog wallet-dialog" aria-labelledby="wallet-dialog-title">
+        <div class="wallet-dialog-body">
+          <header class="dialog-heading">
+            <h2 id="wallet-dialog-title">Детали операции</h2>
+            <form method="dialog">
+              <button class="button button-quiet close-button" aria-label="Закрыть детали операции" autofocus>×</button>
+            </form>
+          </header>
+          <div class="wallet-dialog-operation">
+            <p id="wallet-dialog-amount"></p>
+            <p id="wallet-dialog-description"></p>
+          </div>
+          <dl class="wallet-facts">
+            <div><dt>Тип операции</dt><dd id="wallet-dialog-type"></dd></div>
+            <div><dt>Дата и время</dt><dd id="wallet-dialog-date"></dd></div>
+            <div><dt>Номер операции</dt><dd id="wallet-dialog-id"></dd></div>
+            <div id="wallet-dialog-order-row"><dt>Номер заказа</dt><dd id="wallet-dialog-order"></dd></div>
+            <div><dt>Баланс после операции</dt><dd id="wallet-dialog-balance"></dd></div>
+          </dl>
+          <div class="wallet-dialog-actions">
+            <button id="wallet-copy" class="button button-quiet" type="button">Скопировать номер</button>
+            <a id="wallet-order-link" class="button button-quiet" href="#purchases">Найти заказ в покупках <span aria-hidden="true">→</span></a>
+          </div>
+          <p id="wallet-feedback" class="feedback" role="status"></p>
         </div>
       </dialog>
     </main>

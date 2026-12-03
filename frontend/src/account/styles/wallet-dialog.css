@@ -1,0 +1,54 @@
+.wallet-dialog {
+  width: min(calc(100% - 24px), 510px);
+}
+
+.wallet-dialog-body { padding: clamp(16px, 4vw, 26px); }
+
+.wallet-dialog .dialog-heading form { padding: 0; }
+
+.wallet-dialog-operation {
+  margin-block: 14px 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+}
+
+#wallet-dialog-amount {
+  margin-bottom: 4px;
+  font-size: 1.75rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+#wallet-dialog-description { color: var(--muted); }
+
+.wallet-facts {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.wallet-facts div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 10px;
+  font-size: .875rem;
+}
+
+.wallet-facts dt { color: var(--muted); }
+
+.wallet-facts dd {
+  justify-self: end;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.wallet-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wallet-dialog-actions a { text-decoration: none; }

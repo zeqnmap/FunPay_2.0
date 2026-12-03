@@ -107,10 +107,14 @@ filters.addEventListener('click', (event) => {
   group = button.dataset.purchaseFilter;
   render();
 });
-resetFilters.addEventListener('click', () => {
-  search.value = '';
+export function searchPurchases(query) {
+  search.value = query;
   group = 'all';
   render();
+}
+
+resetFilters.addEventListener('click', () => {
+  searchPurchases('');
   search.focus();
 });
 list.addEventListener('click', (event) => {

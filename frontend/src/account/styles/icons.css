@@ -40,6 +40,8 @@
 .icon-phone::after { content: ""; bottom: 3px; width: 2px; height: 1px; background: currentColor; }
 .icon-lock::before { content: ""; inset: 6px 2px 0; border: 1.3px solid currentColor; border-radius: 2px; }
 .icon-lock::after { content: ""; top: 1px; width: 6px; height: 6px; border: 1.3px solid currentColor; border-bottom: 0; border-radius: 6px 6px 0 0; }
+.icon-refund::before { content: "↶"; }
+.icon-transfer::before { content: "↗"; }
 .search-icon {
   position: absolute;
   top: 50%;
