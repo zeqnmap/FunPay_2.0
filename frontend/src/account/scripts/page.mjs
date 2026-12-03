@@ -17,19 +17,17 @@ const accountNav = document.querySelector('.account-menu-link');
 const salesView = document.querySelector('#sales-view');
 const sellerHeading = document.querySelector('#seller-heading');
 const salesOverview = document.querySelector('#sales-overview');
-const salesWorkspace = document.querySelector('#sales-workspace');
 const salesActivity = document.querySelector('#sales-activity');
-const newListing = document.querySelector('#new-listing');
 const salesStatistics = document.querySelectorAll('[data-sales-only]');
 const accountViews = new Map([
   ['#overview', document.querySelector('#overview-view')],
   ['#profile', document.querySelector('#profile-view')],
   ['#purchases', document.querySelector('#purchases-view')],
+  ['#wallet', document.querySelector('#wallet-view')],
 ]);
 const sellerViews = new Map([
   ['#sales', { mode: 'sales', title: 'Мои продажи', render: renderSales }],
   ['#listings', { mode: 'listings', title: 'Мои объявления', render: renderListings }],
-  ['#wallet', { mode: 'balance', title: 'Баланс', render: renderBalance }],
 ]);
 const sidebarViews = [...accountViews.keys(), ...sellerViews.keys()].map((hash) => [
   hash, document.querySelector(`.sidebar-link[href="${hash}"]`),
@@ -160,9 +158,7 @@ function showCurrentView(event) {
     salesView.dataset.view = mode;
     sellerHeading.textContent = title;
     salesOverview.hidden = mode === 'listings';
-    salesWorkspace.hidden = mode === 'balance';
     salesActivity.hidden = mode !== 'sales';
-    newListing.hidden = mode === 'balance';
     for (const statistic of salesStatistics) statistic.hidden = mode !== 'sales';
     render();
   }

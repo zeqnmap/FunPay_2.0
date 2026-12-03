@@ -24,6 +24,7 @@ test('links the marketplace to the shared account overview and its sections', as
     assert.ok(overview.includes(`href="${destination}"`), `Missing overview link to ${destination}`);
   }
   assert.match(account, /<h1>Мои покупки<\/h1>/);
+  assert.match(account, /<main id="wallet-view" class="content" hidden>\s*<header class="wallet-heading">\s*<div>\s*<h1>Баланс<\/h1>/);
   assert.match(account, /<h1 id="seller-heading">Мои продажи<\/h1>/);
   assert.match(account, /data-sales-only>Статистика продаж<\/h2>/);
   assert.match(account, /aria-label="Продавцу">\s*<a href="#sales" class="sidebar-link">/);
@@ -117,16 +118,14 @@ test('opens the shared overview and switches account sections without scrolling 
 
   show('#wallet');
   assert.equal(current('#wallet'), true);
-  assert.equal(get('#seller-heading').textContent, 'Баланс');
-  assert.equal(get('#sales-workspace').hidden, true);
-  assert.equal(get('#new-listing').hidden, true);
-  assert.equal(get('#sales-overview').hidden, false);
-  assert.equal(statistic.hidden, true);
+  assert.equal(get('#wallet-view').hidden, false);
+  assert.equal(get('#sales-view').hidden, true);
   assert.match(get('#sales-balance').textContent, /8\s460\s₽/);
   assert.equal(get('#sales-balance').textContent, get('#overview-balance').textContent);
 
   show('#profile');
   assert.equal(get('#profile-view').hidden, false);
+  assert.equal(get('#wallet-view').hidden, true);
   assert.equal(get('[data-deal-count]').textContent, '24/100');
   assert.equal(get('[data-deal-rate]').textContent, '24%');
   assert.equal(get('[data-deal-rate]').dataset.level, 'low');
