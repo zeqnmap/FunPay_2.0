@@ -153,7 +153,9 @@ function showCurrentView(event) {
     else link.removeAttribute('aria-current');
   }
 
-  if (sellerView) {
+  if (hash === '#overview') {
+    renderBalance();
+  } else if (sellerView) {
     const { mode, title, render } = sellerView;
     salesView.dataset.view = mode;
     sellerHeading.textContent = title;

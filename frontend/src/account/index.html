@@ -67,25 +67,77 @@
     </aside>
 
     <main id="overview-view" class="content">
-      <header class="page-heading"><h1>Личный кабинет</h1></header>
-      <ul class="account-shortcuts">
-        <li><a class="panel account-shortcut" href="#purchases">
-          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bag"></span></span>
-          <span><strong>Мои покупки</strong><small>Заказы, которые вы оформили</small></span>
-        </a></li>
-        <li><a class="panel account-shortcut" href="#sales">
-          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-chart"></span></span>
-          <span><strong>Мои продажи</strong><small>Выручка, заказы и активность</small></span>
-        </a></li>
-        <li><a class="panel account-shortcut" href="#listings">
-          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-list"></span></span>
-          <span><strong>Объявления</strong><small>Управление вашими предложениями</small></span>
-        </a></li>
-        <li><a class="panel account-shortcut" href="#wallet">
-          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>
-          <span><strong>Баланс</strong><small>Доступные средства и выплаты</small></span>
-        </a></li>
-      </ul>
+      <header class="panel overview-intro">
+        <div>
+          <h1>Личный кабинет</h1>
+          <p>Проверяйте заказы, управляйте объявлениями и следите за балансом.</p>
+        </div>
+        <a class="overview-link overview-profile" href="#profile">
+          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-person"></span></span>
+          <span class="overview-link-copy">
+            <strong data-profile-name>Алексей Шевцов</strong>
+            <small>Настройки профиля</small>
+          </span>
+          <span class="overview-arrow" aria-hidden="true">→</span>
+        </a>
+      </header>
+
+      <div class="overview-sections">
+        <section class="panel overview-section" aria-labelledby="overview-buyer">
+          <header class="overview-section-heading">
+            <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bag"></span></span>
+            <h2 id="overview-buyer">Покупателю</h2>
+          </header>
+          <ul class="overview-actions">
+            <li><a class="overview-link overview-link-primary" href="/#market-catalog">
+              <span class="overview-link-copy">
+                <strong>Перейти в каталог</strong>
+                <small>Найти товары и услуги по играм и сервисам</small>
+              </span>
+              <span class="overview-arrow" aria-hidden="true">→</span>
+            </a></li>
+            <li><a class="overview-link" href="#purchases">
+              <span class="overview-link-copy">
+                <strong>Мои покупки</strong>
+                <small>Проверить оформленные заказы</small>
+              </span>
+              <span class="overview-arrow" aria-hidden="true">→</span>
+            </a></li>
+          </ul>
+        </section>
+
+        <section class="panel overview-section" aria-labelledby="overview-seller">
+          <header class="overview-section-heading">
+            <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-list"></span></span>
+            <h2 id="overview-seller">Продавцу</h2>
+          </header>
+          <ul class="overview-actions">
+            <li><a class="overview-link overview-link-primary" href="#listings">
+              <span class="overview-link-copy">
+                <strong>Мои объявления</strong>
+                <small>Проверить и изменить статусы объявлений</small>
+              </span>
+              <span class="overview-arrow" aria-hidden="true">→</span>
+            </a></li>
+            <li><a class="overview-link" href="#sales">
+              <span class="overview-link-copy">
+                <strong>Мои продажи</strong>
+                <small>Посмотреть заказы и статистику выручки</small>
+              </span>
+              <span class="overview-arrow" aria-hidden="true">→</span>
+            </a></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="panel overview-balance" aria-labelledby="overview-balance-title">
+        <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>
+        <div class="overview-balance-copy">
+          <h2 id="overview-balance-title">Доступный баланс</h2>
+          <p id="overview-balance">8 460 ₽</p>
+        </div>
+        <a class="button button-quiet" href="#wallet">Открыть баланс</a>
+      </section>
     </main>
 
     <main id="purchases-view" class="content" hidden>
