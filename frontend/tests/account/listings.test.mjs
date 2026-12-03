@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { demoListings } from '../src/features/listings/demo-data.mjs';
-import { filterListings, promoteListings } from '../src/features/listings/listings.mjs';
+import { demoListings } from '../../src/account/scripts/listings/demo-data.mjs';
+import { filterListings, promoteListings } from '../../src/account/scripts/listings/listings.mjs';
 
 test('combines category and case-insensitive search', () => {
   assert.deepEqual(filterListings(demoListings, ' КОД ', 'Цифровые товары').map(({ id }) => id), [3]);

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-import { connectGameCarousel } from '../src/features/marketplace/game-carousel.mjs';
-import { connectScrollToolbar } from '../src/features/marketplace/scroll-toolbar.mjs';
-import { games } from '../src/features/marketplace/demo-data.mjs';
+import { connectGameCarousel } from '../../src/marketplace/scripts/game-carousel.mjs';
+import { connectScrollToolbar } from '../../src/marketplace/scripts/scroll-toolbar.mjs';
+import { games } from '../../src/marketplace/scripts/demo-data.mjs';
 
 test('switches between messages and the marketplace and the home link scrolls to the top', async (t) => {
   const element = () => Object.assign(new EventTarget(), {
@@ -39,7 +39,7 @@ test('switches between messages and the marketplace and the home link scrolls to
   t.after(() => {
     for (const name of Object.keys(globals)) delete globalThis[name];
   });
-  await import('../src/features/marketplace/navigation.mjs');
+  await import('../../src/marketplace/scripts/navigation.mjs');
   assert.equal(messages.hidden, true);
 
   window.location.hash = '#messages';
@@ -66,7 +66,7 @@ test('switches between messages and the marketplace and the home link scrolls to
   clickHome();
   assert.deepEqual(window.scrollTo.mock.calls.at(-1).arguments, [{ top: 0, behavior: 'instant' }]);
 
-  const styles = await readFile(new URL('../src/styles/marketplace-layout.css', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../../src/marketplace/styles/marketplace-layout.css', import.meta.url), 'utf8');
   assert.match(styles, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
 });
 

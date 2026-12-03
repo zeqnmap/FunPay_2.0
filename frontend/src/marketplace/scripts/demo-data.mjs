@@ -9,7 +9,7 @@ export const games = [
 ];
 
 export const gameCovers = new Map(games.map(({ id }) => [
-  id, new URL(`../../images/game-covers/${id}.webp`, import.meta.url).href,
+  id, new URL(`../images/game-covers/${id}.webp`, import.meta.url).href,
 ]));
 
 const featuredOffers = [

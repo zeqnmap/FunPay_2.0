@@ -31,7 +31,7 @@ test('top-up switches service, applies a preset and confirms the demo with the s
     createElement: () => new Control(),
   };
 
-  await import('../src/features/marketplace/top-up.mjs');
+  await import('../../src/marketplace/scripts/top-up.mjs');
   const [steam, appStore] = controls.get('.top-up-services').children;
   const recipient = controls.get('#top-up-recipient');
   const form = controls.get('.top-up-form');
