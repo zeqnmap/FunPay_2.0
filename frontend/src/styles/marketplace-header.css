@@ -16,6 +16,11 @@
   min-block-size: var(--topbar-height);
 }
 
+.marketplace-home {
+  justify-self: start;
+  text-decoration: none;
+}
+
 .intro-title {
   justify-self: start;
   font-size: clamp(1.125rem, 2.3vw, 1.75rem);

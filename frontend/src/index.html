@@ -15,7 +15,9 @@
 <body>
   <header class="topbar">
     <div class="shell topbar-inner">
-      <h1 class="intro-title">Marketplace</h1>
+      <a class="marketplace-home" href="#" aria-label="Marketplace — наверх">
+        <h1 class="intro-title">Marketplace</h1>
+      </a>
       <nav class="header-tabs" aria-label="Основная навигация">
         <a id="nav-purchases" href="/#market-catalog" aria-current="page">Покупки</a>
         <a href="/account/">Кабинет</a>
@@ -53,8 +55,8 @@
             <button class="catalog-close" type="button" aria-label="Закрыть каталог игр">
               <span class="catalog-chevron" aria-hidden="true"></span>
             </button>
-            <h2 id="games-heading">Игры</h2>
-            <input id="game-search" type="search" aria-label="Найти игру" placeholder="Найти игру">
+            <h2 id="games-heading">Предложение</h2>
+            <input id="game-search" type="search" aria-label="Найти предложение" placeholder="Найти предложение">
             <div id="game-list" class="game-list"></div>
           </aside>
         </div>
@@ -67,7 +69,7 @@
             </button>
             <div class="offer-search-field">
               <span class="search-icon" aria-hidden="true"></span>
-              <input class="offer-search" id="offer-search" type="search" aria-label="поиск предложений" placeholder="ПОИСК ПРЕДЛОЖЕНИЙ">
+              <input class="offer-search" id="offer-search" type="search" aria-label="Поиск" placeholder="ПОИСК">
             </div>
           </div>
           <div class="game-carousel">
@@ -114,7 +116,7 @@
       </div>
 
       <div class="details-slot">
-        <section class="details" id="offer-panel" aria-labelledby="offer-title" inert>
+        <section class="details" id="offer-panel" aria-labelledby="offer-title offer-context" inert>
           <div id="offer-details"></div>
         </section>
       </div>
@@ -141,18 +143,32 @@
     </li>
   </template>
   <template id="details-template">
-    <div class="detail-art" aria-hidden="true">
-      <span class="detail-mark"></span>
-      <div class="detail-sculpture"><i></i><i></i><i></i></div>
+    <div class="detail-cover">
+      <img alt="" decoding="async">
     </div>
     <div class="detail-body">
-      <p class="detail-meta muted"></p>
-      <h2 id="offer-title"></h2>
-      <div class="price-block"><strong></strong><button class="buy" type="button">Купить</button></div>
-      <p class="purchase-feedback muted" role="status"></p>
-      <dl class="specs"></dl>
-      <h4>Описание</h4>
-      <p class="description muted"></p>
+      <header class="detail-heading">
+        <p id="offer-context"></p>
+        <h2 id="offer-title"></h2>
+      </header>
+      <div class="detail-purchase">
+        <div class="detail-price"><span>Стоимость</span><strong></strong></div>
+        <button class="buy" type="button">Купить</button>
+        <p class="purchase-feedback" role="status"></p>
+      </div>
+      <dl class="detail-facts">
+        <div><dt>Регион</dt><dd class="detail-region"></dd></div>
+        <div><dt>Выдача</dt><dd class="detail-delivery"></dd></div>
+        <div><dt>Способ получения</dt><dd class="detail-receipt"></dd></div>
+      </dl>
+      <section class="detail-description" aria-labelledby="offer-description-title">
+        <h3 id="offer-description-title">О предложении</h3>
+        <p></p>
+      </section>
+      <div class="detail-seller">
+        <span class="detail-seller-icon" aria-hidden="true"></span>
+        <div><span>Продавец</span><strong></strong></div>
+      </div>
     </div>
   </template>
 </body>
