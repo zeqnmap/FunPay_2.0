@@ -1,8 +1,14 @@
 .account-settings {
+  --settings-gap: 16px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 16px;
+  gap: var(--settings-gap);
+}
+
+.account-settings-column {
+  display: grid;
+  gap: var(--settings-gap);
 }
 
 .settings-avatar {

@@ -26,6 +26,7 @@ const accountViews = new Map([
   ['#wallet', document.querySelector('#wallet-view')],
   ['#reviews', document.querySelector('#reviews-view')],
   ['#settings', document.querySelector('#settings-view')],
+  ['#support', document.querySelector('#support-view')],
 ]);
 const sellerViews = new Map([
   ['#sales', { mode: 'sales', title: 'Мои продажи', render: renderSales }],
@@ -62,7 +63,7 @@ function render() {
 function openProfileEditor() {
   contactTarget = '';
   dialogTitle.textContent = 'Редактировать профиль';
-  dialogNote.textContent = 'Эти данные отображаются в вашем профиле продавца.';
+  dialogNote.hidden = true;
   profileFields.hidden = false;
   profileFields.disabled = false;
   contactField.hidden = true;
@@ -76,7 +77,7 @@ function openProfileEditor() {
 function openContactEditor(target) {
   contactTarget = target;
   dialogTitle.textContent = `Изменить ${target === 'email' ? 'почту' : 'телефон'}`;
-  dialogNote.textContent = 'Новое значение действует до обновления страницы.';
+  dialogNote.hidden = false;
   profileFields.hidden = true;
   profileFields.disabled = true;
   contactField.hidden = false;
@@ -159,7 +160,7 @@ function showCurrentView(event) {
   settingsHighlightTimer = setTimeout(() => {
     highlightedSettingsRow.classList.remove('settings-row-highlight');
     highlightedSettingsRow = null;
-  }, 500);
+  }, 1000);
 }
 
 window.addEventListener('hashchange', showCurrentView);
