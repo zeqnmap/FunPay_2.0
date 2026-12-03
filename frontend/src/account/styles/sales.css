@@ -8,8 +8,6 @@
   white-space: nowrap;
 }
 
-.sales-heading { justify-content: space-between; gap: 12px; }
-.sales-heading .button { flex: none; }
 .icon-plus { font-size: 1.2em; line-height: 1; }
 .sales-feedback:not(:empty) { margin: -8px 0 14px; color: var(--lilac-light); }
 

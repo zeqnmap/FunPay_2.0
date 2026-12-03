@@ -10,6 +10,7 @@
   <script type="module" src="/account/scripts/page.mjs"></script>
   <script type="module" src="/account/scripts/purchases/view.mjs"></script>
   <script type="module" src="/account/scripts/wallet/view.mjs"></script>
+  <script type="module" src="/account/scripts/reviews/view.mjs"></script>
 </head>
 <body>
   <header class="topbar">
@@ -69,11 +70,9 @@
     </aside>
 
     <main id="overview-view" class="content">
-      <header class="panel overview-intro">
-        <div>
-          <h1>Личный кабинет</h1>
-          <p>Проверяйте заказы, управляйте объявлениями и следите за балансом.</p>
-        </div>
+      <header class="page-heading"><h1>Личный кабинет</h1></header>
+      <div class="panel overview-intro">
+        <p>Проверяйте заказы, управляйте объявлениями и следите за балансом.</p>
         <a class="overview-link overview-profile" href="#profile">
           <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-person"></span></span>
           <span class="overview-link-copy">
@@ -82,7 +81,7 @@
           </span>
           <span class="overview-arrow" aria-hidden="true">→</span>
         </a>
-      </header>
+      </div>
 
       <div class="overview-sections">
         <section class="panel overview-section" aria-labelledby="overview-buyer">
@@ -143,11 +142,8 @@
     </main>
 
     <main id="purchases-view" class="content" hidden>
-      <header class="purchases-heading">
-        <div>
-          <h1>Мои покупки</h1>
-          <p>Демонстрационные заказы</p>
-        </div>
+      <header class="page-heading">
+        <h1>Мои покупки</h1>
         <a class="button button-quiet" href="/#market-catalog">В каталог <span aria-hidden="true">↗</span></a>
       </header>
 
@@ -165,6 +161,7 @@
           <div class="purchases-history-heading">
             <h2 id="purchases-history-title" tabindex="-1">История заказов</h2>
             <p id="purchases-count" role="status"></p>
+            <p class="purchases-demo">Демонстрационные заказы</p>
           </div>
           <label class="purchases-search">
             <span class="sr-only">Поиск по названию, продавцу или номеру заказа</span>
@@ -236,11 +233,8 @@
     </main>
 
     <main id="wallet-view" class="content" hidden>
-      <header class="wallet-heading">
-        <div>
-          <h1>Баланс</h1>
-          <p>Демонстрационный кошелёк</p>
-        </div>
+      <header class="page-heading">
+        <h1>Баланс</h1>
         <a class="button button-quiet" href="#purchases">Мои покупки <span aria-hidden="true">→</span></a>
       </header>
 
@@ -254,7 +248,7 @@
             <h2 id="wallet-card-title">Доступно на балансе</h2>
             <p id="wallet-balance">8 460 ₽</p>
           </div>
-          <p class="wallet-currency">Кошелёк в рублях</p>
+          <p class="wallet-card-note">Демонстрационный кошелёк</p>
         </section>
 
         <section class="panel wallet-summary" aria-labelledby="wallet-summary-title">
@@ -346,6 +340,92 @@
           <p id="wallet-feedback" class="feedback" role="status"></p>
         </div>
       </dialog>
+    </main>
+
+    <main id="reviews-view" class="content" hidden>
+      <header class="page-heading"><h1>Отзывы</h1></header>
+
+      <div id="reviews-summary" class="panel reviews-summary" hidden>
+        <div class="reviews-score">
+          <h2>Оценки покупателей</h2>
+          <strong id="reviews-average"></strong>
+          <span id="reviews-stars" class="review-stars" role="img"></span>
+          <p>Демонстрационные отзывы</p>
+        </div>
+        <div id="reviews-distribution" class="reviews-distribution" role="group" aria-label="Фильтр по оценке"></div>
+      </div>
+
+      <section class="panel reviews-toolbar" aria-label="Поиск и фильтры отзывов">
+        <label class="reviews-search">
+          <span class="sr-only">Поиск отзывов по товару, покупателю или номеру заказа</span>
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="reviews-search" type="search" placeholder="Товар, покупатель или № заказа">
+        </label>
+        <label class="reviews-sort">
+          <span class="sr-only">Сортировка отзывов</span>
+          <select id="reviews-sort">
+            <option value="recent">Сначала новые</option>
+            <option value="lowest">Сначала низкие оценки</option>
+            <option value="highest">Сначала высокие оценки</option>
+          </select>
+        </label>
+        <div id="reviews-filters" class="reviews-filters" role="group" aria-label="Ответы продавца">
+          <button type="button" data-review-filter="all" aria-pressed="true">Все</button>
+          <button type="button" data-review-filter="unanswered" aria-pressed="false">Без ответа <span id="reviews-unanswered-count"></span></button>
+          <button type="button" data-review-filter="answered" aria-pressed="false">С ответом</button>
+        </div>
+        <button id="review-rating-chip" type="button" class="button button-small button-quiet" hidden></button>
+      </section>
+
+      <p id="reviews-status" class="reviews-status" role="status">Загружаем отзывы…</p>
+      <p id="reviews-feedback" class="sr-only" role="status"></p>
+      <div id="reviews-empty" class="panel reviews-empty" hidden>
+        <h2 id="reviews-empty-title">Отзывы не найдены</h2>
+        <p id="reviews-empty-message"></p>
+        <button id="reviews-reset" type="button" class="button button-quiet">Сбросить фильтры</button>
+        <button id="reviews-retry" type="button" class="button button-quiet" hidden>Повторить загрузку</button>
+      </div>
+      <ul id="reviews-list" class="reviews-list" role="list"></ul>
+
+      <template id="review-card-template">
+        <li class="panel review-card">
+          <article>
+            <header class="review-header">
+              <span class="review-avatar" aria-hidden="true"></span>
+              <div class="review-author">
+                <h2></h2>
+                <p></p>
+              </div>
+              <div class="review-meta">
+                <span class="review-rating">
+                  <span class="review-stars" role="img"></span>
+                  <strong aria-hidden="true"></strong>
+                </span>
+                <time></time>
+              </div>
+            </header>
+            <div class="review-product">
+              <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bag"></span></span>
+              <div><strong></strong><small></small></div>
+            </div>
+            <p class="review-text"></p>
+            <div class="review-reply" hidden>
+              <div class="review-reply-header"><strong>Ваш ответ</strong><time></time></div>
+              <p></p>
+            </div>
+            <p class="review-error" role="alert" hidden></p>
+            <button type="button" class="button button-small button-quiet review-edit">Ответить</button>
+            <form class="review-form" hidden>
+              <label>Ответ покупателю<textarea rows="3" required placeholder="Напишите ответ на отзыв"></textarea></label>
+              <small class="review-reply-count"></small>
+              <div class="review-form-actions">
+                <button type="submit" class="button button-small button-primary">Сохранить ответ</button>
+                <button type="button" class="button button-small button-quiet review-cancel">Свернуть</button>
+              </div>
+            </form>
+          </article>
+        </li>
+      </template>
     </main>
 
     <main id="profile-view" class="content" hidden>

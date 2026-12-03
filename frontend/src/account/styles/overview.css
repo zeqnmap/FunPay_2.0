@@ -12,13 +12,7 @@
   background: var(--raised);
 }
 
-.overview-intro h1 {
-  font-size: clamp(1.75rem, 4.2cqi, 3rem);
-  line-height: 1.12;
-}
-
 .overview-intro p {
-  margin-top: 8px;
   color: var(--muted);
 }
 
@@ -121,10 +115,6 @@
 }
 
 .overview-balance .button { text-decoration: none; }
-
-@media (max-width: 620px) {
-  .app-layout:has(> #overview-view:not([hidden])) > .sidebar { display: none; }
-}
 
 @container (max-width: 39rem) {
   .overview-intro,

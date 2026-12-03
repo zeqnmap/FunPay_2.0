@@ -24,7 +24,7 @@ test('links the marketplace to the shared account overview and its sections', as
     assert.ok(overview.includes(`href="${destination}"`), `Missing overview link to ${destination}`);
   }
   assert.match(account, /<h1>Мои покупки<\/h1>/);
-  assert.match(account, /<main id="wallet-view" class="content" hidden>\s*<header class="wallet-heading">\s*<div>\s*<h1>Баланс<\/h1>/);
+  assert.match(account, /<main id="wallet-view" class="content" hidden>\s*<header class="page-heading">\s*<h1>Баланс<\/h1>/);
   assert.match(account, /<h1 id="seller-heading">Мои продажи<\/h1>/);
   assert.match(account, /data-sales-only>Статистика продаж<\/h2>/);
   assert.match(account, /aria-label="Продавцу">\s*<a href="#sales" class="sidebar-link">/);

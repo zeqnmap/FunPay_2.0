@@ -24,6 +24,7 @@ const accountViews = new Map([
   ['#profile', document.querySelector('#profile-view')],
   ['#purchases', document.querySelector('#purchases-view')],
   ['#wallet', document.querySelector('#wallet-view')],
+  ['#reviews', document.querySelector('#reviews-view')],
 ]);
 const sellerViews = new Map([
   ['#sales', { mode: 'sales', title: 'Мои продажи', render: renderSales }],

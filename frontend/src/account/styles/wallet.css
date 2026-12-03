@@ -1,24 +1,3 @@
-.wallet-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: clamp(16px, 2.4cqi, 28px);
-}
-
-.wallet-heading h1 {
-  font-size: clamp(1.75rem, 4.2cqi, 2.75rem);
-  line-height: 1.12;
-}
-
-.wallet-heading p {
-  margin-top: 5px;
-  color: var(--muted);
-}
-
-.wallet-heading a { text-decoration: none; }
-
 .wallet-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
@@ -66,7 +45,7 @@
 .wallet-card-brand .sidebar-mark { background: #2b2541; }
 
 .wallet-available h2,
-.wallet-currency {
+.wallet-card-note {
   color: var(--muted);
   font-size: .875rem;
   font-weight: 600;
