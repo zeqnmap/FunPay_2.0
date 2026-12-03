@@ -52,9 +52,12 @@ a { color: inherit; }
 .page-heading {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   min-height: 42px;
   margin-bottom: clamp(12px, 2.2cqi, 24px);
 }
+.page-heading .button { flex: none; text-decoration: none; }
 h1, .panel-heading h2 {
   font-size: clamp(1.1rem, 4cqi, 1.5rem);
   font-weight: 750;
