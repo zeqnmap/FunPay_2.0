@@ -6,9 +6,9 @@
 
 Для новых экранов используем главную и кабинет из `main`. Оценивайте главную после вступительной анимации. Откройте каталог слева, выберите игру и нажмите на предложение, чтобы увидеть обычное состояние, наведение, выбор и панель деталей.
 
-Исходники главной находятся в `frontend/src/index.html`, кабинет — в `frontend/src/account/index.html`. Для просмотра запустите `docker compose up --build -d` из корня проекта. Если порт 8080 занят, используйте `FRONTEND_PORT=8081 docker compose up --build -d`.
+У [главной](src/marketplace/index.html) и [кабинета](src/account/index.html) свои точки входа. Для просмотра запустите `docker compose up --build -d` из корня проекта. Если порт 8080 занят, используйте `FRONTEND_PORT=8081 docker compose up --build -d`.
 
-Сверяйте общие переменные с `frontend/src/styles/theme.css`, шапку с `marketplace-header.css`, каталог с `marketplace-catalog.css`, карусель с `marketplace-carousel.css`, предложения и детали с `marketplace-offers.css` и `marketplace-offer-details.css`. Стили кабинета находятся в `main.css`, форма пополнения — в `marketplace-top-up.css`. Переиспользуйте общие стили и локальные шрифты. Изменения согласованного дизайна фиксируйте в этом файле.
+Сверяйте переменные с [темой](src/shared/styles/theme.css), навигацию со [стилями шапки](src/shared/styles/header.css), типографику с [локальными шрифтами](src/shared/fonts/). У каталога, карусели, предложений, деталей и формы пополнения свои файлы в [стилях маркетплейса](src/marketplace/styles/). Стили кабинета сгруппированы по компонентам и разделам в [его папке стилей](src/account/styles/). Изменения согласованного дизайна фиксируйте в этом файле.
 
 ## Цвет и типографика
 

@@ -4,7 +4,7 @@ import test from 'node:test';
 import {
   demoSales, earningsChangePercent, earningsSharePercent, filterSalesListings, nearestEarningsPointIndex,
   removeListing, sumEarnings, updateListingStatus,
-} from '../src/features/sales/sales.mjs';
+} from '../../src/account/scripts/sales/sales.mjs';
 
 test('filters sales listings by a case-insensitive query and status', () => {
   assert.deepEqual(filterSalesListings(demoSales.listings, ' XBOX ', 'Xbox', 'Активно').map(({ id }) => id), [3]);

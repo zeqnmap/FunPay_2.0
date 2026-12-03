@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { catalogPreview, foldProgress, foldStart, introDuration, letterOffset, openingDuration, openingProgress } from '../src/features/marketplace/intro-motion.mjs';
+import { catalogPreview, foldProgress, foldStart, introDuration, letterOffset, openingDuration, openingProgress } from '../../src/marketplace/scripts/intro-motion.mjs';
 
 test('all letters start above the mask and end on the same baseline', () => {
   for (let index = 0; index < 12; index += 1) {

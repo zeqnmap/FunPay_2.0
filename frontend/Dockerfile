@@ -2,7 +2,7 @@ FROM node:24-alpine AS checks
 WORKDIR /app
 COPY src ./src
 COPY tests ./tests
-RUN node --test tests/*.test.mjs
+RUN node --test
 
 FROM nginxinc/nginx-unprivileged:stable-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf

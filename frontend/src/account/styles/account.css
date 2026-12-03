@@ -1,0 +1,10 @@
+@import url("../../shared/styles/theme.css");
+@import url("../../shared/styles/header.css");
+@import url("./layout.css");
+@import url("./sidebar.css");
+@import url("./components.css");
+@import url("./profile.css");
+@import url("./overview.css");
+@import url("./purchases.css");
+@import url("./icons.css");
+@import url("./sales.css");
