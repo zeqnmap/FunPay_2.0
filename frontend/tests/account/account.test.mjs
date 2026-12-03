@@ -19,6 +19,10 @@ test('links the marketplace to the shared account overview and its sections', as
   assert.match(account, /data-deal-rate data-level="low"/);
   assert.match(account, /class="account-menu-link" href="#overview"/);
   assert.match(account, /<h1>Личный кабинет<\/h1>/);
+  const overview = account.match(/<main id="overview-view"[^>]*>([\s\S]*?)<\/main>/)[1];
+  for (const destination of ['/#market-catalog', '#purchases', '#listings', '#sales', '#wallet', '#profile']) {
+    assert.ok(overview.includes(`href="${destination}"`), `Missing overview link to ${destination}`);
+  }
   assert.match(account, /<h1>Мои покупки<\/h1>/);
   assert.match(account, /<h1 id="seller-heading">Мои продажи<\/h1>/);
   assert.match(account, /data-sales-only>Статистика продаж<\/h2>/);
@@ -76,6 +80,7 @@ test('opens the shared overview and switches account sections without scrolling 
     window.dispatchEvent(new Event('hashchange'));
   };
   assert.equal(get('#overview-view').hidden, false);
+  assert.match(get('#overview-balance').textContent, /8\s460\s₽/);
   assert.equal(get('#profile-view').hidden, true);
   assert.equal(current('#overview'), true);
   show('#overview');
@@ -118,6 +123,7 @@ test('opens the shared overview and switches account sections without scrolling 
   assert.equal(get('#sales-overview').hidden, false);
   assert.equal(statistic.hidden, true);
   assert.match(get('#sales-balance').textContent, /8\s460\s₽/);
+  assert.equal(get('#sales-balance').textContent, get('#overview-balance').textContent);
 
   show('#profile');
   assert.equal(get('#profile-view').hidden, false);
