@@ -51,8 +51,6 @@
 .summary-strip .deal-rate[data-level="medium"] { color: #f5ce70; }
 .summary-strip .deal-rate[data-level="low"] { color: #ff9eaa; }
 
-.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-
 .setting-list { padding: 0 clamp(14px, 3cqi, 24px); list-style: none; }
 .setting-row {
   display: grid;
@@ -63,6 +61,7 @@
   padding-block: 7px;
 }
 .setting-row + .setting-row { border-top: 1px solid var(--line); }
+.setting-row a.button { text-decoration: none; }
 .setting-copy { display: grid; gap: 2px; font-size: .9rem; }
 .setting-copy strong { font-weight: 660; }
 .setting-copy small { color: var(--muted); font-size: .8125rem; line-height: 1.4; overflow-wrap: anywhere; }
@@ -111,10 +110,6 @@
 .activity-event { display: flex; align-items: center; gap: 9px; }
 .activity-icon { flex: none; width: 25px; height: 25px; border-radius: 8px; font-size: .92rem; }
 .activity-icon .icon { scale: .81; }
-
-@container (max-width: 40rem) {
-  .settings-grid { grid-template-columns: minmax(0, 1fr); }
-}
 
 @media (max-width: 620px) {
   .profile-hero { grid-template-columns: auto minmax(0, 1fr); }

@@ -14,7 +14,16 @@ test('links the marketplace to the shared account overview and its sections', as
   assert.match(home, /id="market-catalog"/);
   assert.match(account, /<a href="\/#market-catalog">Покупки<\/a>/);
   assert.match(account, /<a href="#overview" aria-current="page">Кабинет<\/a>/);
-  assert.match(account, /<h1>Настройки профиля<\/h1>/);
+  assert.match(account, /<h1>Профиль<\/h1>/);
+  assert.match(account, /<main id="settings-view"[^>]*>\s*<header class="page-heading"><h1>Настройки<\/h1>/);
+  const profileView = account.match(/<main id="profile-view"[^>]*>([\s\S]*?)<\/main>/)[1];
+  assert.deepEqual(
+    [...profileView.matchAll(/href="#settings" data-settings-editor="([^"]+)"/g)].map((match) => match[1]),
+    ['settings-email', 'settings-password', 'settings-phone'],
+  );
+  const sidebar = account.match(/<aside class="sidebar"[^>]*>([\s\S]*?)<\/aside>/)[1];
+  assert.match(sidebar, /aria-label="Быстрый доступ">\s*<a href="#settings"[^>]*>[^\n]*Настройки<\/a>/);
+  assert.doesNotMatch(sidebar, /href="#games"|Кабинет продавца|24 завершённые сделки/);
   assert.match(account, /<span data-deal-count>/);
   assert.match(account, /data-deal-rate data-level="low"/);
   assert.match(account, /class="account-menu-link" href="#overview"/);
@@ -134,6 +143,12 @@ test('opens the shared overview and switches account sections without scrolling 
   assert.equal(current('#listings'), false);
   show('#profile');
   assert.deepEqual(scrolls, [0, 0, 0, 0, 0]);
+
+  show('#settings');
+  assert.equal(get('#settings-view').hidden, false);
+  assert.equal(get('#profile-view').hidden, true);
+  assert.equal(current('#settings'), true);
+  assert.equal(current('#profile'), false);
 });
 
 test('updates profile fields without changing the source profile', () => {
@@ -157,6 +172,6 @@ test('calculates the deal success rate and uses inclusive thresholds at 40 and 8
 test('toggles only the selected preference', () => {
   const updated = togglePreference(demoProfile, 'publicProfile');
   assert.equal(updated.preferences.find(({ id }) => id === 'publicProfile').enabled, false);
-  assert.equal(updated.preferences.find(({ id }) => id === 'twoFactor').enabled, true);
+  assert.equal(updated.preferences.find(({ id }) => id === 'emailNotifications').enabled, true);
   assert.equal(demoProfile.preferences.find(({ id }) => id === 'publicProfile').enabled, true);
 });

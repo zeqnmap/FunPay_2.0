@@ -28,8 +28,6 @@
 .icon-bag::before { content: ""; inset: 5px 1px 1px; border: 1.3px solid currentColor; border-radius: 2px; }
 .icon-bag::after { content: ""; top: 1px; width: 5px; height: 5px; border: 1.3px solid currentColor; border-bottom: 0; border-radius: 5px 5px 0 0; }
 .icon-symbol { font-size: 1.06rem; line-height: 1; }
-.icon-games::before { content: ""; inset: 4px 0 3px; border: 1.3px solid currentColor; border-radius: 5px 5px 4px 4px; }
-.icon-games::after { content: "+ ·"; line-height: 1; font-size: .65rem; }
 .icon-help { border: 1.3px solid currentColor; border-radius: 50%; font-size: .68rem; line-height: 1; }
 .icon-bell::before { content: ""; inset: 1px 3px 4px; border: 1.3px solid currentColor; border-radius: 7px 7px 3px 3px; }
 .icon-bell::after { content: ""; bottom: 1px; width: 3px; height: 1px; background: currentColor; }
