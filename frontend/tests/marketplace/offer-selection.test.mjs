@@ -47,7 +47,7 @@ test('offer cards show product data and open the same details panel on desktop a
     createElement: () => new Element(),
   };
 
-  await import('../src/features/marketplace/page.mjs');
+  await import('../../src/marketplace/scripts/page.mjs');
 
   const panel = page.querySelector('#offer-panel');
   const list = page.querySelector('#offers');
@@ -120,7 +120,7 @@ test('offer cards show product data and open the same details panel on desktop a
   assert.equal(giftDetails.querySelector('.detail-receipt').textContent, 'Подарочная карта');
   assert.equal(giftDetails.querySelector('.detail-delivery').textContent, 'Автовыдача');
 
-  const html = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../../src/marketplace/index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /detail-highlights/);
   assert.match(html, /<dt>Способ получения<\/dt><dd class="detail-receipt">/);
   const search = page.querySelector('#offer-search');

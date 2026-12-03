@@ -1,0 +1,19 @@
+.account-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: clamp(8px, 2cqi, 20px);
+  padding: 0;
+  list-style: none;
+}
+.account-shortcut {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  height: 100%;
+  padding: clamp(12px, 2.4cqi, 24px);
+  color: var(--ink);
+  text-decoration: none;
+}
+.account-shortcut:hover { border-color: var(--accent); background: var(--raised); }
+.account-shortcut small { display: block; margin-top: 4px; color: var(--muted); font-size: .875rem; }

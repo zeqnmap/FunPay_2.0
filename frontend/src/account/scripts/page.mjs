@@ -1,5 +1,5 @@
 import { dealSuccessRate, demoProfile, togglePreference, updateProfile } from './account.mjs';
-import { renderBalance, renderListings, renderSales } from '../sales/page.mjs';
+import { renderBalance, renderListings, renderSales } from './sales/dashboard.mjs';
 
 const preferences = document.querySelector('#preferences');
 const feedback = document.querySelector('#feedback');
