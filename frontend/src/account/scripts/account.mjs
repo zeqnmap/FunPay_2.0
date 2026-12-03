@@ -5,9 +5,10 @@ export const demoProfile = {
   phone: '+375 29 555-20-20',
   deals: { successful: 24, total: 100 },
   preferences: [
-    { id: 'twoFactor', title: 'Двухфакторная защита', description: 'Запрашивать код при входе с нового устройства', enabled: true },
-    { id: 'emailNotifications', title: 'Письма о заказах', description: 'Присылать важные обновления на почту', enabled: true },
-    { id: 'publicProfile', title: 'Публичный профиль', description: 'Показывать рейтинг и объявления другим пользователям', enabled: true },
+    { id: 'emailNotifications', title: 'Письма о заказах', description: 'Получать обновления о заказах на почту', group: 'notification', icon: 'mail', enabled: true },
+    { id: 'messageNotifications', title: 'Новые сообщения', description: 'Получать уведомления о новых сообщениях', group: 'notification', icon: 'bell', enabled: true },
+    { id: 'reviewNotifications', title: 'Новые отзывы', description: 'Получать уведомления об отзывах покупателей', group: 'notification', icon: 'bell', enabled: true },
+    { id: 'publicProfile', title: 'Публичный профиль', description: 'Показывать рейтинг и объявления другим пользователям', group: 'privacy', icon: 'person', enabled: true },
   ],
 };
 

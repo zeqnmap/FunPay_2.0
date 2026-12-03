@@ -1,4 +1,5 @@
 import { searchPurchases } from '../purchases/view.mjs';
+import { isBalanceHidden, setBalanceHidden, walletPrivacy } from '../settings/model.mjs';
 import { demoLedger, demoWalletBalance } from './demo-data.mjs';
 import { filterLedger, groupLedgerByDay, ledgerCsv, operationTypes, summarizeLedger } from './ledger.mjs';
 
@@ -22,12 +23,12 @@ const monthLabel = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'nume
 const timestampLabel = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Minsk' });
 
 let type = 'all';
-let privateAmounts = false;
 let visible = [];
 let detailOperation;
 let detailTrigger;
 
 function showAmount(element, amount, formatter = money) {
+  const privateAmounts = isBalanceHidden();
   element.textContent = privateAmounts ? '•••• ₽' : formatter.format(amount);
   if (privateAmounts) element.setAttribute('aria-label', 'Сумма скрыта');
   else element.removeAttribute('aria-label');
@@ -41,8 +42,8 @@ function renderSummary() {
   showAmount(get('wallet-outgoing'), -outgoing, moneySigned);
   get('wallet-incoming-bar').style.setProperty('--wallet-bar-share', `${income / maxAmount * 100}%`);
   get('wallet-outgoing-bar').style.setProperty('--wallet-bar-share', `${outgoing / maxAmount * 100}%`);
-  get('wallet-incoming-bar').hidden = privateAmounts;
-  get('wallet-outgoing-bar').hidden = privateAmounts;
+  get('wallet-incoming-bar').hidden = isBalanceHidden();
+  get('wallet-outgoing-bar').hidden = isBalanceHidden();
 }
 
 function createOperationRow(operation) {
@@ -131,8 +132,10 @@ get('wallet-reset').addEventListener('click', () => {
   search.focus();
 });
 privacy.addEventListener('click', () => {
-  privateAmounts = !privateAmounts;
-  privacy.textContent = privateAmounts ? 'Показать суммы' : 'Скрыть суммы';
+  setBalanceHidden(!isBalanceHidden());
+});
+walletPrivacy.addEventListener('change', () => {
+  privacy.textContent = isBalanceHidden() ? 'Показать суммы' : 'Скрыть суммы';
   renderSummary();
   updateHistory();
 });

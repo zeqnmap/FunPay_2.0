@@ -39,28 +39,10 @@
   background: #211e38;
   color: var(--accent);
 }
-.seller-card {
-  display: grid;
-  gap: 6px;
-  margin-top: 16px;
-  padding: 12px 8px 4px;
-  border-top: 1px solid var(--line);
-  font-size: .8rem;
-}
-.seller-card-label { color: var(--muted); font-size: .75rem; }
-.seller-card a {
-  display: flex;
-  justify-content: space-between;
-  gap: 5px;
-  color: var(--accent);
-  font-size: .75rem;
-  text-decoration: none;
-}
-.seller-card a:hover { text-decoration: underline; }
 
 @media (max-width: 900px) {
   .sidebar-nav { display: flex; flex-wrap: wrap; }
-  .sidebar-title-secondary, .sidebar-nav[aria-label="Быстрый доступ"], .seller-card { display: none; }
+  .sidebar-title-secondary, .sidebar-link[href="#support"] { display: none; }
 }
 
 @media (max-width: 620px) {
