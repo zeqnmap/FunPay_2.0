@@ -200,27 +200,6 @@ select.sales-field { cursor: pointer; }
 }
 #sales-period { width: auto; min-height: 34px; padding-block: 4px; font-size: .75rem; }
 .listing-search-field { position: relative; }
-.search-icon {
-  position: absolute;
-  top: 50%;
-  left: 15px;
-  width: 13px;
-  height: 13px;
-  border: 1.5px solid var(--accent);
-  border-radius: 50%;
-  pointer-events: none;
-  transform: translateY(-55%);
-}
-.search-icon::after {
-  content: "";
-  position: absolute;
-  top: 10px;
-  left: 9px;
-  width: 5px;
-  height: 1.5px;
-  background: var(--accent);
-  transform: rotate(45deg);
-}
 #listing-search, .listing-results h2 {
   font: 650 .9375rem/1.5 var(--font-catalog-toolbar);
 }
