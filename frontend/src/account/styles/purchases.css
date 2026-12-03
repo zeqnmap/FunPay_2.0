@@ -1,0 +1,3 @@
+.purchases-empty { padding: clamp(16px, 4cqi, 32px); }
+.purchases-empty p { margin-block: 4px 16px; color: var(--muted); }
+.purchases-empty a { text-decoration: none; }
