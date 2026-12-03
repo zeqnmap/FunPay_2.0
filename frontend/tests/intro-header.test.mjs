@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { introDuration } from '../src/features/marketplace/intro-motion.mjs';
@@ -18,6 +19,9 @@ function element(children = {}) {
 }
 
 test('a fresh page load animates the title in the header and unlocks its controls when finished', async () => {
+  const html = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<a class="marketplace-home" href="#"[^>]*>\s*<h1 class="intro-title">Marketplace<\/h1>/);
+
   const title = Object.assign(element(), {
     textContent: 'Marketplace', offsetWidth: 135, offsetHeight: 32, offsetLeft: 18, offsetTop: 18,
   });

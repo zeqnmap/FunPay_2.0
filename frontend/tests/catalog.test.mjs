@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { filterOffers } from '../src/features/marketplace/catalog.mjs';
+import { filterOffers, receiptMethods } from '../src/features/marketplace/catalog.mjs';
 import { games, offers } from '../src/features/marketplace/demo-data.mjs';
 
 test('combines game, text, region and delivery', () => {
@@ -29,4 +29,9 @@ test('every game has 18 distinct demo offers and IDs are unique across games', (
     assert.equal(gameOffers.length, 18, id);
     assert.equal(new Set(gameOffers.map(({ title }) => title)).size, 18, id);
   }
+});
+
+test('every demo offer has a receipt method and all supported options are represented', () => {
+  const methods = new Set(offers.map(({ receiptMethod }) => receiptMethod));
+  assert.deepEqual(methods, new Set(receiptMethods.keys()));
 });
