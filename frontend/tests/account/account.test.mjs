@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-import { dealSuccessRate, demoProfile, togglePreference, updateProfile } from '../src/features/account/account.mjs';
+import { dealSuccessRate, demoProfile, togglePreference, updateProfile } from '../../src/account/scripts/account.mjs';
 
 test('links the marketplace to the shared account overview and its sections', async () => {
   const [home, account] = await Promise.all(
-    ['index.html', 'account/index.html'].map((path) => readFile(new URL(`../src/${path}`, import.meta.url), 'utf8')),
+    ['marketplace/index.html', 'account/index.html'].map((path) => readFile(new URL(`../../src/${path}`, import.meta.url), 'utf8')),
   );
 
   assert.match(home, /<a class="account-menu-link" href="\/account\/">\s*Личный кабинет\s*<span class="account-menu-arrow"[^>]*><\/span>\s*<\/a>/);
@@ -69,7 +69,7 @@ test('opens the shared overview and switches account sections without scrolling 
     delete globalThis.window;
   });
 
-  await import('../src/features/account/page.mjs');
+  await import('../../src/account/scripts/page.mjs');
   const current = (hash) => get(`.sidebar-link[href="${hash}"]`).attributes.has('aria-current');
   const show = (hash) => {
     window.location.hash = hash;

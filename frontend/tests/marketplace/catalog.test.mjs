@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { filterOffers, receiptMethods } from '../src/features/marketplace/catalog.mjs';
-import { games, offers } from '../src/features/marketplace/demo-data.mjs';
+import { filterOffers, receiptMethods } from '../../src/marketplace/scripts/catalog.mjs';
+import { games, offers } from '../../src/marketplace/scripts/demo-data.mjs';
 
 test('combines game, text, region and delivery', () => {
   const result = filterOffers(offers, { game: 'genshin', query: ' АККАУНТ ', region: 'EU', delivery: 'auto' });
