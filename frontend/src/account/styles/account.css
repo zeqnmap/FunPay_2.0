@@ -4,7 +4,13 @@
 @import url("./sidebar.css");
 @import url("./components.css");
 @import url("./profile.css");
+@import url("./settings.css");
 @import url("./overview.css");
 @import url("./purchases.css");
+@import url("./purchase-dialog.css");
+@import url("./wallet.css");
+@import url("./wallet-dialog.css");
+@import url("./reviews.css");
+@import url("./support.css");
 @import url("./icons.css");
 @import url("./sales.css");
