@@ -11,32 +11,10 @@
   gap: var(--settings-gap);
 }
 
-.settings-avatar {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 14px;
-  padding: clamp(14px, 3cqi, 24px);
-}
-
-.account-avatar-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-}
-
-.settings-avatar-controls { min-width: 0; }
-
-#avatar-hint { margin-top: 6px; }
-
-#avatar-hint,
 .settings-demo-note {
   color: var(--muted);
   font-size: .8125rem;
 }
-
-#avatar-remove { margin-top: 8px; }
 
 .settings-demo-note,
 .settings-code-field { margin-top: 14px; }
