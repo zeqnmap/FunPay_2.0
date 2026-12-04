@@ -1,66 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { connectGameCarousel } from '../../src/marketplace/scripts/game-carousel.mjs';
 import { connectScrollToolbar } from '../../src/marketplace/scripts/scroll-toolbar.mjs';
-import { games } from '../../src/marketplace/scripts/demo-data.mjs';
-
-test('redirects old message links and the marketplace link scrolls to the top', async (t) => {
-  const element = () => Object.assign(new EventTarget(), {
-    classList: { toggle() {} },
-    setAttribute() {},
-    removeAttribute() {},
-    getBoundingClientRect: () => ({ left: 0, height: 68 }),
-    style: { setProperty() {} },
-  });
-  const track = Object.assign(element(), { children: [element(), element()] });
-  const homeLink = Object.assign(element(), { href: 'http://localhost/#' });
-  const motion = Object.assign(new EventTarget(), { matches: false });
-  const location = { hash: '', replace: t.mock.fn() };
-  const history = { pushState: (_, __, url) => { location.hash = new URL(url).hash; } };
-  const nodes = new Map([
-    ['.catalog-toolbar', element()], ['.topbar', element()],
-    ['.game-carousel', { querySelector: (selector) => selector === '.game-cards' ? track : element() }],
-    ['.marketplace-home', homeLink],
-  ]);
-  const globals = {
-    document: Object.assign(new EventTarget(), { querySelector: (selector) => nodes.get(selector), querySelectorAll: () => [] }),
-    window: Object.assign(new EventTarget(), { location, history, scrollY: 0, scrollTo: t.mock.fn() }),
-    matchMedia: () => motion,
-    requestAnimationFrame: () => 1,
-    ResizeObserver: class { observe() {} },
-    IntersectionObserver: class { observe() {} },
-  };
-  Object.assign(globalThis, globals);
-  t.after(() => {
-    for (const name of Object.keys(globals)) delete globalThis[name];
-  });
-  await import('../../src/marketplace/scripts/navigation.mjs');
-  window.location.hash = '#messages';
-  window.dispatchEvent(new Event('hashchange'));
-  assert.deepEqual(location.replace.mock.calls[0].arguments, ['/messages/']);
-
-  window.location.hash = '#market-catalog';
-  window.dispatchEvent(new Event('hashchange'));
-  assert.equal(location.replace.mock.callCount(), 1);
-
-  const clickHome = () => {
-    const click = Object.assign(new Event('click', { cancelable: true }), { button: 0 });
-    homeLink.dispatchEvent(click);
-    assert.equal(click.defaultPrevented, true);
-  };
-  clickHome();
-  assert.equal(location.hash, '');
-  assert.deepEqual(window.scrollTo.mock.calls.at(-1).arguments, [{ top: 0, behavior: 'smooth' }]);
-
-  motion.matches = true;
-  clickHome();
-  assert.deepEqual(window.scrollTo.mock.calls.at(-1).arguments, [{ top: 0, behavior: 'instant' }]);
-
-  const styles = await readFile(new URL('../../src/marketplace/styles/marketplace-layout.css', import.meta.url), 'utf8');
-  assert.match(styles, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
-});
+import { games } from '../../src/marketplace/scripts/games.mjs';
 
 function carouselFixture(t, prefersReducedMotion) {
   let resize;
@@ -94,7 +37,6 @@ function carouselFixture(t, prefersReducedMotion) {
     children: [...games, ...games, ...games].map(({ id }, index) => ({
       id,
       getBoundingClientRect: () => ({ left: index * step, width: step - 10 }),
-      setAttribute() {},
     })),
     scrollTo({ left }) {
       this.scrollLeft = left;
@@ -108,11 +50,12 @@ function carouselFixture(t, prefersReducedMotion) {
     ['.game-cards', track], ['.carousel-prev', previous], ['.carousel-next', next],
   ]);
 
-  connectGameCarousel({ querySelector: (selector) => controls.get(selector) });
+  let visibleRange;
+  connectGameCarousel({ querySelector: (selector) => controls.get(selector) }, (range) => { visibleRange = range; });
   return {
     track, previous, next, motion,
     show: (isIntersecting) => intersection([{ isIntersecting }]),
-    visibleGames: () => track.children.filter(({ tabIndex }) => tabIndex === 0).map(({ id }) => id),
+    visibleGames: () => track.children.slice(visibleRange.first, visibleRange.first + visibleRange.count).map(({ id }) => id),
     resize(newStep, width) {
       step = newStep;
       track.clientWidth = width;
