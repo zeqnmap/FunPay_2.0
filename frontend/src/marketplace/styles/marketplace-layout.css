@@ -1,0 +1,153 @@
+* { box-sizing: border-box; }
+body, h1, h2, h3, h4, p, dl, dd { margin: 0; }
+
+body {
+  isolation: isolate;
+  background: var(--canvas);
+}
+
+body::before {
+  --skyline-x: 50%;
+  --skyline-lift: clamp(64px, 18svh, 190px);
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("../../shared/images/marketplace-skyline.webp") var(--skyline-x) calc(100% - var(--skyline-lift)) / cover no-repeat;
+  mask-image: linear-gradient(to bottom, #000 24%, transparent 50%);
+  filter: grayscale(1) brightness(4.5) contrast(2) sepia(1) saturate(3) hue-rotate(220deg);
+  mix-blend-mode: screen;
+  opacity: .34;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  body::before { --skyline-x: 90%; }
+}
+
+button, input, select { font: inherit; }
+a { color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+.shell {
+  width: 100%;
+  padding-inline: var(--page-gutter);
+}
+.muted { color: var(--muted); }
+
+.market {
+  --panel-width: clamp(178px, 15vw, 320px);
+  --drawer-width: 0px;
+  --market-gap: clamp(12px, 2.15vw, 54px);
+  --details-gap: 0px;
+  --content-bottom-space: clamp(28px, 5vw, 96px);
+  --panel-sticky-top: calc(var(--topbar-height) + 12px);
+  --panel-max-height: calc(100dvh - var(--panel-sticky-top) - 12px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  padding-block-start: clamp(16px, 3vw, 56px);
+}
+
+.market.offer-expanded { --details-gap: var(--market-gap); }
+
+@media (min-width: 901px) {
+  .market {
+    --details-width: max(12.8rem, 23.2cqi);
+    --details-track: 0px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--details-track));
+    column-gap: var(--details-gap);
+  }
+
+  .market.offer-expanded { --details-track: var(--details-width); }
+
+  .details-slot {
+    position: sticky;
+    inset-block-start: var(--panel-sticky-top);
+  }
+
+  .details-slot > .details {
+    inline-size: var(--details-width);
+    max-block-size: var(--panel-max-height);
+    padding-block-end: 0;
+    overflow-y: auto;
+  }
+}
+
+.details-slot {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.offer-expanded .details-slot { grid-template-rows: minmax(0, 1fr); }
+
+.details-slot > .details {
+  min-block-size: 0;
+  justify-self: end;
+  opacity: 0;
+  transform: translateX(12px);
+  visibility: hidden;
+}
+
+.offer-expanded .details-slot > .details {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .market { transition: grid-template-columns 320ms cubic-bezier(.22, .61, .36, 1), column-gap 320ms cubic-bezier(.22, .61, .36, 1); }
+  .details-slot { transition: grid-template-rows 320ms cubic-bezier(.22, .61, .36, 1), margin-block-start 320ms ease; }
+  .details-slot > .details { transition: opacity 260ms ease, transform 320ms ease, visibility 0s linear 320ms; }
+  .offer-expanded .details-slot > .details { transition-delay: 0s; }
+}
+
+.market.catalog-expanded { --drawer-width: var(--panel-width); }
+.catalog, .details {
+  min-width: 0;
+  padding-block-end: var(--content-bottom-space);
+  container-type: inline-size;
+}
+
+.market-browse {
+  display: grid;
+  grid-template-columns: var(--drawer-width) minmax(0, 1fr);
+  min-inline-size: 0;
+}
+
+@media (max-width: 900px) {
+  .catalog { padding-block-end: 0; }
+  .details-slot { margin-block-start: var(--details-gap); }
+  .details-slot > .details {
+    inline-size: 80%;
+    transform: translateY(-12px);
+  }
+}
+
+@media (max-width: 620px) {
+  .market {
+    --panel-width: clamp(96px, 30vw, 178px);
+    --market-gap: 10px;
+    padding-top: 22px;
+  }
+
+  .details-slot > .details { inline-size: 100%; }
+}
+
+.catalog-toggle, .offer-search, .results-heading h2 {
+  font-family: var(--font-catalog-toolbar);
+  font-size: .9375rem;
+  font-weight: 650;
+}
+
+.game-list button[aria-pressed="true"], .offer[aria-pressed="true"] {
+  background: #191a28;
+  border-color: #2d2e43;
+  color: var(--ink);
+}
+
+.offer-price, .detail-price strong { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }

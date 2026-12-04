@@ -1,0 +1,68 @@
+.purchase-dialog {
+  width: min(calc(100% - 24px), 510px);
+}
+
+.purchase-dialog-body { padding: clamp(16px, 4vw, 26px); }
+
+.purchase-dialog-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.purchase-dialog-header h2 {
+  font-size: clamp(1.25rem, 4vw, 1.5rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.purchase-dialog-header form { padding: 0; }
+
+#purchase-dialog-id {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.purchase-dialog-status {
+  margin-block: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+}
+
+.purchase-dialog-status p {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.purchase-facts {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+
+.purchase-facts div {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  font-size: .875rem;
+}
+
+.purchase-facts dt { color: var(--muted); }
+
+.purchase-facts dd {
+  justify-self: end;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.purchase-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

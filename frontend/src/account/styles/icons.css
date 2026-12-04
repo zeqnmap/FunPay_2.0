@@ -1,0 +1,70 @@
+.icon { position: relative; display: inline-grid; flex: none; place-items: center; width: 16px; height: 16px; color: inherit; }
+.icon::before, .icon::after { position: absolute; }
+.icon-person::before { content: ""; top: 0; width: 5px; height: 5px; border: 1.3px solid currentColor; border-radius: 50%; }
+.icon-person::after { content: ""; bottom: 0; width: 11px; height: 5px; border: 1.3px solid currentColor; border-radius: 6px 6px 3px 3px; }
+.icon-wallet::before { content: ""; inset: 3px 0 1px; border: 1.3px solid currentColor; border-radius: 3px; }
+.icon-wallet::after { content: ""; right: 0; width: 5px; height: 4px; border: 1.3px solid currentColor; border-radius: 2px; background: var(--canvas); }
+.icon-list::before { content: ""; inset: 1px 2px; border: 1.3px solid currentColor; border-radius: 2px; }
+.icon-list::after { content: ""; width: 6px; height: 1px; background: currentColor; box-shadow: 0 -3px currentColor, 0 3px currentColor; }
+.icon-grid::before {
+  content: "";
+  inset: 3px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100%,
+    linear-gradient(currentColor, currentColor) center / 100% 1px;
+  background-repeat: no-repeat;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+.icon-chart::before {
+  content: "";
+  inset: 2px 1px;
+  background:
+    linear-gradient(currentColor, currentColor) left bottom / 2px 45%,
+    linear-gradient(currentColor, currentColor) center bottom / 2px 72%,
+    linear-gradient(currentColor, currentColor) right bottom / 2px 100%;
+  background-repeat: no-repeat;
+}
+.icon-bag::before { content: ""; inset: 5px 1px 1px; border: 1.3px solid currentColor; border-radius: 2px; }
+.icon-bag::after { content: ""; top: 1px; width: 5px; height: 5px; border: 1.3px solid currentColor; border-bottom: 0; border-radius: 5px 5px 0 0; }
+.icon-symbol { font-size: 1.06rem; line-height: 1; }
+.icon-help { border: 1.3px solid currentColor; border-radius: 50%; font-size: .68rem; line-height: 1; }
+.icon-bell::before { content: ""; inset: 1px 3px 4px; border: 1.3px solid currentColor; border-radius: 7px 7px 3px 3px; }
+.icon-bell::after { content: ""; bottom: 1px; width: 3px; height: 1px; background: currentColor; }
+.icon-pencil::before {
+  content: "";
+  width: 16px;
+  height: 6px;
+  background: currentColor;
+  clip-path: polygon(0 50%, 25% 0, 88% 0, 100% 22%, 100% 78%, 88% 100%, 25% 100%);
+  transform: rotate(-45deg);
+}
+.icon-mail::before { content: ""; inset: 2px 0; border: 1.3px solid currentColor; border-radius: 2px; }
+.icon-mail::after { content: ""; top: 2px; width: 8px; height: 8px; border: solid currentColor; border-width: 0 1.3px 1.3px 0; transform: scaleY(.65) rotate(45deg); }
+.icon-phone::before { content: ""; inset: 0 4px; border: 1.3px solid currentColor; border-radius: 2px; }
+.icon-phone::after { content: ""; bottom: 3px; width: 2px; height: 1px; background: currentColor; }
+.icon-lock::before { content: ""; inset: 6px 2px 0; border: 1.3px solid currentColor; border-radius: 2px; }
+.icon-lock::after { content: ""; top: 1px; width: 6px; height: 6px; border: 1.3px solid currentColor; border-bottom: 0; border-radius: 6px 6px 0 0; }
+.icon-refund::before { content: "↶"; }
+.icon-transfer::before { content: "↗"; }
+.search-icon {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translateY(-55%);
+}
+.search-icon::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 9px;
+  width: 5px;
+  height: 1.5px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
