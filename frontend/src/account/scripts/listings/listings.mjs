@@ -1,3 +1,9 @@
+const listingPrice = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', trailingZeroDisplay: 'stripIfInteger' });
+
+export function formatListingPrice(price) {
+  return listingPrice.format(price);
+}
+
 export function filterListings(listings, query, category) {
   const search = query.trim().toLocaleLowerCase('ru');
   return listings.filter((listing) =>

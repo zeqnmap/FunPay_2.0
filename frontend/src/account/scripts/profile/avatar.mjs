@@ -1,10 +1,6 @@
-const avatarTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+import { imageFileError } from '../../../shared/scripts/image-file.mjs';
 
-export function avatarFileError(file) {
-  if (!avatarTypes.has(file.type)) return 'Выберите изображение в формате JPG, PNG или WebP.';
-  if (file.size === 0 || file.size > 5 * 1024 * 1024) return 'Выберите непустое изображение размером до 5 МБ.';
-  return '';
-}
+export { imageFileError as avatarFileError };
 
 export function connectAvatarEditor() {
   const avatar = document.querySelector('[data-account-avatar]');
@@ -48,7 +44,7 @@ export function connectAvatarEditor() {
     discard();
     const request = generation;
     input.value = '';
-    const error = avatarFileError(file);
+    const error = imageFileError(file);
     if (error) {
       status.textContent = error;
       return;

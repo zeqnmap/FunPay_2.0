@@ -2,6 +2,7 @@ import {
   demoSales, earningsChangePercent, earningsSharePercent, filterSalesListings, nearestEarningsPointIndex,
   removeListing, sumEarnings, updateListingStatus,
 } from './sales.mjs';
+import { formatListingPrice } from '../listings/listings.mjs';
 
 const salesView = document.querySelector("#sales-view");
 const salesListings = document.querySelector('#sales-listings');
@@ -22,9 +23,11 @@ const salesPeriod = document.querySelector('#sales-period');
 const listingDialog = document.querySelector('#listing-dialog');
 const listingForm = document.querySelector('#listing-form');
 const listingDialogName = document.querySelector('#listing-dialog-name');
+const listingDialogDescription = document.querySelector('#listing-dialog-description');
 const listingStatusInput = document.querySelector('#listing-status-input');
 const salesFeedback = document.querySelector('#sales-feedback');
 let listingsState = demoSales.listings;
+let nextListingId = Math.max(...listingsState.map(({ id }) => id), 0) + 1;
 let selectedListingId = null;
 let earningsChartState = null;
 let activeEarningsIndex = -1;
@@ -38,30 +41,36 @@ function createSalesRow(listing) {
   const details = document.createElement('td');
   const product = document.createElement('div');
   product.className = 'listing-product';
-  const thumbnail = document.createElement('span');
+  const thumbnail = document.createElement(listing.cover ? 'canvas' : 'span');
   thumbnail.className = 'listing-thumb';
   thumbnail.setAttribute('aria-hidden', 'true');
-  thumbnail.textContent = listing.game.slice(0, 2).toUpperCase();
+  if (listing.cover) {
+    thumbnail.width = 96;
+    thumbnail.height = 40;
+    thumbnail.getContext('2d').drawImage(listing.cover, 0, 0, thumbnail.width, thumbnail.height);
+  } else {
+    thumbnail.textContent = listing.game.slice(0, 2).toUpperCase();
+  }
   const copy = document.createElement('span');
   copy.className = 'listing-copy';
   const title = document.createElement('strong');
   title.textContent = listing.title;
   const description = document.createElement('small');
-  description.textContent = listing.detail;
+  description.textContent = listing.detail || listing.game;
   copy.append(title, description);
   product.append(thumbnail, copy);
   details.append(product);
 
   const status = document.createElement('td');
   const statusChip = document.createElement('span');
-  const tone = { Активно: 'active', 'На модерации': 'pending', Продано: 'sold' };
+  const tone = { Черновик: 'draft', Активно: 'active', 'На модерации': 'pending', Продано: 'sold' };
   statusChip.className = `status-chip listing-status status-${tone[listing.status]}`;
   statusChip.textContent = listing.status;
   status.append(statusChip);
 
   const price = document.createElement('td');
   price.className = 'sales-price';
-  price.textContent = rubles.format(listing.price);
+  price.textContent = formatListingPrice(listing.price);
 
   const action = document.createElement('td');
   const actions = document.createElement('div');
@@ -293,6 +302,8 @@ function openListingEditor(listingId) {
   if (!listing) return;
   selectedListingId = listing.id;
   listingDialogName.textContent = listing.title;
+  listingDialogDescription.textContent = listing.description ?? '';
+  listingDialogDescription.hidden = !listing.description;
   listingStatusInput.value = listing.status;
   listingDialog.showModal();
   listingStatusInput.focus();
@@ -345,9 +356,14 @@ document.querySelector('#withdraw').addEventListener('click', () => {
 document.querySelector('#add-funds').addEventListener('click', () => {
   salesFeedback.textContent = 'Пополнение доступно после подключения тестового платежного контура.';
 });
-document.querySelector('#new-listing').addEventListener('click', () => {
-  salesFeedback.textContent = 'Форма нового объявления будет добавлена следующим шагом демо.';
-});
+export function addListingDraft(draft) {
+  listingsState = [{ ...draft, id: nextListingId++, status: 'Черновик' }, ...listingsState];
+  listingSearch.value = '';
+  listingGame.value = '';
+  listingStatus.value = '';
+  renderListings();
+  salesFeedback.textContent = 'Черновик добавлен в «Мои объявления» до обновления страницы.';
+}
 document.querySelector('#open-log').addEventListener('click', () => {
   const period = demoSales.periods[salesPeriod.value];
   salesFeedback.textContent = `За ${period.label} учтено ${sumEarnings(period.earnings).toLocaleString('ru-RU')} ₽ демонстрационной выручки.`;

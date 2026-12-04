@@ -6,4 +6,4 @@
 @import url("./marketplace-catalog.css");
 @import url("./marketplace-carousel.css");
 @import url("./marketplace-offers.css");
-@import url("./marketplace-offer-details.css");
+@import url("../../shared/styles/offer-card.css");
