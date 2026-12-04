@@ -1,3 +1,8 @@
+/**
+ * @template {{ game: string, region: string, delivery: string, title: string, price: number }} Offer
+ * @param {readonly Offer[]} offers
+ * @param {{ game?: string, query: string, region?: string, delivery?: string, sort?: string }} filters
+ */
 export function filterOffers(offers, { game, query, region, delivery, sort }) {
   const search = query.trim().toLocaleLowerCase('ru');
   const visible = offers.filter((offer) =>
@@ -24,6 +29,7 @@ const currency = new Intl.NumberFormat('ru-RU', {
 export const regions = { EU: 'Европа', ASIA: 'Азия', GLOBAL: 'Весь мир' };
 export const deliveryTypes = { auto: 'Автовыдача', manual: 'Ручная выдача' };
 
+/** @param {number} price */
 export function formatOfferPrice(price) {
   return currency.format(price);
 }

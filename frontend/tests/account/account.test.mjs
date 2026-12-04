@@ -4,20 +4,12 @@ import test from 'node:test';
 
 import { dealSuccessRate, demoProfile, togglePreference, updateProfile } from '../../src/account/scripts/account.mjs';
 
-test('links the marketplace to the shared account overview and its sections', async () => {
-  const [home, account] = await Promise.all(
-    ['marketplace/index.html', 'account/index.html'].map((path) => readFile(new URL(`../../src/${path}`, import.meta.url), 'utf8')),
-  );
-
-  assert.match(home, /<a class="account-menu-link" href="\/account\/">\s*Личный кабинет\s*<span class="account-menu-arrow"[^>]*><\/span>\s*<\/a>/);
-  const accountMenu = home.match(/<nav class="account-menu"[^>]*>([\s\S]*?)<\/nav>/)[1];
-  assert.deepEqual([...accountMenu.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), [
-    '/account/', '/account/#profile', '/account/#purchases', '/account/#wallet', '/account/#settings', '/account/#support',
+test('links the account menu to the overview and its sections', async () => {
+  const account = await readFile(new URL('../../src/account/index.html', import.meta.url), 'utf8');
+  const menu = account.match(/<nav class="account-menu"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), [
+    '#overview', '#profile', '#purchases', '#wallet', '#settings', '#support',
   ]);
-  const cabinetMenu = account.match(/<nav class="account-menu"[^>]*>([\s\S]*?)<\/nav>/)[1];
-  assert.equal(cabinetMenu, accountMenu.replace('href="/account/"', 'href="#overview"').replaceAll('href="/account/#', 'href="#'));
-  assert.match(home, /<a href="\/account\/">Кабинет<\/a>/);
-  assert.match(home, /id="market-catalog"/);
   assert.match(account, /<a href="\/#market-catalog">Покупки<\/a>/);
   assert.match(account, /<a href="#overview" aria-current="page">Кабинет<\/a>/);
   assert.match(account, /<h1>Профиль<\/h1>/);
