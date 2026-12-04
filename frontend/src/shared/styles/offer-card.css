@@ -1,4 +1,4 @@
-#offer-details {
+.offer-detail-card {
   overflow: hidden;
   border: 1px solid var(--soft-edge);
   border-radius: var(--radius-card);
@@ -28,7 +28,7 @@
   overflow-wrap: anywhere;
 }
 
-#offer-context {
+.detail-context {
   color: var(--accent);
   font-size: .75rem;
   font-weight: 750;
@@ -36,8 +36,8 @@
   text-transform: uppercase;
 }
 
-.detail-heading h2 {
-  margin-block-start: 4px;
+.detail-title {
+  margin: 4px 0 0;
   font-size: clamp(1.25rem, 8cqi, 2.2rem);
   line-height: 1.12;
   letter-spacing: -.04em;
@@ -80,7 +80,7 @@
 .detail-facts dd { font-size: .875rem; font-weight: 650; text-align: end; }
 
 .detail-description { padding-block-start: 12px; border-block-start: 1px solid var(--line); }
-.detail-description h3 { font-size: .875rem; font-weight: 750; }
+.detail-description-title { font-size: .875rem; font-weight: 750; }
 .detail-description p { margin-block-start: 4px; color: var(--muted); font-size: .8125rem; }
 
 .detail-seller {

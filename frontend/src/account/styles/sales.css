@@ -236,6 +236,7 @@ select.sales-field { cursor: pointer; }
   font-weight: 700;
 }
 .listing-copy, .sales-log li div { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+canvas.listing-thumb { object-fit: cover; }
 .listing-copy strong { font-size: .9375rem; font-weight: 700; }
 .listing-copy small { color: var(--muted); font-size: .8125rem; }
 
@@ -275,6 +276,7 @@ select.sales-field { cursor: pointer; }
 .sales-log span, .sales-log time { color: var(--muted); font-size: .72rem; }
 .sales-log time { white-space: nowrap; }
 .dialog-listing-name { margin: 0 0 14px; font-size: .9375rem; font-weight: 700; overflow-wrap: anywhere; }
+.dialog-listing-description { margin-bottom: 14px; color: var(--muted); font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 #listing-status-input { border-radius: 12px; }
 
 @container (max-width: 64rem) {
