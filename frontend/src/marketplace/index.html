@@ -14,24 +14,24 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="shell topbar-inner">
+    <div class="topbar-inner">
       <a class="marketplace-home" href="#" aria-label="Marketplace — наверх">
         <h1 class="intro-title">Marketplace</h1>
       </a>
       <nav class="header-tabs" aria-label="Основная навигация">
         <a id="nav-purchases" href="/#market-catalog" aria-current="page">Покупки</a>
         <a href="/account/">Кабинет</a>
-        <a id="nav-messages" href="/#messages">Сообщения</a>
+        <a id="nav-messages" href="/messages/">Сообщения</a>
       </nav>
       <div class="header-actions">
-        <details class="header-popover">
+        <details class="header-popover" name="header-popup">
           <summary aria-label="Помощь">?</summary>
           <div class="header-popover-content">
             <h2>Помощь</h2>
             <p>Откройте каталог игр слева от поиска или воспользуйтесь поиском по предложениям.</p>
           </div>
         </details>
-        <details class="header-popover">
+        <details class="header-popover" name="header-popup">
           <summary aria-label="Аккаунт"><span class="account-icon" aria-hidden="true"></span></summary>
           <div class="header-popover-content">
             <h2>Аккаунт</h2>
@@ -128,10 +128,6 @@
         </section>
       </div>
     </div>
-    <section id="messages" class="section-empty" aria-labelledby="messages-heading" hidden>
-      <h2 id="messages-heading">Сообщения</h2>
-      <p>Здесь появятся переписки по заказам.</p>
-    </section>
   </main>
 
   <template id="offer-template">
