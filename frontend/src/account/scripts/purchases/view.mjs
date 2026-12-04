@@ -1,3 +1,4 @@
+import { gameCovers } from '../../../marketplace/scripts/games.mjs';
 import { demoPurchases } from './demo-data.mjs';
 import { confirmPurchase, filterPurchases, purchaseStatuses } from './purchases.mjs';
 
@@ -36,7 +37,7 @@ function fillStatus(element, order) {
 
 function createOrderRow(order) {
   const row = rowTemplate.content.firstElementChild.cloneNode(true);
-  row.querySelector('.purchase-cover').src = `/marketplace/images/game-covers/${order.cover}.webp`;
+  row.querySelector('.purchase-cover').src = gameCovers.get(order.cover);
   row.querySelector('.purchase-category').textContent = order.category;
   row.querySelector('.purchase-product-title').textContent = order.title;
   row.querySelector('.purchase-id').textContent = order.id;

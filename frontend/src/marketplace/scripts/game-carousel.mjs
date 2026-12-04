@@ -7,11 +7,14 @@ function centerCarouselPosition(position, cycleWidth) {
   return start + (offset + cycleWidth) % cycleWidth;
 }
 
-export function connectGameCarousel(carousel) {
+/** @param {(range: { first: number, count: number }) => void} onVisibleRange */
+export function connectGameCarousel(carousel, onVisibleRange) {
   const track = carousel.querySelector('.game-cards');
   const cards = [...track.children];
   const cycleSize = cards.length / 3;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const controller = new AbortController();
+  const { signal } = controller;
   let step = 0;
   let visibleCount = 0;
   let firstTabStop = -1;
@@ -65,11 +68,7 @@ export function connectGameCarousel(carousel) {
 
     firstTabStop = first;
     tabStopCount = visibleCount;
-    cards.forEach((card, index) => {
-      const visible = index >= first && index < first + visibleCount;
-      card.tabIndex = visible ? 0 : -1;
-      card.setAttribute('aria-hidden', String(!visible && document.activeElement !== card));
-    });
+    onVisibleRange({ first, count: visibleCount });
   }
 
   function centerPosition() {
@@ -133,32 +132,42 @@ export function connectGameCarousel(carousel) {
     if (track.scrollLeft !== autoScrollPosition) pauseAutoplay();
     syncScroll();
     autoScrollPosition = track.scrollLeft;
-  }, { passive: true });
-  track.addEventListener('scrollend', () => { arrowTarget = null; });
+  }, { passive: true, signal });
+  track.addEventListener('scrollend', () => { arrowTarget = null; }, { signal });
   track.addEventListener('wheel', (event) => {
     if (!event.deltaX && !event.shiftKey) return;
     arrowTarget = null;
     pauseAutoplay();
-  }, { passive: true });
+  }, { passive: true, signal });
   track.addEventListener('pointerdown', (event) => {
     activePointer = event.pointerId;
     arrowTarget = null;
     pauseAutoplay();
-  }, { passive: true });
+  }, { passive: true, signal });
   for (const type of ['pointerup', 'pointercancel']) {
     window.addEventListener(type, (event) => {
       if (event.pointerId !== activePointer) return;
       activePointer = null;
       pauseAutoplay();
-    }, { passive: true });
+    }, { passive: true, signal });
   }
-  carousel.querySelector('.carousel-prev').addEventListener('click', () => move(-1));
-  carousel.querySelector('.carousel-next').addEventListener('click', () => move(1));
+  carousel.querySelector('.carousel-prev').addEventListener('click', () => move(-1), { signal });
+  carousel.querySelector('.carousel-next').addEventListener('click', () => move(1), { signal });
   reducedMotion.addEventListener('change', updateAutoplay);
-  new IntersectionObserver(([entry]) => {
+  const appearance = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     updateAutoplay();
-  }).observe(track);
-  new ResizeObserver(measure).observe(track);
+  });
+  const dimensions = new ResizeObserver(measure);
+  appearance.observe(track);
+  dimensions.observe(track);
   measure();
+
+  return () => {
+    controller.abort();
+    reducedMotion.removeEventListener('change', updateAutoplay);
+    appearance.disconnect();
+    dimensions.disconnect();
+    if (frame !== null) cancelAnimationFrame(frame);
+  };
 }
