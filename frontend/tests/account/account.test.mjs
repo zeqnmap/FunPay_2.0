@@ -10,6 +10,12 @@ test('links the marketplace to the shared account overview and its sections', as
   );
 
   assert.match(home, /<a class="account-menu-link" href="\/account\/">\s*Личный кабинет\s*<span class="account-menu-arrow"[^>]*><\/span>\s*<\/a>/);
+  const accountMenu = home.match(/<nav class="account-menu"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.deepEqual([...accountMenu.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), [
+    '/account/', '/account/#profile', '/account/#purchases', '/account/#wallet', '/account/#settings', '/account/#support',
+  ]);
+  const cabinetMenu = account.match(/<nav class="account-menu"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.equal(cabinetMenu, accountMenu.replace('href="/account/"', 'href="#overview"').replaceAll('href="/account/#', 'href="#'));
   assert.match(home, /<a href="\/account\/">Кабинет<\/a>/);
   assert.match(home, /id="market-catalog"/);
   assert.match(account, /<a href="\/#market-catalog">Покупки<\/a>/);

@@ -1,5 +1,6 @@
 import { dealSuccessRate, demoProfile, updateProfile } from './account.mjs';
 import { renderBalance, renderListings, renderSales } from './sales/dashboard.mjs';
+import { connectHeaderPopovers } from '../../shared/scripts/header-popovers.mjs';
 
 const feedback = document.querySelector('#feedback');
 const settingsFeedback = document.querySelector('#settings-feedback');
@@ -13,7 +14,6 @@ const contactLabel = document.querySelector('#contact-label');
 const contactInput = document.querySelector('#contact-input');
 const nameInput = document.querySelector('#profile-name-input');
 const handleInput = document.querySelector('#profile-handle-input');
-const accountNav = document.querySelector('.account-menu-link');
 const salesView = document.querySelector('#sales-view');
 const sellerHeading = document.querySelector('#seller-heading');
 const salesOverview = document.querySelector('#sales-overview');
@@ -35,6 +35,7 @@ const sellerViews = new Map([
 const sidebarViews = [...accountViews.keys(), ...sellerViews.keys()].map((hash) => [
   hash, document.querySelector(`.sidebar-link[href="${hash}"]`),
 ]);
+const accountMenuViews = [...document.querySelectorAll('.account-menu-link')].map((link) => [link.hash, link]);
 let profile = demoProfile;
 let contactTarget = '';
 let activeView;
@@ -129,7 +130,7 @@ function showCurrentView(event) {
   activeView = hash;
 
   for (const section of [...accountViews.values(), salesView]) section.hidden = section !== view;
-  for (const [route, link] of [...sidebarViews, ['#overview', accountNav]]) {
+  for (const [route, link] of [...sidebarViews, ...accountMenuViews]) {
     if (route === hash) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
@@ -164,7 +165,7 @@ function showCurrentView(event) {
 }
 
 window.addEventListener('hashchange', showCurrentView);
-accountNav.addEventListener('click', () => { accountNav.closest('details').open = false; });
+connectHeaderPopovers();
 
 render();
 showCurrentView();

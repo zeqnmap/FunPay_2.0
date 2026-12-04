@@ -1,5 +1,6 @@
 import { connectGameCarousel } from './game-carousel.mjs';
 import { connectScrollToolbar } from './scroll-toolbar.mjs';
+import { connectHeaderPopovers } from '../../shared/scripts/header-popovers.mjs';
 
 const catalog = document.querySelector('#market-catalog');
 const messages = document.querySelector('#messages');
@@ -32,19 +33,6 @@ homeLink.addEventListener('click', (event) => {
   window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
 });
 
-const popovers = [...document.querySelectorAll('.header-popover')];
-document.addEventListener('click', (event) => {
-  for (const popover of popovers) {
-    if (!popover.contains(event.target)) popover.open = false;
-  }
-});
-
-for (const popover of popovers) {
-  popover.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !popover.open) return;
-    popover.open = false;
-    popover.querySelector('summary').focus();
-  });
-}
+connectHeaderPopovers();
 connectGameCarousel(document.querySelector('.game-carousel'));
 connectScrollToolbar(document.querySelector('.catalog-toolbar'), document.querySelector('.topbar'));
