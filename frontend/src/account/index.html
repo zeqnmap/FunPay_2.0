@@ -8,6 +8,11 @@
   <link rel="preload" href="/shared/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/account/styles/account.css">
   <script type="module" src="/account/scripts/page.mjs"></script>
+  <script type="module" src="/account/scripts/purchases/view.mjs"></script>
+  <script type="module" src="/account/scripts/wallet/view.mjs"></script>
+  <script type="module" src="/account/scripts/reviews/view.mjs"></script>
+  <script type="module" src="/account/scripts/settings/view.mjs"></script>
+  <script type="module" src="/account/scripts/support/view.mjs"></script>
 </head>
 <body>
   <header class="topbar">
@@ -23,16 +28,23 @@
           <summary aria-label="Помощь">?</summary>
           <div class="header-popover-content">
             <h2>Помощь</h2>
-            <p>Имя и псевдоним можно изменить в карточке профиля. Контакты и уведомления находятся ниже.</p>
+            <p>Имя и контакты можно изменить в профиле. Уведомления и безопасность доступны в настройках.</p>
           </div>
         </details>
         <details class="header-popover" name="header-popup">
           <summary aria-label="Аккаунт"><span class="account-icon" aria-hidden="true"></span></summary>
-          <div id="account-popover" class="header-popover-content">
-            <h2 data-profile-name>Алексей Шевцов</h2>
-            <a class="account-menu-link" href="#overview">
-              Личный кабинет <span class="account-menu-arrow" aria-hidden="true"></span>
-            </a>
+          <div class="header-popover-content">
+            <h2>Аккаунт</h2>
+            <nav class="account-menu" aria-label="Разделы аккаунта">
+              <a class="account-menu-link" href="#overview">
+                Личный кабинет <span class="account-menu-arrow" aria-hidden="true"></span>
+              </a>
+              <a class="account-menu-link" href="#profile">Профиль</a>
+              <a class="account-menu-link" href="#purchases">Мои покупки</a>
+              <a class="account-menu-link" href="#wallet">Баланс</a>
+              <a class="account-menu-link" href="#settings">Настройки</a>
+              <a class="account-menu-link" href="#support">Поддержка</a>
+            </nav>
           </div>
         </details>
       </div>
@@ -56,54 +68,380 @@
       </nav>
       <p class="sidebar-title sidebar-title-secondary">Быстрый доступ</p>
       <nav class="sidebar-nav" aria-label="Быстрый доступ">
-        <a href="#games" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-games"></span></span>Игры</a>
+        <a href="#settings" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-symbol">⚙︎</span></span>Настройки</a>
         <a href="#support" class="sidebar-link"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-help">?</span></span>Поддержка</a>
       </nav>
-      <div class="seller-card">
-        <p class="seller-card-label">Кабинет продавца</p>
-        <strong>24 завершённые сделки</strong>
-        <a href="#listings">Открыть объявления <span aria-hidden="true">↗</span></a>
-      </div>
     </aside>
 
     <main id="overview-view" class="content">
       <header class="page-heading"><h1>Личный кабинет</h1></header>
-      <ul class="account-shortcuts">
-        <li><a class="panel account-shortcut" href="#purchases">
-          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bag"></span></span>
-          <span><strong>Мои покупки</strong><small>Заказы, которые вы оформили</small></span>
-        </a></li>
-        <li><a class="panel account-shortcut" href="#sales">
-          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-chart"></span></span>
-          <span><strong>Мои продажи</strong><small>Выручка, заказы и активность</small></span>
-        </a></li>
-        <li><a class="panel account-shortcut" href="#listings">
-          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-list"></span></span>
-          <span><strong>Объявления</strong><small>Управление вашими предложениями</small></span>
-        </a></li>
-        <li><a class="panel account-shortcut" href="#wallet">
-          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>
-          <span><strong>Баланс</strong><small>Доступные средства и выплаты</small></span>
-        </a></li>
-      </ul>
+      <div class="panel overview-intro">
+        <p>Проверяйте заказы, управляйте объявлениями и следите за балансом.</p>
+        <a class="overview-link overview-profile" href="#profile">
+          <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-person"></span></span>
+          <span class="overview-link-copy">
+            <strong data-profile-name>Алексей Шевцов</strong>
+            <small>Открыть профиль</small>
+          </span>
+          <span class="overview-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="overview-sections">
+        <section class="panel overview-section" aria-labelledby="overview-buyer">
+          <header class="overview-section-heading">
+            <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bag"></span></span>
+            <h2 id="overview-buyer">Покупателю</h2>
+          </header>
+          <ul class="overview-actions">
+            <li><a class="overview-link overview-link-primary" href="/#market-catalog">
+              <span class="overview-link-copy">
+                <strong>Перейти в каталог</strong>
+                <small>Найти товары и услуги по играм и сервисам</small>
+              </span>
+              <span class="overview-arrow" aria-hidden="true">→</span>
+            </a></li>
+            <li><a class="overview-link" href="#purchases">
+              <span class="overview-link-copy">
+                <strong>Мои покупки</strong>
+                <small>Проверить оформленные заказы</small>
+              </span>
+              <span class="overview-arrow" aria-hidden="true">→</span>
+            </a></li>
+          </ul>
+        </section>
+
+        <section class="panel overview-section" aria-labelledby="overview-seller">
+          <header class="overview-section-heading">
+            <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-list"></span></span>
+            <h2 id="overview-seller">Продавцу</h2>
+          </header>
+          <ul class="overview-actions">
+            <li><a class="overview-link overview-link-primary" href="#listings">
+              <span class="overview-link-copy">
+                <strong>Мои объявления</strong>
+                <small>Проверить и изменить статусы объявлений</small>
+              </span>
+              <span class="overview-arrow" aria-hidden="true">→</span>
+            </a></li>
+            <li><a class="overview-link" href="#sales">
+              <span class="overview-link-copy">
+                <strong>Мои продажи</strong>
+                <small>Посмотреть заказы и статистику выручки</small>
+              </span>
+              <span class="overview-arrow" aria-hidden="true">→</span>
+            </a></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="panel overview-balance" aria-labelledby="overview-balance-title">
+        <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>
+        <div class="overview-balance-copy">
+          <h2 id="overview-balance-title">Доступный баланс</h2>
+          <p id="overview-balance">8 460 ₽</p>
+        </div>
+        <a class="button button-quiet" href="#wallet">Открыть баланс</a>
+      </section>
     </main>
 
     <main id="purchases-view" class="content" hidden>
-      <header class="page-heading"><h1>Мои покупки</h1></header>
-      <section class="panel purchases-empty" aria-labelledby="purchases-empty-title">
-        <h2 id="purchases-empty-title">Покупок пока нет</h2>
-        <p>Оформленные заказы будут отображаться здесь.</p>
-        <a class="button button-primary" href="/#market-catalog">Перейти в каталог</a>
+      <header class="page-heading">
+        <h1>Мои покупки</h1>
+        <a class="button button-quiet" href="/#market-catalog">В каталог <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <section id="purchase-attention" class="panel purchase-attention" aria-labelledby="purchase-attention-title" hidden>
+        <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bell"></span></span>
+        <div class="purchase-attention-copy">
+          <h2 id="purchase-attention-title">Проверьте получение заказа</h2>
+          <p id="purchase-attention-summary"></p>
+        </div>
+        <button id="review-purchase" type="button" class="button button-primary">Проверить заказ</button>
       </section>
+
+      <section class="panel purchases-history" aria-labelledby="purchases-history-title">
+        <div class="purchases-toolbar">
+          <div class="purchases-history-heading">
+            <h2 id="purchases-history-title" tabindex="-1">История заказов</h2>
+            <p id="purchases-count" role="status"></p>
+            <p class="purchases-demo">Демонстрационные заказы</p>
+          </div>
+          <label class="purchases-search">
+            <span class="sr-only">Поиск по названию, продавцу или номеру заказа</span>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="purchases-search" type="search" placeholder="Товар, продавец или № заказа">
+          </label>
+          <div id="purchase-filters" class="purchase-filters" role="group" aria-label="Статус заказа">
+            <button type="button" data-purchase-filter="all" aria-pressed="true">Все</button>
+            <button type="button" data-purchase-filter="active" aria-pressed="false">В работе</button>
+            <button type="button" data-purchase-filter="completed" aria-pressed="false">Завершены</button>
+            <button type="button" data-purchase-filter="cancelled" aria-pressed="false">Отменены</button>
+          </div>
+        </div>
+        <ul id="purchase-list" class="purchase-list" role="list"></ul>
+        <div id="purchases-empty" class="purchases-empty" hidden>
+          <h3 id="purchases-empty-title">Заказы не найдены</h3>
+          <p id="purchases-empty-message"></p>
+          <button id="reset-purchase-filters" class="button button-quiet" type="button">Сбросить фильтры</button>
+          <a id="purchases-empty-catalog" class="button button-quiet" href="/#market-catalog" hidden>Перейти в каталог</a>
+        </div>
+      </section>
+
+      <template id="purchase-row">
+        <li class="purchase-row">
+          <img class="purchase-cover" alt="" width="58" height="58">
+          <div class="purchase-product">
+            <p class="purchase-category"></p>
+            <h3 class="purchase-product-title"></h3>
+            <p class="purchase-meta"><span class="purchase-id"></span><span class="purchase-seller"></span></p>
+          </div>
+          <div class="purchase-state">
+            <span class="purchase-status"></span>
+            <time class="purchase-date"></time>
+          </div>
+          <strong class="purchase-price"></strong>
+          <button class="button button-quiet button-small purchase-details" type="button">
+            Детали <span aria-hidden="true">→</span>
+          </button>
+        </li>
+      </template>
+
+      <dialog id="purchase-dialog" class="profile-dialog purchase-dialog" aria-labelledby="purchase-dialog-title">
+        <div class="purchase-dialog-body">
+          <header class="purchase-dialog-header">
+            <div>
+              <p id="purchase-dialog-id"></p>
+              <h2 id="purchase-dialog-title"></h2>
+            </div>
+            <form method="dialog">
+              <button class="button button-quiet close-button" aria-label="Закрыть детали заказа" autofocus>×</button>
+            </form>
+          </header>
+          <div class="purchase-dialog-status">
+            <span id="purchase-dialog-status" class="purchase-status"></span>
+            <p id="purchase-dialog-guidance"></p>
+          </div>
+          <dl class="purchase-facts">
+            <div><dt>Продавец</dt><dd id="purchase-dialog-seller"></dd></div>
+            <div><dt>Оформлен</dt><dd id="purchase-dialog-date"></dd></div>
+            <div><dt>Сумма заказа</dt><dd id="purchase-dialog-price"></dd></div>
+          </dl>
+          <div class="purchase-dialog-actions">
+            <button id="confirm-purchase" class="button button-primary" type="button" hidden>Подтвердить получение</button>
+            <button id="copy-purchase-id" class="button button-quiet" type="button">Скопировать номер</button>
+          </div>
+          <p id="purchase-feedback" class="feedback" role="status"></p>
+        </div>
+      </dialog>
+    </main>
+
+    <main id="wallet-view" class="content" hidden>
+      <header class="page-heading">
+        <h1>Баланс</h1>
+        <a class="button button-quiet" href="#purchases">Мои покупки <span aria-hidden="true">→</span></a>
+      </header>
+
+      <div class="wallet-top">
+        <section class="panel wallet-card" aria-labelledby="wallet-card-title">
+          <div class="wallet-card-header">
+            <span class="wallet-card-brand"><span class="sidebar-mark" aria-hidden="true"><span class="icon icon-wallet"></span></span>Marketplace</span>
+            <button id="wallet-privacy" class="button button-small button-quiet" type="button">Скрыть суммы</button>
+          </div>
+          <div class="wallet-available">
+            <h2 id="wallet-card-title">Доступно на балансе</h2>
+            <p id="wallet-balance">8 460 ₽</p>
+          </div>
+          <p class="wallet-card-note">Демонстрационный кошелёк</p>
+        </section>
+
+        <section class="panel wallet-summary" aria-labelledby="wallet-summary-title">
+          <div class="wallet-summary-heading">
+            <h2 id="wallet-summary-title">Движение средств</h2>
+            <label class="wallet-period">
+              <span class="sr-only">Период выписки</span>
+              <select id="wallet-period"><option value="all">Всё время</option></select>
+            </label>
+          </div>
+          <dl class="wallet-totals">
+            <div class="wallet-total">
+              <dt>Поступления</dt>
+              <dd id="wallet-incoming" class="wallet-income"></dd>
+              <dd id="wallet-incoming-bar" class="wallet-bar wallet-bar-income" aria-hidden="true"><span></span></dd>
+            </div>
+            <div class="wallet-total">
+              <dt>Списания</dt>
+              <dd id="wallet-outgoing"></dd>
+              <dd id="wallet-outgoing-bar" class="wallet-bar" aria-hidden="true"><span></span></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <section class="panel wallet-history" aria-labelledby="wallet-history-title">
+        <div class="wallet-toolbar">
+          <div class="wallet-history-top">
+            <div class="wallet-history-heading">
+              <h2 id="wallet-history-title">История операций</h2>
+              <p id="wallet-count" role="status"></p>
+            </div>
+            <button id="wallet-export" type="button" class="button button-small button-quiet">Скачать CSV <span aria-hidden="true">↓</span></button>
+          </div>
+          <label class="wallet-search">
+            <span class="sr-only">Поиск по названию, продавцу или номеру</span>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="wallet-search" type="search" placeholder="Название, продавец или номер">
+          </label>
+          <div id="wallet-filters" class="wallet-filters" role="group" aria-label="Тип операции">
+            <button type="button" data-wallet-filter="all" aria-pressed="true">Все</button>
+            <button type="button" data-wallet-filter="purchase" aria-pressed="false">Покупки</button>
+            <button type="button" data-wallet-filter="income" aria-pressed="false">Поступления</button>
+            <button type="button" data-wallet-filter="withdrawal" aria-pressed="false">Выводы</button>
+          </div>
+        </div>
+        <div id="wallet-operations"></div>
+        <div id="wallet-empty" class="wallet-empty" hidden>
+          <h3>Операции не найдены</h3>
+          <p>Измените запрос, тип операции или период.</p>
+          <button id="wallet-reset" class="button button-quiet" type="button">Сбросить фильтры</button>
+        </div>
+      </section>
+
+      <template id="wallet-row">
+        <li>
+          <button class="wallet-row" type="button">
+            <span class="wallet-row-icon" aria-hidden="true"></span>
+            <span class="wallet-row-copy"><strong></strong><small></small></span>
+            <span class="wallet-row-amount"></span>
+            <span class="wallet-row-arrow" aria-hidden="true">›</span>
+          </button>
+        </li>
+      </template>
+
+      <dialog id="wallet-dialog" class="profile-dialog wallet-dialog" aria-labelledby="wallet-dialog-title">
+        <div class="wallet-dialog-body">
+          <header class="dialog-heading">
+            <h2 id="wallet-dialog-title">Детали операции</h2>
+            <form method="dialog">
+              <button class="button button-quiet close-button" aria-label="Закрыть детали операции" autofocus>×</button>
+            </form>
+          </header>
+          <div class="wallet-dialog-operation">
+            <p id="wallet-dialog-amount"></p>
+            <p id="wallet-dialog-description"></p>
+          </div>
+          <dl class="wallet-facts">
+            <div><dt>Тип операции</dt><dd id="wallet-dialog-type"></dd></div>
+            <div><dt>Дата и время</dt><dd id="wallet-dialog-date"></dd></div>
+            <div><dt>Номер операции</dt><dd id="wallet-dialog-id"></dd></div>
+            <div id="wallet-dialog-order-row"><dt>Номер заказа</dt><dd id="wallet-dialog-order"></dd></div>
+            <div><dt>Баланс после операции</dt><dd id="wallet-dialog-balance"></dd></div>
+          </dl>
+          <div class="wallet-dialog-actions">
+            <button id="wallet-copy" class="button button-quiet" type="button">Скопировать номер</button>
+            <a id="wallet-order-link" class="button button-quiet" href="#purchases">Найти заказ в покупках <span aria-hidden="true">→</span></a>
+          </div>
+          <p id="wallet-feedback" class="feedback" role="status"></p>
+        </div>
+      </dialog>
+    </main>
+
+    <main id="reviews-view" class="content" hidden>
+      <header class="page-heading"><h1>Отзывы</h1></header>
+
+      <div id="reviews-summary" class="panel reviews-summary" hidden>
+        <div class="reviews-score">
+          <h2>Оценки покупателей</h2>
+          <strong id="reviews-average"></strong>
+          <span id="reviews-stars" class="review-stars" role="img"></span>
+          <p>Демонстрационные отзывы</p>
+        </div>
+        <div id="reviews-distribution" class="reviews-distribution" role="group" aria-label="Фильтр по оценке"></div>
+      </div>
+
+      <section class="panel reviews-toolbar" aria-label="Поиск и фильтры отзывов">
+        <label class="reviews-search">
+          <span class="sr-only">Поиск отзывов по товару, покупателю или номеру заказа</span>
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="reviews-search" type="search" placeholder="Товар, покупатель или № заказа">
+        </label>
+        <label class="reviews-sort">
+          <span class="sr-only">Сортировка отзывов</span>
+          <select id="reviews-sort">
+            <option value="recent">Сначала новые</option>
+            <option value="lowest">Сначала низкие оценки</option>
+            <option value="highest">Сначала высокие оценки</option>
+          </select>
+        </label>
+        <div id="reviews-filters" class="reviews-filters" role="group" aria-label="Ответы продавца">
+          <button type="button" data-review-filter="all" aria-pressed="true">Все</button>
+          <button type="button" data-review-filter="unanswered" aria-pressed="false">Без ответа <span id="reviews-unanswered-count"></span></button>
+          <button type="button" data-review-filter="answered" aria-pressed="false">С ответом</button>
+        </div>
+        <button id="review-rating-chip" type="button" class="button button-small button-quiet" hidden></button>
+      </section>
+
+      <p id="reviews-status" class="reviews-status" role="status">Загружаем отзывы…</p>
+      <p id="reviews-feedback" class="sr-only" role="status"></p>
+      <div id="reviews-empty" class="panel reviews-empty" hidden>
+        <h2 id="reviews-empty-title">Отзывы не найдены</h2>
+        <p id="reviews-empty-message"></p>
+        <button id="reviews-reset" type="button" class="button button-quiet">Сбросить фильтры</button>
+        <button id="reviews-retry" type="button" class="button button-quiet" hidden>Повторить загрузку</button>
+      </div>
+      <ul id="reviews-list" class="reviews-list" role="list"></ul>
+
+      <template id="review-card-template">
+        <li class="panel review-card">
+          <article>
+            <header class="review-header">
+              <span class="review-avatar" aria-hidden="true"></span>
+              <div class="review-author">
+                <h2></h2>
+                <p></p>
+              </div>
+              <div class="review-meta">
+                <span class="review-rating">
+                  <span class="review-stars" role="img"></span>
+                  <strong aria-hidden="true"></strong>
+                </span>
+                <time></time>
+              </div>
+            </header>
+            <div class="review-product">
+              <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-bag"></span></span>
+              <div><strong></strong><small></small></div>
+            </div>
+            <p class="review-text"></p>
+            <div class="review-reply" hidden>
+              <div class="review-reply-header"><strong>Ваш ответ</strong><time></time></div>
+              <p></p>
+            </div>
+            <p class="review-error" role="alert" hidden></p>
+            <button type="button" class="button button-small button-quiet review-edit">Ответить</button>
+            <form class="review-form" hidden>
+              <label>Ответ покупателю<textarea rows="3" required placeholder="Напишите ответ на отзыв"></textarea></label>
+              <small class="review-reply-count"></small>
+              <div class="review-form-actions">
+                <button type="submit" class="button button-small button-primary">Сохранить ответ</button>
+                <button type="button" class="button button-small button-quiet review-cancel">Свернуть</button>
+              </div>
+            </form>
+          </article>
+        </li>
+      </template>
     </main>
 
     <main id="profile-view" class="content" hidden>
       <header class="page-heading">
-        <h1>Настройки профиля</h1>
+        <h1>Профиль</h1>
       </header>
 
       <section class="profile-hero" aria-labelledby="profile-name">
-        <div class="profile-avatar" aria-hidden="true"><span>АШ</span></div>
+        <div class="profile-avatar" aria-hidden="true">
+          <span data-avatar-initials>АШ</span>
+          <canvas class="account-avatar-image" data-account-avatar width="192" height="192" hidden></canvas>
+        </div>
         <div class="profile-identity">
           <div class="identity-line">
             <h2 id="profile-name" data-profile-name>Алексей Шевцов</h2>
@@ -131,32 +469,26 @@
         <div><dt>Баланс</dt><dd>8 460 <small>₽</small></dd></div>
       </dl>
 
-      <div class="settings-grid">
-        <section class="panel" aria-labelledby="personal-info-title">
-          <div class="panel-heading"><h2 id="personal-info-title">Личная информация</h2></div>
-          <ul class="setting-list">
-            <li class="setting-row">
-              <span class="setting-icon" aria-hidden="true"><span class="icon icon-mail"></span></span>
-              <span class="setting-copy"><strong>Почта</strong><small data-profile-email>alexey@funpay-demo.ru</small></span>
-              <button class="button button-small" type="button" data-edit="email" aria-label="Изменить почту">Изменить</button>
-            </li>
-            <li class="setting-row">
-              <span class="setting-icon" aria-hidden="true"><span class="icon icon-phone"></span></span>
-              <span class="setting-copy"><strong>Телефон</strong><small data-profile-phone>+375 29 555-20-20</small></span>
-              <button class="button button-small" type="button" data-edit="phone" aria-label="Изменить телефон">Изменить</button>
-            </li>
-            <li class="setting-row">
-              <span class="setting-icon" aria-hidden="true"><span class="icon icon-lock"></span></span>
-              <span class="setting-copy"><strong>Пароль</strong><small>Обновлён 14 дней назад</small></span>
-              <button class="button button-small" type="button" data-edit="password" aria-label="Изменить пароль">Изменить</button>
-            </li>
-          </ul>
-        </section>
-        <section class="panel" aria-labelledby="preferences-title">
-          <div class="panel-heading"><h2 id="preferences-title">Безопасность и уведомления</h2></div>
-          <ul id="preferences" class="setting-list"></ul>
-        </section>
-      </div>
+      <section class="panel" aria-labelledby="personal-info-title">
+        <div class="panel-heading"><h2 id="personal-info-title">Личная информация</h2></div>
+        <ul class="setting-list">
+          <li class="setting-row">
+            <span class="setting-icon" aria-hidden="true"><span class="icon icon-mail"></span></span>
+            <span class="setting-copy"><strong>Почта</strong><small data-profile-email>alexey@funpay-demo.ru</small></span>
+            <a class="button button-small button-quiet" href="#settings" data-settings-editor="settings-email" aria-label="Изменить почту">Изменить</a>
+          </li>
+          <li class="setting-row">
+            <span class="setting-icon" aria-hidden="true"><span class="icon icon-lock"></span></span>
+            <span class="setting-copy"><strong>Пароль</strong><small aria-hidden="true">********</small></span>
+            <a class="button button-small button-quiet" href="#settings" data-settings-editor="settings-password" aria-label="Изменить пароль">Изменить</a>
+          </li>
+          <li class="setting-row">
+            <span class="setting-icon" aria-hidden="true"><span class="icon icon-phone"></span></span>
+            <span class="setting-copy"><strong>Телефон</strong><small data-profile-phone>+375 29 555-20-20</small></span>
+            <a class="button button-small button-quiet" href="#settings" data-settings-editor="settings-phone" aria-label="Изменить телефон">Изменить</a>
+          </li>
+        </ul>
+      </section>
 
       <section class="panel activity-panel" aria-labelledby="activity-title">
         <div class="panel-heading">
@@ -200,6 +532,137 @@
       <p id="feedback" class="feedback" role="status"></p>
     </main>
 
+    <main id="settings-view" class="content" hidden>
+      <header class="page-heading"><h1>Настройки</h1></header>
+      <div class="account-settings">
+        <div class="account-settings-column">
+          <section class="panel" aria-labelledby="notifications-settings-title">
+            <div class="panel-heading"><h2 id="notifications-settings-title">Уведомления</h2></div>
+            <ul id="notification-settings" class="setting-list"></ul>
+          </section>
+        </div>
+        <div class="account-settings-column">
+          <section class="panel" aria-labelledby="security-title">
+            <div class="panel-heading"><h2 id="security-title">Безопасность</h2></div>
+            <ul class="setting-list">
+              <li class="setting-row">
+                <span class="setting-icon" aria-hidden="true"><span class="icon icon-mail"></span></span>
+                <span class="setting-copy"><strong>Почта</strong><small data-profile-email>alexey@funpay-demo.ru</small></span>
+                <button id="settings-email" class="button button-small button-quiet" type="button" data-edit="email" aria-label="Изменить почту">Изменить</button>
+              </li>
+              <li class="setting-row">
+                <span class="setting-icon" aria-hidden="true"><span class="icon icon-lock"></span></span>
+                <span class="setting-copy"><strong>Пароль</strong><small aria-hidden="true">********</small></span>
+                <button id="settings-password" class="button button-small button-quiet" type="button">Изменить<span class="sr-only"> пароль</span></button>
+              </li>
+              <li class="setting-row">
+                <span class="setting-icon" aria-hidden="true"><span class="icon icon-phone"></span></span>
+                <span class="setting-copy"><strong>Телефон</strong><small data-profile-phone>+375 29 555-20-20</small></span>
+                <button id="settings-phone" class="button button-small button-quiet" type="button" data-edit="phone" aria-label="Изменить телефон">Изменить</button>
+              </li>
+              <li class="setting-row">
+                <span class="setting-icon" aria-hidden="true"><span class="icon icon-lock"></span></span>
+                <span class="setting-copy"><strong>Двухфакторная аутентификация</strong><small id="settings-two-factor-status"></small></span>
+                <button id="settings-two-factor" class="button button-small button-quiet" type="button">Настроить<span class="sr-only"> двухфакторную аутентификацию</span></button>
+              </li>
+            </ul>
+          </section>
+
+          <section class="panel" aria-labelledby="privacy-settings-title">
+            <div class="panel-heading"><h2 id="privacy-settings-title">Приватность</h2></div>
+            <ul id="privacy-settings" class="setting-list"></ul>
+          </section>
+        </div>
+      </div>
+      <p class="settings-demo-note">Настройки действуют в демо до перезагрузки страницы.</p>
+      <p id="settings-feedback" class="feedback" role="status"></p>
+    </main>
+
+    <main id="support-view" class="content" hidden>
+      <header class="page-heading"><h1>Поддержка</h1></header>
+      <div class="support-layout">
+        <section class="panel support-chat" aria-labelledby="support-chat-title">
+          <div class="support-chat-header">
+            <span class="sidebar-mark" aria-hidden="true"><span class="icon icon-help">?</span></span>
+            <div>
+              <h2 id="support-chat-title">Чат поддержки</h2>
+              <p>Демонстрационный чат</p>
+            </div>
+            <span id="support-chat-status" class="support-status">Новое обращение</span>
+          </div>
+          <div id="support-log" class="support-log" role="log" aria-label="Переписка с поддержкой" tabindex="0">
+            <div class="support-message support-message-system">
+              <strong>Поддержка</strong>
+              <p>Опишите, что произошло. Если вопрос связан с покупкой, выберите заказ ниже.</p>
+            </div>
+            <ol id="support-messages" role="list"></ol>
+          </div>
+          <form id="support-form" class="support-composer">
+            <div id="support-topics" class="support-topics" role="group" aria-label="Тема сообщения">
+              <button type="button" class="button button-small button-quiet" data-support-topic="order" aria-pressed="true">Заказ</button>
+              <button type="button" class="button button-small button-quiet" data-support-topic="payment" aria-pressed="false">Платёж</button>
+              <button type="button" class="button button-small button-quiet" data-support-topic="account" aria-pressed="false">Аккаунт</button>
+              <button type="button" class="button button-small button-quiet" data-support-topic="other" aria-pressed="false">Другое</button>
+            </div>
+            <div class="support-order-picker">
+              <label class="form-field">Найти заказ
+                <input id="support-order-search" type="search" placeholder="Номер, товар или продавец" aria-controls="support-order" aria-describedby="support-order-results">
+              </label>
+              <label class="form-field">Связанный заказ
+                <select id="support-order" aria-describedby="support-order-results"><option value="">Без заказа</option></select>
+              </label>
+              <p id="support-order-results" role="status" hidden></p>
+            </div>
+            <label class="form-field">Сообщение
+              <textarea id="support-message" rows="3" maxlength="2000" required placeholder="Расскажите, что произошло"></textarea>
+            </label>
+            <div id="support-attachment" class="support-attachment" hidden>
+              <span id="support-attachment-name"></span>
+              <button id="support-remove-file" type="button" class="button button-small button-quiet">Убрать файл</button>
+            </div>
+            <div class="support-composer-actions">
+              <button id="support-choose-file" type="button" class="button button-small button-quiet">Приложить файл</button>
+              <input id="support-file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" hidden>
+              <button id="support-send" type="submit" class="button button-primary">Отправить</button>
+            </div>
+            <p id="support-feedback" class="feedback" role="status"></p>
+          </form>
+        </section>
+
+        <aside class="support-side" aria-label="Контекст обращения">
+          <section class="panel support-context" aria-labelledby="support-context-title">
+            <h2 id="support-context-title">Что увидит поддержка</h2>
+            <p id="support-context-topic"></p>
+            <div id="support-context-order" class="support-order-card" hidden>
+              <strong id="support-order-title"></strong>
+              <p id="support-order-summary"></p>
+              <a id="support-order-link" class="support-order-link" href="#purchases">Открыть покупку <span aria-hidden="true">→</span></a>
+            </div>
+            <p id="support-no-order">Заказ пока не прикреплён.</p>
+          </section>
+          <section class="panel support-context" aria-labelledby="support-hints-title">
+            <h2 id="support-hints-title">Что поможет разобраться</h2>
+            <ul id="support-hints"></ul>
+          </section>
+          <section id="support-ticket" class="panel support-context" aria-labelledby="support-ticket-title" hidden>
+            <h2 id="support-ticket-title">Обращение в демо</h2>
+            <p id="support-ticket-number"></p>
+            <button id="support-copy-ticket" type="button" class="button button-small button-quiet">Скопировать номер</button>
+            <p id="support-ticket-feedback" class="feedback" role="status"></p>
+          </section>
+        </aside>
+      </div>
+
+      <template id="support-message-template">
+        <li class="support-message support-message-user">
+          <div class="support-message-heading"><strong>Вы</strong><time></time></div>
+          <p class="support-message-text"></p>
+          <p class="support-message-context"></p>
+          <p class="support-message-file" hidden></p>
+        </li>
+      </template>
+    </main>
+
     <main id="sales-view" class="content" hidden>
       <header class="page-heading sales-heading">
         <h1 id="seller-heading">Мои продажи</h1>
@@ -209,7 +672,6 @@
       </header>
       <p id="sales-feedback" class="feedback sales-feedback" role="status"></p>
 
-      <h2 class="sales-statistics-heading" data-sales-only>Статистика продаж</h2>
       <section id="sales-overview" class="sales-overview" aria-label="Сводка">
         <article class="panel sales-card balance-card">
           <h2>Доступный баланс</h2>
@@ -327,17 +789,68 @@
         <button id="close-dialog" class="button close-button" type="button" aria-label="Закрыть" title="Закрыть">×</button>
       </div>
       <fieldset id="profile-fields" class="form-fields" aria-label="Данные профиля">
-        <label class="form-field">Имя профиля<input id="profile-name-input" name="name" required maxlength="40"></label>
-        <label class="form-field">Псевдоним<input id="profile-handle-input" name="handle" required maxlength="40"></label>
+        <label class="form-field">Имя<input id="profile-name-input" name="name" required maxlength="40"></label>
+        <label class="form-field">Юзернейм<input id="profile-handle-input" name="handle" required maxlength="40"></label>
+        <div class="profile-avatar-editor" role="group" aria-labelledby="avatar-title">
+          <div class="profile-avatar" aria-hidden="true">
+            <span id="avatar-preview-initials" data-avatar-initials>АШ</span>
+            <canvas id="avatar-preview" class="account-avatar-image" width="192" height="192" hidden></canvas>
+          </div>
+          <div class="profile-avatar-controls">
+            <p id="avatar-title">Аватар</p>
+            <div class="profile-avatar-actions">
+              <button id="avatar-choose" class="button button-small button-quiet" type="button" aria-describedby="avatar-hint">Выбрать изображение</button>
+              <button id="avatar-remove" class="button button-small button-quiet" type="button" hidden>Удалить изображение</button>
+            </div>
+            <input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <p id="avatar-hint">JPG, PNG или WebP до 5 МБ</p>
+            <p id="avatar-status" class="feedback" role="status"></p>
+          </div>
+        </div>
       </fieldset>
       <label id="contact-field" class="form-field" hidden>
         <span id="contact-label">Значение</span>
         <input id="contact-input" name="contact" maxlength="80" disabled>
       </label>
-      <p id="dialog-note" class="dialog-note">Эти данные отображаются в вашем профиле продавца.</p>
+      <p id="dialog-note" class="dialog-note" hidden>Новое значение действует до обновления страницы.</p>
       <div class="dialog-actions">
         <button id="cancel-dialog" class="button button-quiet" type="button">Отмена</button>
         <button class="button button-primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-password-dialog" class="profile-dialog" aria-labelledby="settings-password-title">
+    <form method="dialog">
+      <div class="dialog-heading">
+        <h2 id="settings-password-title">Изменить пароль</h2>
+        <button class="button close-button" value="cancel" formnovalidate aria-label="Закрыть">×</button>
+      </div>
+      <fieldset class="form-fields" aria-label="Демонстрационный пароль">
+        <label class="form-field">Новый пароль для демо<input id="settings-password-new" type="password" autocomplete="new-password" minlength="8" maxlength="80" required autofocus></label>
+        <label class="form-field">Повторите пароль<input id="settings-password-repeat" type="password" autocomplete="new-password" minlength="8" maxlength="80" required></label>
+      </fieldset>
+      <p class="dialog-note">Для проверки используйте вымышленный пароль от 8 символов.</p>
+      <div class="dialog-actions">
+        <button class="button button-quiet" value="cancel" formnovalidate>Отмена</button>
+        <button class="button button-primary" value="save">Проверить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-two-factor-dialog" class="profile-dialog" aria-labelledby="settings-two-factor-title">
+    <form method="dialog">
+      <div class="dialog-heading">
+        <h2 id="settings-two-factor-title">Двухфакторная аутентификация</h2>
+        <button class="button close-button" value="cancel" formnovalidate aria-label="Закрыть">×</button>
+      </div>
+      <p class="dialog-note">Введите тестовый код <strong id="settings-demo-code"></strong>, чтобы подтвердить изменение в демо.</p>
+      <label class="form-field settings-code-field">Код подтверждения
+        <input id="settings-two-factor-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus>
+      </label>
+      <div class="dialog-actions">
+        <button class="button button-quiet" value="cancel" formnovalidate>Отмена</button>
+        <button id="settings-two-factor-submit" class="button button-primary" value="save"></button>
       </div>
     </form>
   </dialog>

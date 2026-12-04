@@ -10,18 +10,41 @@ test('links the marketplace to the shared account overview and its sections', as
   );
 
   assert.match(home, /<a class="account-menu-link" href="\/account\/">\s*Личный кабинет\s*<span class="account-menu-arrow"[^>]*><\/span>\s*<\/a>/);
+  const accountMenu = home.match(/<nav class="account-menu"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.deepEqual([...accountMenu.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), [
+    '/account/', '/account/#profile', '/account/#purchases', '/account/#wallet', '/account/#settings', '/account/#support',
+  ]);
+  const cabinetMenu = account.match(/<nav class="account-menu"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.equal(cabinetMenu, accountMenu.replace('href="/account/"', 'href="#overview"').replaceAll('href="/account/#', 'href="#'));
   assert.match(home, /<a href="\/account\/">Кабинет<\/a>/);
   assert.match(home, /id="market-catalog"/);
   assert.match(account, /<a href="\/#market-catalog">Покупки<\/a>/);
   assert.match(account, /<a href="#overview" aria-current="page">Кабинет<\/a>/);
-  assert.match(account, /<h1>Настройки профиля<\/h1>/);
+  assert.match(account, /<h1>Профиль<\/h1>/);
+  assert.match(account, /<main id="settings-view"[^>]*>\s*<header class="page-heading"><h1>Настройки<\/h1>/);
+  const settingsView = account.match(/<main id="settings-view"[^>]*>([\s\S]*?)<\/main>/)[1];
+  assert.doesNotMatch(settingsView, /id="avatar-(?:choose|file|remove)"/);
+  assert.match(account, /<fieldset id="profile-fields"[^>]*>[\s\S]*?id="avatar-file"[^>]*>[\s\S]*?<\/fieldset>/);
+  const profileView = account.match(/<main id="profile-view"[^>]*>([\s\S]*?)<\/main>/)[1];
+  assert.deepEqual(
+    [...profileView.matchAll(/href="#settings" data-settings-editor="([^"]+)"/g)].map((match) => match[1]),
+    ['settings-email', 'settings-password', 'settings-phone'],
+  );
+  const sidebar = account.match(/<aside class="sidebar"[^>]*>([\s\S]*?)<\/aside>/)[1];
+  assert.match(sidebar, /aria-label="Быстрый доступ">\s*<a href="#settings"[^>]*>[^\n]*Настройки<\/a>/);
+  assert.doesNotMatch(sidebar, /href="#games"|Кабинет продавца|24 завершённые сделки/);
   assert.match(account, /<span data-deal-count>/);
   assert.match(account, /data-deal-rate data-level="low"/);
   assert.match(account, /class="account-menu-link" href="#overview"/);
   assert.match(account, /<h1>Личный кабинет<\/h1>/);
+  const overview = account.match(/<main id="overview-view"[^>]*>([\s\S]*?)<\/main>/)[1];
+  for (const destination of ['/#market-catalog', '#purchases', '#listings', '#sales', '#wallet', '#profile']) {
+    assert.ok(overview.includes(`href="${destination}"`), `Missing overview link to ${destination}`);
+  }
   assert.match(account, /<h1>Мои покупки<\/h1>/);
+  assert.match(account, /<main id="wallet-view" class="content" hidden>\s*<header class="page-heading">\s*<h1>Баланс<\/h1>/);
   assert.match(account, /<h1 id="seller-heading">Мои продажи<\/h1>/);
-  assert.match(account, /data-sales-only>Статистика продаж<\/h2>/);
+  assert.match(account, /id="sales-feedback"[^>]*><\/p>\s*<section id="sales-overview"/);
   assert.match(account, /aria-label="Продавцу">\s*<a href="#sales" class="sidebar-link">/);
   assert.match(account, /href="#listings" class="sidebar-link"/);
   assert.doesNotMatch(account, /id="(?:overview|profile|purchases|sales|listings|wallet)"/);
@@ -76,6 +99,7 @@ test('opens the shared overview and switches account sections without scrolling 
     window.dispatchEvent(new Event('hashchange'));
   };
   assert.equal(get('#overview-view').hidden, false);
+  assert.match(get('#overview-balance').textContent, /8\s460\s₽/);
   assert.equal(get('#profile-view').hidden, true);
   assert.equal(current('#overview'), true);
   show('#overview');
@@ -112,15 +136,14 @@ test('opens the shared overview and switches account sections without scrolling 
 
   show('#wallet');
   assert.equal(current('#wallet'), true);
-  assert.equal(get('#seller-heading').textContent, 'Баланс');
-  assert.equal(get('#sales-workspace').hidden, true);
-  assert.equal(get('#new-listing').hidden, true);
-  assert.equal(get('#sales-overview').hidden, false);
-  assert.equal(statistic.hidden, true);
+  assert.equal(get('#wallet-view').hidden, false);
+  assert.equal(get('#sales-view').hidden, true);
   assert.match(get('#sales-balance').textContent, /8\s460\s₽/);
+  assert.equal(get('#sales-balance').textContent, get('#overview-balance').textContent);
 
   show('#profile');
   assert.equal(get('#profile-view').hidden, false);
+  assert.equal(get('#wallet-view').hidden, true);
   assert.equal(get('[data-deal-count]').textContent, '24/100');
   assert.equal(get('[data-deal-rate]').textContent, '24%');
   assert.equal(get('[data-deal-rate]').dataset.level, 'low');
@@ -129,6 +152,12 @@ test('opens the shared overview and switches account sections without scrolling 
   assert.equal(current('#listings'), false);
   show('#profile');
   assert.deepEqual(scrolls, [0, 0, 0, 0, 0]);
+
+  show('#settings');
+  assert.equal(get('#settings-view').hidden, false);
+  assert.equal(get('#profile-view').hidden, true);
+  assert.equal(current('#settings'), true);
+  assert.equal(current('#profile'), false);
 });
 
 test('updates profile fields without changing the source profile', () => {
@@ -152,6 +181,6 @@ test('calculates the deal success rate and uses inclusive thresholds at 40 and 8
 test('toggles only the selected preference', () => {
   const updated = togglePreference(demoProfile, 'publicProfile');
   assert.equal(updated.preferences.find(({ id }) => id === 'publicProfile').enabled, false);
-  assert.equal(updated.preferences.find(({ id }) => id === 'twoFactor').enabled, true);
+  assert.equal(updated.preferences.find(({ id }) => id === 'emailNotifications').enabled, true);
   assert.equal(demoProfile.preferences.find(({ id }) => id === 'publicProfile').enabled, true);
 });

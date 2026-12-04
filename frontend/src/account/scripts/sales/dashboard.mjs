@@ -260,7 +260,9 @@ function renderEarningsChart(period) {
 }
 
 export function renderBalance() {
-  document.querySelector('#sales-balance').textContent = rubles.format(demoSales.balance);
+  const balance = rubles.format(demoSales.balance);
+  document.querySelector('#sales-balance').textContent = balance;
+  document.querySelector('#overview-balance').textContent = balance;
 }
 
 function renderAnalytics() {

@@ -1,5 +1,7 @@
+import { demoWalletBalance } from '../wallet/demo-data.mjs';
+
 export const demoSales = {
-  balance: 8460,
+  balance: demoWalletBalance,
   periods: {
     week: { label: '7 дней', total: 28640, orders: 32, change: 24.8, labels: ['18 ноября', '19 ноября', '20 ноября', '21 ноября', '22 ноября', '23 ноября', '24 ноября'], earnings: [180, 230, 165, 315, 280, 410, 520] },
     month: { label: '30 дней', total: 102900, orders: 119, change: 18.6, labels: ['Нед. 1', 'Нед. 2', 'Нед. 3', 'Нед. 4', 'Нед. 5', 'Нед. 6', 'Сейчас'], earnings: [1180, 1640, 1390, 2210, 2450, 2780, 3300] },
