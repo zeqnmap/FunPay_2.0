@@ -11,7 +11,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="shell topbar-inner">
+    <div class="topbar-inner">
       <a class="marketplace-home intro-title" href="/">Marketplace</a>
       <nav class="header-tabs" aria-label="Основная навигация">
         <a href="/#market-catalog">Покупки</a>
@@ -30,16 +30,23 @@
           <summary aria-label="Аккаунт"><span class="account-icon" aria-hidden="true"></span></summary>
           <div class="header-popover-content">
             <h2>Аккаунт</h2>
-            <a class="account-menu-link" href="/account/">
-              Личный кабинет <span class="account-menu-arrow" aria-hidden="true"></span>
-            </a>
+            <nav class="account-menu" aria-label="Разделы аккаунта">
+              <a class="account-menu-link" href="/account/">
+                Личный кабинет <span class="account-menu-arrow" aria-hidden="true"></span>
+              </a>
+              <a class="account-menu-link" href="/account/#profile">Профиль</a>
+              <a class="account-menu-link" href="/account/#purchases">Мои покупки</a>
+              <a class="account-menu-link" href="/account/#wallet">Баланс</a>
+              <a class="account-menu-link" href="/account/#settings">Настройки</a>
+              <a class="account-menu-link" href="/account/#support">Поддержка</a>
+            </nav>
           </div>
         </details>
       </div>
     </div>
   </header>
 
-  <main class="shell messages-page">
+  <main class="messages-page">
     <header class="messages-page-heading">
       <h1>Сообщения</h1>
       <p>Демонстрационные переписки</p>

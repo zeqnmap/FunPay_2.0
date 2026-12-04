@@ -1,4 +1,7 @@
-:root { --topbar-height: 68px; }
+:root {
+  --topbar-height: 68px;
+  scrollbar-gutter: stable;
+}
 
 .topbar {
   position: sticky;
@@ -14,6 +17,7 @@
   align-items: center;
   gap: clamp(10px, 2vw, 28px);
   min-block-size: var(--topbar-height);
+  padding-inline: var(--page-gutter);
 }
 
 .marketplace-home {

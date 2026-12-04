@@ -15,11 +15,6 @@ a { color: inherit; }
   clip-path: inset(50%);
 }
 
-.shell {
-  width: 100%;
-  padding-inline: var(--page-gutter);
-}
-
 body {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);

@@ -57,3 +57,14 @@ test('links the marketplace and account to the conversations page', async () => 
   assert.match(messages, /href="\/messages\/" aria-current="page">Сообщения<\/a>/);
   assert.match(messages, /<dialog id="conversation-profile"/);
 });
+
+test('uses the same top bar layout and account menu on the conversations page', async () => {
+  const [marketplace, account, messages] = await Promise.all(['marketplace', 'account', 'messages']
+    .map((page) => readFile(new URL(`../../src/${page}/index.html`, import.meta.url), 'utf8')));
+  for (const html of [marketplace, account, messages]) {
+    assert.match(html, /<header class="topbar">\s*<div class="topbar-inner">/);
+  }
+  const accountMenu = (html) => html.match(/<nav class="account-menu"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(accountMenu(marketplace));
+  assert.equal(accountMenu(messages), accountMenu(marketplace));
+});
