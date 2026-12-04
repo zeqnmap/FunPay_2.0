@@ -28,6 +28,14 @@ export function connectScrollToolbar(toolbar, topbar) {
 
   window.addEventListener('scroll', scheduleUpdate, { passive: true });
   window.addEventListener('resize', syncHeaderHeight);
-  new ResizeObserver(syncHeaderHeight).observe(topbar);
+  const dimensions = new ResizeObserver(syncHeaderHeight);
+  dimensions.observe(topbar);
   syncHeaderHeight();
+
+  return () => {
+    window.removeEventListener('scroll', scheduleUpdate);
+    window.removeEventListener('resize', syncHeaderHeight);
+    dimensions.disconnect();
+    if (frame !== null) cancelAnimationFrame(frame);
+  };
 }
