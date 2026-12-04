@@ -536,23 +536,6 @@
       <header class="page-heading"><h1>Настройки</h1></header>
       <div class="account-settings">
         <div class="account-settings-column">
-          <section class="panel" aria-labelledby="avatar-title">
-            <div class="panel-heading"><h2 id="avatar-title">Аватар</h2></div>
-            <div class="settings-avatar">
-              <div class="profile-avatar" aria-hidden="true">
-                <span data-avatar-initials>АШ</span>
-                <canvas class="account-avatar-image" data-account-avatar width="192" height="192" hidden></canvas>
-              </div>
-              <div class="settings-avatar-controls">
-                <button id="avatar-choose" class="button button-small button-quiet" type="button" aria-describedby="avatar-hint">Выбрать изображение</button>
-                <input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-                <p id="avatar-hint">JPG, PNG или WebP до 5 МБ. Изображение обрезается по центру.</p>
-                <button id="avatar-remove" class="button button-small button-quiet" type="button" hidden>Вернуть инициалы</button>
-                <p id="avatar-status" class="feedback" role="status"></p>
-              </div>
-            </div>
-          </section>
-
           <section class="panel" aria-labelledby="notifications-settings-title">
             <div class="panel-heading"><h2 id="notifications-settings-title">Уведомления</h2></div>
             <ul id="notification-settings" class="setting-list"></ul>
@@ -689,7 +672,6 @@
       </header>
       <p id="sales-feedback" class="feedback sales-feedback" role="status"></p>
 
-      <h2 class="sales-statistics-heading" data-sales-only>Статистика продаж</h2>
       <section id="sales-overview" class="sales-overview" aria-label="Сводка">
         <article class="panel sales-card balance-card">
           <h2>Доступный баланс</h2>
@@ -808,7 +790,23 @@
       </div>
       <fieldset id="profile-fields" class="form-fields" aria-label="Данные профиля">
         <label class="form-field">Имя<input id="profile-name-input" name="name" required maxlength="40"></label>
-        <label class="form-field">username<input id="profile-handle-input" name="handle" required maxlength="40"></label>
+        <label class="form-field">Юзернейм<input id="profile-handle-input" name="handle" required maxlength="40"></label>
+        <div class="profile-avatar-editor" role="group" aria-labelledby="avatar-title">
+          <div class="profile-avatar" aria-hidden="true">
+            <span id="avatar-preview-initials" data-avatar-initials>АШ</span>
+            <canvas id="avatar-preview" class="account-avatar-image" width="192" height="192" hidden></canvas>
+          </div>
+          <div class="profile-avatar-controls">
+            <p id="avatar-title">Аватар</p>
+            <div class="profile-avatar-actions">
+              <button id="avatar-choose" class="button button-small button-quiet" type="button" aria-describedby="avatar-hint">Выбрать изображение</button>
+              <button id="avatar-remove" class="button button-small button-quiet" type="button" hidden>Удалить изображение</button>
+            </div>
+            <input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <p id="avatar-hint">JPG, PNG или WebP до 5 МБ</p>
+            <p id="avatar-status" class="feedback" role="status"></p>
+          </div>
+        </div>
       </fieldset>
       <label id="contact-field" class="form-field" hidden>
         <span id="contact-label">Значение</span>

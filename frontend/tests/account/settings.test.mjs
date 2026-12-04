@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { avatarFileError, isBalanceHidden, passwordError, setBalanceHidden, walletPrivacy } from '../../src/account/scripts/settings/model.mjs';
+import { avatarFileError } from '../../src/account/scripts/profile/avatar.mjs';
+import { isBalanceHidden, passwordError, setBalanceHidden, walletPrivacy } from '../../src/account/scripts/settings/model.mjs';
 
 test('validates avatar types and the size boundary', () => {
   const maxBytes = 5 * 1024 * 1024;
@@ -9,7 +10,7 @@ test('validates avatar types and the size boundary', () => {
   assert.equal(avatarFileError({ type: 'image/jpeg', size: 12 }), '');
   assert.equal(avatarFileError({ type: 'image/webp', size: 12 }), '');
   assert.match(avatarFileError({ type: 'image/png', size: maxBytes + 1 }), /5 МБ/);
-  assert.match(avatarFileError({ type: 'image/png', size: 0 }), /нуля/);
+  assert.match(avatarFileError({ type: 'image/png', size: 0 }), /непустое/);
   assert.match(avatarFileError({ type: 'image/svg+xml', size: 12 }), /JPG, PNG или WebP/);
 });
 

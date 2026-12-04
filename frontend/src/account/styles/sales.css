@@ -13,7 +13,6 @@
 
 .sales-overview, .sales-workspace { display: grid; gap: clamp(12px, 1.6cqi, 20px); }
 .sales-overview { grid-template-columns: minmax(0, .76fr) repeat(2, minmax(0, 1.12fr)); }
-.sales-statistics-heading { margin-block-end: 10px; font-size: 1rem; }
 .sales-card { min-height: 232px; padding: clamp(14px, 2.1cqi, 24px); }
 .sales-card h2 { font-size: 1.0625rem; font-weight: 750; letter-spacing: -.025em; line-height: 1.25; }
 .sales-card p { color: var(--muted); font-size: .8125rem; }

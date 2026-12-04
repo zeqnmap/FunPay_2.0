@@ -22,6 +22,9 @@ test('links the marketplace to the shared account overview and its sections', as
   assert.match(account, /<a href="#overview" aria-current="page">Кабинет<\/a>/);
   assert.match(account, /<h1>Профиль<\/h1>/);
   assert.match(account, /<main id="settings-view"[^>]*>\s*<header class="page-heading"><h1>Настройки<\/h1>/);
+  const settingsView = account.match(/<main id="settings-view"[^>]*>([\s\S]*?)<\/main>/)[1];
+  assert.doesNotMatch(settingsView, /id="avatar-(?:choose|file|remove)"/);
+  assert.match(account, /<fieldset id="profile-fields"[^>]*>[\s\S]*?id="avatar-file"[^>]*>[\s\S]*?<\/fieldset>/);
   const profileView = account.match(/<main id="profile-view"[^>]*>([\s\S]*?)<\/main>/)[1];
   assert.deepEqual(
     [...profileView.matchAll(/href="#settings" data-settings-editor="([^"]+)"/g)].map((match) => match[1]),
@@ -41,7 +44,7 @@ test('links the marketplace to the shared account overview and its sections', as
   assert.match(account, /<h1>Мои покупки<\/h1>/);
   assert.match(account, /<main id="wallet-view" class="content" hidden>\s*<header class="page-heading">\s*<h1>Баланс<\/h1>/);
   assert.match(account, /<h1 id="seller-heading">Мои продажи<\/h1>/);
-  assert.match(account, /data-sales-only>Статистика продаж<\/h2>/);
+  assert.match(account, /id="sales-feedback"[^>]*><\/p>\s*<section id="sales-overview"/);
   assert.match(account, /aria-label="Продавцу">\s*<a href="#sales" class="sidebar-link">/);
   assert.match(account, /href="#listings" class="sidebar-link"/);
   assert.doesNotMatch(account, /id="(?:overview|profile|purchases|sales|listings|wallet)"/);

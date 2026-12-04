@@ -1,4 +1,5 @@
 import { dealSuccessRate, demoProfile, updateProfile } from './account.mjs';
+import { connectAvatarEditor } from './profile/avatar.mjs';
 import { renderBalance, renderListings, renderSales } from './sales/dashboard.mjs';
 import { connectHeaderPopovers } from '../../shared/scripts/header-popovers.mjs';
 
@@ -14,6 +15,7 @@ const contactLabel = document.querySelector('#contact-label');
 const contactInput = document.querySelector('#contact-input');
 const nameInput = document.querySelector('#profile-name-input');
 const handleInput = document.querySelector('#profile-handle-input');
+const avatarEditor = connectAvatarEditor();
 const salesView = document.querySelector('#sales-view');
 const sellerHeading = document.querySelector('#seller-heading');
 const salesOverview = document.querySelector('#sales-overview');
@@ -71,6 +73,7 @@ function openProfileEditor() {
   contactInput.disabled = true;
   nameInput.value = profile.name;
   handleInput.value = profile.handle;
+  avatarEditor.open();
   dialog.showModal();
   nameInput.focus();
 }
@@ -91,6 +94,7 @@ function openContactEditor(target) {
 }
 
 function closeDialog() {
+  avatarEditor.discard();
   dialog.close();
   contactTarget = '';
 }
@@ -103,6 +107,10 @@ document.querySelectorAll('[data-settings-editor]').forEach((link) => link.addEv
 }));
 document.querySelector('#close-dialog').addEventListener('click', closeDialog);
 document.querySelector('#cancel-dialog').addEventListener('click', closeDialog);
+dialog.addEventListener('cancel', () => {
+  avatarEditor.discard();
+  contactTarget = '';
+});
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -110,6 +118,7 @@ form.addEventListener('submit', (event) => {
     profile = updateProfile(profile, { [contactTarget]: contactInput.value.trim() });
     settingsFeedback.textContent = `${contactTarget === 'email' ? 'Почта обновлена' : 'Телефон обновлён'} в демо-режиме.`;
   } else {
+    if (!avatarEditor.commit()) return;
     profile = updateProfile(profile, { name: nameInput.value.trim(), handle: handleInput.value.trim() });
     feedback.textContent = 'Профиль обновлен в демо-режиме.';
   }
