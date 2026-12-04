@@ -1,4 +1,7 @@
-:root { --topbar-height: 68px; }
+:root {
+  --topbar-height: 68px;
+  scrollbar-gutter: stable;
+}
 
 .topbar {
   position: sticky;
@@ -14,6 +17,7 @@
   align-items: center;
   gap: clamp(10px, 2vw, 28px);
   min-block-size: var(--topbar-height);
+  padding-inline: var(--page-gutter);
 }
 
 .marketplace-home {
@@ -142,8 +146,7 @@
 }
 
 .header-popover-content h2 { font-size: .95rem; }
-.header-popover-content p, .section-empty p { margin-top: 6px; color: var(--muted); }
-.header-popover-content p { font-size: .875rem; }
+.header-popover-content p { margin-top: 6px; color: var(--muted); font-size: .875rem; }
 
 .account-menu-link {
   display: flex;
@@ -191,8 +194,6 @@
   border-width: 1.5px 1.5px 0 0;
   transform: rotate(45deg);
 }
-
-.section-empty { padding-block: clamp(24px, 4vw, 56px); }
 
 .header-intro .header-tabs, .header-intro .header-actions {
   opacity: var(--header-reveal, 0);

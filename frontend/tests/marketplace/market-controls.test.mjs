@@ -6,7 +6,7 @@ import { connectGameCarousel } from '../../src/marketplace/scripts/game-carousel
 import { connectScrollToolbar } from '../../src/marketplace/scripts/scroll-toolbar.mjs';
 import { games } from '../../src/marketplace/scripts/demo-data.mjs';
 
-test('switches between messages and the marketplace and the home link scrolls to the top', async (t) => {
+test('redirects old message links and the marketplace link scrolls to the top', async (t) => {
   const element = () => Object.assign(new EventTarget(), {
     classList: { toggle() {} },
     setAttribute() {},
@@ -15,15 +15,12 @@ test('switches between messages and the marketplace and the home link scrolls to
     style: { setProperty() {} },
   });
   const track = Object.assign(element(), { children: [element(), element()] });
-  const catalog = element();
-  const messages = element();
   const homeLink = Object.assign(element(), { href: 'http://localhost/#' });
   const motion = Object.assign(new EventTarget(), { matches: false });
-  const location = { hash: '' };
+  const location = { hash: '', replace: t.mock.fn() };
   const history = { pushState: (_, __, url) => { location.hash = new URL(url).hash; } };
   const nodes = new Map([
-    ['#market-catalog', catalog], ['#messages', messages], ['#nav-purchases', element()],
-    ['#nav-messages', element()], ['.catalog-toolbar', element()], ['.topbar', element()],
+    ['.catalog-toolbar', element()], ['.topbar', element()],
     ['.game-carousel', { querySelector: (selector) => selector === '.game-cards' ? track : element() }],
     ['.marketplace-home', homeLink],
   ]);
@@ -40,18 +37,13 @@ test('switches between messages and the marketplace and the home link scrolls to
     for (const name of Object.keys(globals)) delete globalThis[name];
   });
   await import('../../src/marketplace/scripts/navigation.mjs');
-  assert.equal(messages.hidden, true);
-
   window.location.hash = '#messages';
   window.dispatchEvent(new Event('hashchange'));
-  assert.equal(catalog.hidden, true);
-  assert.equal(messages.hidden, false);
-  assert.equal(window.scrollTo.mock.calls[0].arguments[0].top, 0);
+  assert.deepEqual(location.replace.mock.calls[0].arguments, ['/messages/']);
 
   window.location.hash = '#market-catalog';
   window.dispatchEvent(new Event('hashchange'));
-  assert.equal(catalog.hidden, false);
-  assert.equal(messages.hidden, true);
+  assert.equal(location.replace.mock.callCount(), 1);
 
   const clickHome = () => {
     const click = Object.assign(new Event('click', { cancelable: true }), { button: 0 });
