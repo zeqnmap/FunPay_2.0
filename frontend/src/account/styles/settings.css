@@ -1,0 +1,36 @@
+.account-settings {
+  --settings-gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--settings-gap);
+}
+
+.account-settings-column {
+  display: grid;
+  gap: var(--settings-gap);
+}
+
+.settings-demo-note {
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+.settings-demo-note,
+.settings-code-field { margin-top: 14px; }
+
+.setting-row.settings-row-highlight {
+  border-radius: 10px;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  background: #3f365f;
+}
+
+@container (max-width: 42rem) {
+  .account-settings { grid-template-columns: minmax(0, 1fr); }
+
+  .account-settings .setting-list { padding-inline: 12px; }
+  .account-settings .setting-row { gap: 8px; }
+  .account-settings .setting-icon { width: 30px; height: 30px; border-radius: 10px; }
+  .account-settings .setting-copy strong { overflow-wrap: anywhere; }
+}

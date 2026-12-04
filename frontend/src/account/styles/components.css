@@ -1,0 +1,77 @@
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid #254734;
+  border-radius: var(--radius-pill);
+  background: var(--success-surface);
+  color: var(--success);
+  font-size: .7rem;
+  font-weight: 620;
+  white-space: nowrap;
+}
+.status-chip::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 7px clamp(10px, 2cqi, 20px);
+  border: 1px solid var(--soft-edge);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 650;
+}
+.button-primary { border-color: #e2daff; background: var(--lilac-light); color: #231a39; font-weight: 750; }
+.button-primary:hover { background: #e5dfff; }
+.button-quiet:hover, .button-small:hover { border-color: var(--accent); background: #2b2541; }
+.button-small { min-height: 36px; padding: 5px 11px; font-size: .8125rem; white-space: nowrap; }
+
+.panel { min-width: 0; border: 1px solid var(--soft-edge); border-radius: var(--radius-card); background: var(--surface); }
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+  padding: 12px clamp(14px, 3cqi, 24px);
+  border-bottom: 1px solid var(--line);
+}
+
+.feedback { margin: 12px 2px 0; color: var(--muted); font-size: .8rem; }
+.feedback:empty { margin: 0; }
+
+.profile-dialog {
+  width: min(calc(100% - 32px), 460px);
+  padding: 0;
+  border: 1px solid #424868;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 25px 80px #000b;
+}
+.profile-dialog::backdrop { background: #04050bd1; }
+.profile-dialog form { padding: clamp(18px, 4vw, 26px); }
+.dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+.dialog-heading h2 { font-size: 1.25rem; }
+.close-button { flex: none; width: 40px; height: 40px; padding: 0; font-size: 1.32rem; line-height: 1; }
+.form-fields { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.form-field { display: grid; gap: 6px; color: var(--muted); font-size: .8rem; font-weight: 610; }
+.form-field input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--soft-edge);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.dialog-note { margin-top: 14px; color: var(--muted); font-size: .785rem; }
+.dialog-actions { display: flex; justify-content: end; gap: 8px; margin-top: 20px; }

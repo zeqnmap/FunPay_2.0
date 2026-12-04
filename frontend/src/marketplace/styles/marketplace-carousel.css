@@ -1,0 +1,135 @@
+.game-carousel {
+  position: relative;
+  display: flow-root;
+}
+
+.game-cards {
+  --game-card-gap: clamp(8px, 1.7cqi, 14px);
+  --game-card-height: clamp(112px, 15vw, 195px);
+  --game-card-count: var(--market-game-card-count, 7);
+  display: flex;
+  gap: var(--game-card-gap);
+  overflow: auto hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .game-cards {
+    /* Reserve space inside the scroll viewport without moving the resting cards. */
+    --game-card-jump-space: calc(var(--game-card-height) / 5);
+    margin-block-start: calc(-1 * var(--game-card-jump-space));
+    padding-block-start: var(--game-card-jump-space);
+  }
+}
+
+.market.catalog-expanded,
+.market.offer-expanded {
+  --market-game-card-count: 6;
+}
+
+.market.catalog-expanded.offer-expanded { --market-game-card-count: 5; }
+
+.carousel-arrow {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  transform: translateY(-50%);
+}
+
+.carousel-arrow::before, .carousel-arrow::after { grid-area: 1 / 1; }
+
+.carousel-arrow::before {
+  content: "";
+  z-index: 1;
+  inline-size: 8px;
+  block-size: 8px;
+  border-block-start: 1.5px solid currentColor;
+  border-inline-end: 1.5px solid currentColor;
+}
+
+.carousel-arrow::after {
+  content: "";
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: #08090c66;
+  backdrop-filter: blur(3px);
+}
+
+.carousel-prev { inset-inline-start: 0; }
+.carousel-next { inset-inline-end: 0; }
+.carousel-prev::before { transform: translateX(1px) rotate(-135deg); }
+.carousel-next::before { transform: translateX(-1px) rotate(45deg); }
+.carousel-arrow:is(:hover, :focus-visible)::after { background: #08090cb3; }
+
+.game-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 0 0 calc((100% - (var(--game-card-count) - 1) * var(--game-card-gap)) / var(--game-card-count));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  min-inline-size: 0;
+  block-size: var(--game-card-height);
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: clamp(15px, 4cqi, var(--radius-card));
+  background: #171824;
+  color: var(--ink);
+  text-align: left;
+}
+
+.game-card-cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.game-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #08090ce6, #08090c8c 36%, transparent 72%);
+  pointer-events: none;
+}
+
+.game-card-name {
+  position: relative;
+  z-index: 1;
+  padding: clamp(8px, 1.2cqi, 14px);
+  font-size: clamp(.75rem, 2.05cqi, 1rem);
+  font-weight: 750;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.game-card[aria-pressed="true"] .game-card-name { color: var(--lilac-light); }
+.game-card:hover .game-card-cover { filter: brightness(1.1); }
+
+.game-card:focus-visible { outline-offset: -3px; z-index: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .game-card-cover { transition: filter 180ms ease; }
+}
+
+@container (max-width: 31rem) {
+  .game-cards { --game-card-count: 3; }
+}
+
+@container (max-width: 15rem) {
+  .game-cards { --game-card-count: 2; }
+}

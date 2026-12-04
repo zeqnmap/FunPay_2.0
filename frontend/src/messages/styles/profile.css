@@ -1,0 +1,49 @@
+.conversation-profile {
+  width: min(420px, calc(100% - 24px));
+  padding: 20px;
+  border: 1px solid var(--soft-edge);
+  border-radius: var(--radius-card);
+  background: var(--panel-gradient);
+  color: var(--ink);
+  text-align: center;
+}
+
+.conversation-profile::backdrop { background: #05050acf; }
+
+.conversation-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: .875rem;
+  text-align: start;
+}
+
+.profile-close {
+  aspect-ratio: 1;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.profile-avatar-large {
+  --avatar-size: 94px;
+  margin: 0 auto 10px;
+  font-size: 2rem;
+}
+
+.conversation-profile h2 { font-size: 1.45rem; overflow-wrap: anywhere; }
+.conversation-profile-handle { margin-top: 2px; color: var(--accent); overflow-wrap: anywhere; }
+
+#conversation-profile-bio {
+  margin-top: 15px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
