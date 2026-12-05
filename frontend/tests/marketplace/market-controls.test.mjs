@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { connectGameCarousel } from '../../src/marketplace/scripts/game-carousel.mjs';
 import { connectScrollToolbar } from '../../src/marketplace/scripts/scroll-toolbar.mjs';
-import { games } from '../../src/marketplace/scripts/games.mjs';
+import { games } from '../../src/shared/scripts/games.mjs';
 
 function carouselFixture(t, prefersReducedMotion) {
   let resize;

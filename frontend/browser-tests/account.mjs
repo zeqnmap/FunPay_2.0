@@ -379,3 +379,66 @@ test('creates a listing with a live buyer card, manages photos, edits status and
     }, { width });
   }
 });
+
+test('closes account dialogs on browser history navigation and leaves the destination usable', async () => {
+  await usePage(async (page) => {
+    await go(page, 'overview');
+    const goTo = (section) => page.locator(`.sidebar-link[href="#${section}"]`).click();
+    for (const [section, trigger, dialog] of [
+      ['profile', '#edit-profile', '#profile-dialog'],
+      ['purchases', '#review-purchase', '#purchase-dialog'],
+      ['settings', '#settings-password', '#settings-password-dialog'],
+      ['wallet', '.wallet-row', '#wallet-dialog'],
+      ['listings', '#new-listing', '#new-listing-dialog'],
+    ]) {
+      await goTo(section);
+      await page.locator(trigger).first().click();
+      await page.locator(`${dialog}[open]`).waitFor();
+      if (section === 'listings') await page.locator('#listing-title-input').fill('Незаконченный черновик');
+
+      await page.goBack();
+      await page.locator('#overview-view').waitFor();
+      await page.locator('dialog[open]').waitFor({ state: 'detached' });
+      await page.locator('.sidebar-link[href="#profile"]').click({ trial: true });
+
+      await page.goForward();
+      await page.locator(trigger).first().waitFor();
+      assert.equal(await page.locator('dialog[open]').count(), 0);
+      if (section === 'listings') {
+        await page.locator(trigger).click();
+        assert.equal(await page.locator('#listing-title-input').inputValue(), '');
+        await page.keyboard.press('Escape');
+        await page.locator('dialog[open]').waitFor({ state: 'detached' });
+      }
+      await page.goBack();
+      await page.locator('#overview-view').waitFor();
+    }
+  });
+});
+
+test('rejects whitespace-only profile names and usernames and trims valid edits', async () => {
+  await usePage(async (page) => {
+    await go(page, 'profile');
+    await button(page, 'Редактировать профиль').click();
+    const name = page.locator('#profile-name-input');
+    const handle = page.locator('#profile-handle-input');
+    const save = button(page, 'Сохранить');
+
+    await name.fill('   ');
+    await save.click();
+    assert.ok(await name.evaluate((field) => field.validity.patternMismatch));
+    assert.equal(await text(page, '#profile-name'), 'Алексей Шевцов');
+
+    await name.fill(' Мария Ковалёва ');
+    await handle.fill('  ');
+    await save.click();
+    assert.ok(await handle.evaluate((field) => field.validity.patternMismatch));
+    assert.equal(await text(page, '#profile-view [data-profile-handle]'), '@alexey.store');
+
+    await handle.fill(' @maria.demo ');
+    await save.click();
+    await page.locator('#profile-dialog[open]').waitFor({ state: 'detached' });
+    assert.equal(await text(page, '#profile-name'), 'Мария Ковалёва');
+    assert.equal(await text(page, '#profile-view [data-profile-handle]'), '@maria.demo');
+  });
+});

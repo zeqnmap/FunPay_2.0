@@ -6,9 +6,9 @@ export const base = process.env.FUNPAY_URL ?? 'http://127.0.0.1:8080';
 let browser;
 
 before(async () => {
-  browser = await chromium.launch(process.env.FUNPAY_CHROME
-    ? { executablePath: process.env.FUNPAY_CHROME }
-    : { channel: 'chrome' });
+  const executablePath = process.env.FUNPAY_CHROME;
+  const options = executablePath ? { executablePath } : process.env.CI ? {} : { channel: 'chrome' };
+  browser = await chromium.launch(options);
 });
 after(async () => { await browser?.close(); });
 

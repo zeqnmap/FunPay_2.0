@@ -1,4 +1,4 @@
-import { games } from './games.mjs';
+import { games } from '../../shared/scripts/games.mjs';
 
 const featuredOffers = [
   { id: 1, game: 'genshin', title: 'Аккаунт AR 60 · 18 героев 5★', type: 'Аккаунт', price: 8990, region: 'EU', delivery: 'auto', receiptMethod: 'account-login', seller: 'LunarStore', mark: '60', detailTitle: 'Игровой аккаунт', description: 'Аккаунт для поздних этапов игры. Доступен на ПК и мобильных устройствах.' },
