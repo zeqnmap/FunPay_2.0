@@ -59,8 +59,8 @@ export function ProfileEditor({ profile, avatar, target, onClose, onSave }: Prop
           <button id="close-dialog" onClick={dismiss} className="button close-button" type="button" aria-label="Закрыть" title="Закрыть">×</button>
         </div>
         <fieldset id="profile-fields" hidden={Boolean(contact)} disabled={Boolean(contact)} className="form-fields" aria-label="Данные профиля">
-          <label className="form-field">Имя<input id="profile-name-input" name="name" value={name} onChange={(event) => setName(event.currentTarget.value)} required maxLength={40} /></label>
-          <label className="form-field">Юзернейм<input id="profile-handle-input" name="handle" value={handle} onChange={(event) => setHandle(event.currentTarget.value)} required maxLength={40} /></label>
+          <label className="form-field">Имя<input id="profile-name-input" name="name" pattern=".*\S.*" value={name} onChange={(event) => setName(event.currentTarget.value)} required maxLength={40} /></label>
+          <label className="form-field">Юзернейм<input id="profile-handle-input" name="handle" pattern=".*\S.*" value={handle} onChange={(event) => setHandle(event.currentTarget.value)} required maxLength={40} /></label>
           <div className="profile-avatar-editor" role="group" aria-labelledby="avatar-title">
             <div className="profile-avatar" aria-hidden="true">
               <span id="avatar-preview-initials" data-avatar-initials="" hidden={Boolean(preview.image)}>{initials(profile.name)}</span>

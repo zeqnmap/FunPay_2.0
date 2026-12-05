@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { gameCovers } from '../../marketplace/scripts/games.mjs';
+import { gameCovers } from '../../shared/scripts/games.mjs';
 import type { Purchase } from '../accountTypes';
 import { confirmPurchase, filterPurchases, purchaseStatuses } from '../scripts/purchases/purchases.mjs';
 import { AccountDialog } from './AccountDialog';

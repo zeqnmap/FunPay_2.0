@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { SiteHeader } from '../shared/components/SiteHeader';
+import { AccountSectionContext } from './AccountSectionContext';
 import type { Contact, Purchase, SecurityField } from './accountTypes';
 import { demoProfile, updateProfile } from './scripts/account.mjs';
 import { demoPurchases } from './scripts/purchases/demo-data.mjs';
@@ -84,7 +85,7 @@ export function Account() {
     style: 'currency', currency: 'RUB', maximumFractionDigits: 0,
   }).format(demoSales.balance);
 
-  return <>
+  return <AccountSectionContext value={section}>
     <SiteHeader page="account" section={section} help="Имя и контакты можно изменить в профиле. Уведомления и безопасность доступны в настройках." />
     <div className="shell app-layout">
       <Sidebar section={section} />
@@ -100,5 +101,5 @@ export function Account() {
       <Seller mode={section === 'sales' || section === 'listings' ? section : null} seller={profile.name} balance={balance} />
     </div>
     <ProfileEditor profile={profile} avatar={avatar} target={editor} onClose={() => setEditor(null)} onSave={saveProfile} />
-  </>;
+  </AccountSectionContext>;
 }
