@@ -21,7 +21,7 @@ export default defineConfig({
     outDir: '../dist',
     emptyOutDir: true,
     rollupOptions: {
-      input: ['marketplace', 'account', 'messages'].map((page) => `${root}/${page}/index.html`),
+      input: ['marketplace', 'account', 'messages', 'auth'].map((page) => `${root}/${page}/index.html`),
     },
   },
 });
