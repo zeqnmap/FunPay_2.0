@@ -1,0 +1,114 @@
+.wallet-analytics-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 232px;
+  padding: clamp(14px, 2.1cqi, 24px);
+  background: #171824;
+}
+.wallet-analytics-card h2 { font-size: 1.0625rem; font-weight: 750; letter-spacing: -.025em; line-height: 1.25; }
+.wallet-analytics-card p { color: var(--muted); font-size: .8125rem; }
+
+.wallet-analytics-card-heading { display: flex; align-items: start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.wallet-analytics-card-heading p { margin-top: 4px; }
+.positive-change {
+  color: var(--success);
+  white-space: nowrap;
+}
+.wallet-analytics-card-heading .positive-change {
+  display: inline-flex;
+  padding: 3px 8px;
+  border: 1px solid #254734;
+  border-radius: var(--radius-pill);
+  background: var(--success-surface);
+  font-size: .75rem;
+  font-weight: 650;
+}
+.wallet-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .65fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.wallet-metrics dt { color: var(--muted); font-size: .6875rem; line-height: 1.25; }
+.wallet-metrics dd { margin-top: 4px; font-size: clamp(.9375rem, 1.5cqi, 1.2rem); font-weight: 750; font-variant-numeric: tabular-nums; }
+.wallet-metrics div { display: flex; flex-direction: column-reverse; justify-content: start; gap: 3px; }
+
+.chart-wrap { margin-top: auto; padding-top: 14px; }
+.chart-plot { position: relative; }
+.chart-wrap canvas { display: block; width: 100%; height: 120px; }
+#earnings-chart { cursor: crosshair; }
+#wallet-bar-chart, #wallet-bar-chart-labels {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: none;
+  column-gap: max(6px, 2%);
+  padding-inline: 8px;
+}
+#wallet-bar-chart {
+  position: relative;
+  align-items: end;
+  height: 72px;
+  padding-block: 10px 8px;
+}
+#wallet-bar-chart::before {
+  content: "";
+  position: absolute;
+  inset: 12px 8px 8px;
+  border-top: 1px solid #adb5d421;
+  background: linear-gradient(transparent calc(100% - 1px), #adb5d421 0) 0 0 / 100% calc(100% / 3);
+  pointer-events: none;
+}
+.wallet-bar-chart {
+  position: relative;
+  width: 100%;
+  min-height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: #625786;
+}
+.wallet-bar-chart.is-active { background: var(--accent); }
+.wallet-bar-chart:focus-visible { outline-offset: 2px; }
+.chart-point {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--canvas);
+  border-radius: 50%;
+  outline: 1px solid var(--accent);
+  background: var(--lilac-light);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.chart-labels {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  color: var(--muted);
+  font-size: .625rem;
+  text-align: center;
+}
+.chart-tooltip {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 116px;
+  padding: 8px 10px;
+  border: 1px solid var(--soft-edge);
+  border-radius: 12px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: .75rem;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+.chart-tooltip span, .chart-tooltip small { color: var(--muted); }
+.chart-tooltip strong { color: var(--lilac-light); font-size: .9375rem; }
+.wallet-bar-chart-tooltip { width: max-content; max-width: 100%; }
+.wallet-bar-chart-tooltip .positive-change { color: var(--success); }
+.wallet-bar-chart-tooltip .negative-change { color: #ffc2cb; }
+
+#wallet-analytics-period { min-height: 34px; font-size: .75rem; }
+@container (max-width: 21rem) { .wallet-metrics { gap: 5px; } }

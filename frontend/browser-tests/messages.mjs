@@ -62,6 +62,35 @@ test('preserves direct chat URLs, shared navigation, profile information and key
   }
 });
 
+test('shares the skyline and sidebar frame with the account', async () => {
+  await usePage(async (page) => {
+    const skyline = () => page.locator('body').evaluate((body) => getComputedStyle(body, '::before').backgroundImage);
+    const frame = (sidebar) => sidebar.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.border, style.borderRadius];
+    });
+
+    await page.goto(base + '/account/');
+    const accountSidebar = page.getByRole('complementary', { name: 'Разделы кабинета' });
+    const accountFrame = await frame(accountSidebar);
+    const accountSkyline = await skyline();
+    assert.match(accountSkyline, /marketplace-skyline/);
+
+    await page.goto(messagesUrl);
+    const sidebar = page.locator('.conversation-sidebar');
+    const thread = page.getByRole('region', { name: 'Переписка' });
+    await sidebar.waitFor();
+    assert.equal(await skyline(), accountSkyline);
+    assert.deepEqual(await frame(sidebar), accountFrame);
+
+    const listBox = await sidebar.boundingBox();
+    const threadBox = await thread.boundingBox();
+    assert.ok(listBox && threadBox);
+    assert.ok(listBox.x + listBox.width < threadBox.x);
+    assert.equal(listBox.y + listBox.height, threadBox.y + threadBox.height);
+  });
+});
+
 test('filters by name, username and product and retains chronological incoming and outgoing history', async () => {
   await usePage(async (page) => {
     await page.goto(messagesUrl);

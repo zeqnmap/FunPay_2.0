@@ -1,4 +1,4 @@
-export function Overview({ active, name, balance }: { active: boolean; name: string; balance: string }) {
+export function Overview({ active, name }: { active: boolean; name: string }) {
   return (
     <main id="overview-view" className="content" hidden={!active}>
       <header className="page-heading"><h1>Личный кабинет</h1></header>
@@ -54,7 +54,7 @@ export function Overview({ active, name, balance }: { active: boolean; name: str
             <li><a className="overview-link" href="#sales">
               <span className="overview-link-copy">
                 <strong>Мои продажи</strong>
-                <small>Посмотреть заказы и статистику выручки</small>
+                <small>Посмотреть заказы покупателей</small>
               </span>
               <span className="overview-arrow" aria-hidden="true">→</span>
             </a></li>
@@ -65,8 +65,8 @@ export function Overview({ active, name, balance }: { active: boolean; name: str
       <section className="panel overview-balance" aria-labelledby="overview-balance-title">
         <span className="sidebar-mark" aria-hidden="true"><span className="icon icon-wallet"></span></span>
         <div className="overview-balance-copy">
-          <h2 id="overview-balance-title">Доступный баланс</h2>
-          <p id="overview-balance">{balance}</p>
+          <h2 id="overview-balance-title">Баланс</h2>
+          <p>Доступные средства, выручка и история операций</p>
         </div>
         <a className="button button-quiet" href="#wallet">Открыть баланс</a>
       </section>

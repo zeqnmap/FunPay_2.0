@@ -3,6 +3,8 @@ import type { CSSProperties, MouseEvent } from 'react';
 import { demoLedger, demoWalletBalance } from '../scripts/wallet/demo-data.mjs';
 import { filterLedger, groupLedgerByDay, ledgerCsv, operationTypes, summarizeLedger } from '../scripts/wallet/ledger.mjs';
 import { AccountDialog } from './AccountDialog';
+import { AccountBalance } from './AccountBalance';
+import { WalletAnalytics } from './WalletAnalytics';
 
 type Operation = {
   id: string;
@@ -18,7 +20,7 @@ type Props = {
   active: boolean;
   balanceHidden: boolean;
   setBalanceHidden: (hidden: boolean) => void;
-  onOrder: (id: string) => void;
+  onPurchaseSearch: (id: string) => void;
 };
 
 const moneyOptions = { style: 'currency', currency: 'RUB', minimumFractionDigits: 0, maximumFractionDigits: 2 } as const;
@@ -31,7 +33,7 @@ const months = Array.from(new Set<string>((demoLedger as Operation[]).map(({ tim
 const barShare = (share: number) => ({ '--wallet-bar-share': `${share * 100}%` }) as CSSProperties;
 const operationInfo = (operation: Operation) => operationTypes[operation.type];
 
-export function Wallet({ active, balanceHidden, setBalanceHidden, onOrder }: Props) {
+export function Wallet({ active, balanceHidden, setBalanceHidden, onPurchaseSearch }: Props) {
   const [period, setPeriod] = useState('all');
   const [query, setQuery] = useState('');
   const [type, setType] = useState('all');
@@ -63,7 +65,9 @@ export function Wallet({ active, balanceHidden, setBalanceHidden, onOrder }: Pro
 
   function goToOrder(event: MouseEvent<HTMLAnchorElement>) {
     if (!selected?.orderId || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    onOrder(selected.orderId);
+    event.preventDefault();
+    if (selected.type !== 'sale') onPurchaseSearch(selected.orderId);
+    window.location.hash = event.currentTarget.hash;
     trigger.current = null;
     dismiss();
   }
@@ -111,33 +115,24 @@ export function Wallet({ active, balanceHidden, setBalanceHidden, onOrder }: Pro
 
   return (
     <main id="wallet-view" className="content" hidden={!active}>
-      <header className="page-heading">
-        <h1>Баланс</h1>
-        <a className="button button-quiet" href="#purchases">Мои покупки <span aria-hidden="true">→</span></a>
-      </header>
+      <header className="page-heading"><h1>Баланс</h1></header>
 
-      <div className="wallet-top">
-        <section className="panel wallet-card" aria-labelledby="wallet-card-title">
-          <div className="wallet-card-header">
-            <span className="wallet-card-brand"><span className="sidebar-mark" aria-hidden="true"><span className="icon icon-wallet"></span></span>Marketplace</span>
-            <button id="wallet-privacy" onClick={() => setBalanceHidden(!balanceHidden)} className="button button-small button-quiet" type="button">{balanceHidden ? "Показать суммы" : "Скрыть суммы"}</button>
-          </div>
-          <div className="wallet-available">
-            <h2 id="wallet-card-title">Доступно на балансе</h2>
-            <p id="wallet-balance" aria-label={amountLabel}>{amount(demoWalletBalance)}</p>
-          </div>
-          <p className="wallet-card-note">Демонстрационный кошелёк</p>
-        </section>
+      <div className="wallet-dashboard">
+        <AccountBalance value={amount(demoWalletBalance)} hiddenAmounts={balanceHidden}
+          onToggleAmounts={() => setBalanceHidden(!balanceHidden)} />
+        <WalletAnalytics active={active} hideAmounts={balanceHidden} />
+      </div>
 
+      <div className="wallet-statement">
         <section className="panel wallet-summary" aria-labelledby="wallet-summary-title">
           <div className="wallet-summary-heading">
             <h2 id="wallet-summary-title">Движение средств</h2>
             <label className="wallet-period">
               <span className="sr-only">Период выписки</span>
               <select id="wallet-period" value={period} onChange={(event) => setPeriod(event.currentTarget.value)}>
-                      <option value="all">Всё время</option>
-                      {months.map((month) => <option key={month} value={month}>{monthLabel.format(new Date(month + "-01T12:00:00+03:00"))}</option>)}
-                    </select>
+                <option value="all">Всё время</option>
+                {months.map((month) => <option key={month} value={month}>{monthLabel.format(new Date(month + "-01T12:00:00+03:00"))}</option>)}
+              </select>
             </label>
           </div>
           <dl className="wallet-totals">
@@ -153,42 +148,40 @@ export function Wallet({ active, balanceHidden, setBalanceHidden, onOrder }: Pro
             </div>
           </dl>
         </section>
-      </div>
-
-      <section className="panel wallet-history" aria-labelledby="wallet-history-title">
-        <div className="wallet-toolbar">
-          <div className="wallet-history-top">
-            <div className="wallet-history-heading">
-              <h2 id="wallet-history-title">История операций</h2>
-              <p id="wallet-count" role="status">Показано {visible.length}</p>
+        <section className="panel wallet-history" aria-labelledby="wallet-history-title">
+          <div className="wallet-toolbar">
+            <div className="wallet-history-top">
+              <div className="wallet-history-heading">
+                <h2 id="wallet-history-title">История операций</h2>
+                <p id="wallet-count" role="status">Показано {visible.length}</p>
+              </div>
+              <button id="wallet-export" disabled={!visible.length} onClick={exportCsv} type="button" className="button button-small button-quiet">Скачать CSV <span aria-hidden="true">↓</span></button>
             </div>
-            <button id="wallet-export" disabled={!visible.length} onClick={exportCsv} type="button" className="button button-small button-quiet">Скачать CSV <span aria-hidden="true">↓</span></button>
+            <label className="wallet-search">
+              <span className="sr-only">Поиск по названию, продавцу или номеру</span>
+              <span className="search-icon" aria-hidden="true"></span>
+              <input id="wallet-search" ref={search} value={query} onChange={(event) => setQuery(event.currentTarget.value)} type="search" placeholder="Название, продавец или номер" />
+            </label>
+            <div id="wallet-filters" className="wallet-filters" role="group" aria-label="Тип операции">
+              <button type="button" data-wallet-filter="all" aria-pressed={type === "all"} onClick={() => setType("all")}>Все</button>
+              <button type="button" data-wallet-filter="purchase" aria-pressed={type === "purchase"} onClick={() => setType("purchase")}>Покупки</button>
+              <button type="button" data-wallet-filter="income" aria-pressed={type === "income"} onClick={() => setType("income")}>Поступления</button>
+              <button type="button" data-wallet-filter="withdrawal" aria-pressed={type === "withdrawal"} onClick={() => setType("withdrawal")}>Выводы</button>
+            </div>
           </div>
-          <label className="wallet-search">
-            <span className="sr-only">Поиск по названию, продавцу или номеру</span>
-            <span className="search-icon" aria-hidden="true"></span>
-            <input id="wallet-search" ref={search} value={query} onChange={(event) => setQuery(event.currentTarget.value)} type="search" placeholder="Название, продавец или номер" />
-          </label>
-          <div id="wallet-filters" className="wallet-filters" role="group" aria-label="Тип операции">
-            <button type="button" data-wallet-filter="all" aria-pressed={type === "all"} onClick={() => setType("all")}>Все</button>
-            <button type="button" data-wallet-filter="purchase" aria-pressed={type === "purchase"} onClick={() => setType("purchase")}>Покупки</button>
-            <button type="button" data-wallet-filter="income" aria-pressed={type === "income"} onClick={() => setType("income")}>Поступления</button>
-            <button type="button" data-wallet-filter="withdrawal" aria-pressed={type === "withdrawal"} onClick={() => setType("withdrawal")}>Выводы</button>
+          <div id="wallet-operations">{days.map(([day, entries]) => (
+                <section className="wallet-day" key={day}>
+                  <h3>{dayLabel.format(new Date(day + "T12:00:00+03:00"))}</h3>
+                  <ul role="list">{entries.map(operationRow)}</ul>
+                </section>
+              ))}</div>
+          <div id="wallet-empty" className="wallet-empty" hidden={visible.length > 0}>
+            <h3>Операции не найдены</h3>
+            <p>Измените запрос, тип операции или период.</p>
+            <button id="wallet-reset" onClick={reset} className="button button-quiet" type="button">Сбросить фильтры</button>
           </div>
-        </div>
-        <div id="wallet-operations">{days.map(([day, entries]) => (
-              <section className="wallet-day" key={day}>
-                <h3>{dayLabel.format(new Date(day + "T12:00:00+03:00"))}</h3>
-                <ul role="list">{entries.map(operationRow)}</ul>
-              </section>
-            ))}</div>
-        <div id="wallet-empty" className="wallet-empty" hidden={visible.length > 0}>
-          <h3>Операции не найдены</h3>
-          <p>Измените запрос, тип операции или период.</p>
-          <button id="wallet-reset" onClick={reset} className="button button-quiet" type="button">Сбросить фильтры</button>
-        </div>
-      </section>
-
+        </section>
+      </div>
 
       <AccountDialog active={Boolean(selected)} onDismiss={dismiss} initialFocus=".close-button" id="wallet-dialog" className="profile-dialog wallet-dialog" aria-labelledby="wallet-dialog-title">
         <div className="wallet-dialog-body">
@@ -211,7 +204,9 @@ export function Wallet({ active, balanceHidden, setBalanceHidden, onOrder }: Pro
           </dl>
           <div className="wallet-dialog-actions">
             <button id="wallet-copy" onClick={copy} className="button button-quiet" type="button">Скопировать номер</button>
-            <a id="wallet-order-link" hidden={!selected?.orderId} onClick={goToOrder} className="button button-quiet" href="#purchases">Найти заказ в покупках <span aria-hidden="true">→</span></a>
+            <a id="wallet-order-link" hidden={!selected?.orderId} onClick={goToOrder} className="button button-quiet" href={selected?.type === "sale" ? "#sales" : "#purchases"}>
+              {selected?.type === "sale" ? "Открыть мои продажи" : "Найти заказ в покупках"} <span aria-hidden="true">→</span>
+            </a>
           </div>
           <p id="wallet-feedback" className="feedback" role="status">{feedback}</p>
         </div>

@@ -144,11 +144,7 @@
   font-weight: 600;
 }
 
-.overview-balance p {
-  font-size: 1.375rem;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-}
+.overview-balance p { color: var(--muted); font-size: .875rem; }
 
 .overview-balance .button { text-decoration: none; }
 
