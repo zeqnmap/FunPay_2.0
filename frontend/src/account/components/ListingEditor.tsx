@@ -19,7 +19,7 @@ export function ListingEditor({ listing, status, setStatus, onClose, onSave }: P
         <p id="listing-dialog-name" className="dialog-listing-name">{listing?.title}</p>
         <p id="listing-dialog-description" className="dialog-listing-description" hidden={!listing?.description}>{listing?.description}</p>
         <label className="form-field">Статус
-          <select id="listing-status-input" className="sales-field" name="status" value={status} onChange={(event) => setStatus(event.currentTarget.value)}>
+          <select id="listing-status-input" className="listing-field" name="status" value={status} onChange={(event) => setStatus(event.currentTarget.value)}>
             <option>Черновик</option><option>Активно</option><option>На модерации</option><option>Продано</option>
           </select>
         </label>

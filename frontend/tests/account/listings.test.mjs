@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { sellerListings, filterSellerListings, removeListing, updateListingStatus } from '../../src/account/scripts/listings/seller-listings.mjs';
 
 import { demoListings } from '../../src/account/scripts/listings/demo-data.mjs';
 import { filterListings, formatListingPrice, promoteListings } from '../../src/account/scripts/listings/listings.mjs';
@@ -27,4 +28,18 @@ test('empty selection leaves listings unchanged', () => {
 test('formats whole and fractional listing prices', () => {
   assert.match(formatListingPrice(499.50), /^499,50\s₽$/);
   assert.match(formatListingPrice(499), /^499\s₽$/);
+});
+
+test('filters seller listings by a case-insensitive query and status', () => {
+  assert.deepEqual(filterSellerListings(sellerListings, ' XBOX ', 'Xbox', 'Активно').map(({ id }) => id), [3]);
+  assert.deepEqual(filterSellerListings(sellerListings, 'steam', 'Steam', 'Продано'), []);
+});
+
+test('updates or removes only the targeted listing', () => {
+  const updated = updateListingStatus(sellerListings, 2, 'Активно');
+  const remaining = removeListing(updated, 4);
+  assert.equal(updated.find(({ id }) => id === 2).status, 'Активно');
+  assert.equal(sellerListings.find(({ id }) => id === 2).status, 'На модерации');
+  assert.equal(remaining.some(({ id }) => id === 4), false);
+  assert.equal(remaining.length, sellerListings.length - 1);
 });

@@ -1,21 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
-import { drawLineChart } from '../scripts/sales/draw-line-chart.mjs';
-import { demoSales, earningsChangePercent, earningsSharePercent, nearestEarningsPointIndex } from '../scripts/sales/sales.mjs';
+import { drawLineChart } from '../scripts/wallet/draw-line-chart.mjs';
+import { analyticsPeriods, earningsChangePercent, earningsSharePercent, nearestEarningsPointIndex } from '../scripts/wallet/analytics.mjs';
 
-export type SalesPeriod = keyof typeof demoSales.periods;
-type Props = {
-  active: boolean;
-  period: SalesPeriod;
-  setPeriod: (period: SalesPeriod) => void;
-  balance: string;
-  onFeedback: (message: string) => void;
-};
+type Period = keyof typeof analyticsPeriods;
+type Props = { active: boolean; hideAmounts: boolean };
 
 const rubles = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
 const signedPercent = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
 
-export function SalesAnalytics({ active, period, setPeriod, balance, onFeedback }: Props) {
+export function WalletAnalytics({ active, hideAmounts }: Props) {
+  const [period, setPeriod] = useState<Period>('week');
+  const showCharts = active && !hideAmounts;
   const canvas = useRef<HTMLCanvasElement>(null);
   const chart = useRef<ReturnType<typeof drawLineChart>>(undefined);
   const bars = useRef<HTMLDivElement>(null);
@@ -23,17 +19,17 @@ export function SalesAnalytics({ active, period, setPeriod, balance, onFeedback 
   const [pointIndex, setPointIndex] = useState(-1);
   const [barIndex, setBarIndex] = useState(-1);
   const [barPosition, setBarPosition] = useState<{ left: number; top: number }>();
-  const data = demoSales.periods[period];
+  const data = analyticsPeriods[period];
   const change = `+${data.change.toLocaleString('ru-RU')}%`;
-  const point = active ? chart.current?.points[pointIndex] : undefined;
-  const activeBar = active && barIndex >= 0 ? barInfo(barIndex) : undefined;
+  const point = showCharts ? chart.current?.points[pointIndex] : undefined;
+  const activeBar = showCharts && barIndex >= 0 ? barInfo(barIndex) : undefined;
   const maximum = Math.max(1, ...data.earnings) * 1.15;
 
   useLayoutEffect(() => {
     const element = canvas.current;
-    if (!active || !element) return;
     setPointIndex(-1);
     setBarIndex(-1);
+    if (!showCharts || !element) return;
     function draw() {
       if (!element) return;
       chart.current = drawLineChart(element, data.earnings);
@@ -43,13 +39,13 @@ export function SalesAnalytics({ active, period, setPeriod, balance, onFeedback 
     const observer = new ResizeObserver(draw);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [active, data]);
+  }, [showCharts, data]);
 
   useLayoutEffect(() => {
     const host = bars.current;
     const tip = tooltip.current;
     const bar = host?.children.item(barIndex);
-    if (!active || !host || !tip || !bar) return;
+    if (!showCharts || !host || !tip || !bar) return;
 
     function place() {
       if (!host || !tip || !bar) return;
@@ -62,7 +58,7 @@ export function SalesAnalytics({ active, period, setPeriod, balance, onFeedback 
     place();
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
-  }, [active, barIndex, data]);
+  }, [showCharts, barIndex, data]);
 
   function barInfo(index: number) {
     const label = data.labels[index];
@@ -90,7 +86,7 @@ export function SalesAnalytics({ active, period, setPeriod, balance, onFeedback 
     function hide() {
       setBarIndex((current) => current === index ? -1 : current);
     }
-    return <button key={label} type="button" className={barIndex === index ? 'sales-bar is-active' : 'sales-bar'}
+    return <button key={label} type="button" className={barIndex === index ? 'wallet-bar-chart is-active' : 'wallet-bar-chart'}
       style={{ height: `${value / maximum * 100}%` }} aria-label={`${label}. ${revenue}. ${comparison}`}
       onPointerEnter={show} onFocus={show} onClick={show}
       onPointerLeave={(event) => { if (!event.currentTarget.matches(':focus-visible')) hide(); }}
@@ -98,64 +94,59 @@ export function SalesAnalytics({ active, period, setPeriod, balance, onFeedback 
   }
 
   return (
-    <section id="sales-overview" className="sales-overview" aria-label="Сводка" hidden={!active}>
-      <article className="panel sales-card balance-card">
-        <h2>Доступный баланс</h2>
-        <strong id="sales-balance" className="balance-value">{balance}</strong>
-        <p>Средства доступны для выплаты</p>
-        <div className="balance-actions">
-          <button id="withdraw" onClick={() => onFeedback("Заявка на выплату будет доступна после подключения платежного контура.")} className="button button-primary" type="button">Вывести</button>
-          <button id="add-funds" onClick={() => onFeedback("Пополнение доступно после подключения тестового платежного контура.")} className="button button-quiet" type="button">Пополнить</button>
-        </div>
-      </article>
-      <article className="panel sales-card chart-card" data-sales-only="">
-        <div className="sales-card-heading">
+    <>
+      <article className="panel wallet-analytics-card">
+        <div className="wallet-analytics-card-heading">
           <div><h2>Выручка</h2><p id="earnings-title">Последние {data.label}</p></div>
-          <span id="earnings-change" className="positive-change">{change}</span>
+          <span id="earnings-change" className="positive-change" hidden={hideAmounts}>{change}</span>
         </div>
-        <div className="chart-wrap">
+        <div className="chart-wrap" hidden={hideAmounts}>
           <div className="chart-plot">
             <canvas id="earnings-chart" ref={canvas} role="img" aria-label={`Линейный график выручки за последние ${data.label}`}
-                    aria-describedby={point ? "earnings-tooltip" : undefined} onPointerEnter={showPoint} onPointerMove={showPoint} onPointerLeave={() => setPointIndex(-1)} />
+              aria-describedby={point ? "earnings-tooltip" : undefined} onPointerEnter={showPoint} onPointerMove={showPoint} onPointerLeave={() => setPointIndex(-1)} />
             <span id="earnings-point" className="chart-point" aria-hidden="true" hidden={!point} style={point && { left: point.x, top: point.y }}></span>
             <div id="earnings-tooltip" className="chart-tooltip" role="status" hidden={!point} style={point && { left: Math.min(Math.max(point.x, 58), chart.current!.width - 58), top: point.y - 10 }}>
-                    {point && <><span>{data.labels[pointIndex]}</span><strong>{earningsSharePercent(data.earnings, pointIndex).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}%</strong><small>{rubles.format(data.earnings[pointIndex])} выручки</small></>}
-                  </div>
+              {point && <>
+                <span>{data.labels[pointIndex]}</span>
+                <strong>{earningsSharePercent(data.earnings, pointIndex).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}%</strong>
+                <small>{rubles.format(data.earnings[pointIndex])} выручки</small>
+              </>}
+            </div>
           </div>
           <div id="earnings-labels" className="chart-labels" aria-hidden="true">{data.labels.map((label) => <span key={label}>{label.replace(" ноября", " нояб.")}</span>)}</div>
         </div>
       </article>
-      <article className="panel sales-card chart-card metrics-card" data-sales-only="">
-        <div className="sales-card-heading">
+      <article className="panel wallet-analytics-card">
+        <div className="wallet-analytics-card-heading">
           <div><h2>Ключевые показатели</h2><p id="statistics-title">За {data.label}</p></div>
-          <label className="sales-select">
+          <label className="wallet-period">
             <span className="sr-only">Период аналитики</span>
-            <select id="sales-period" value={period} onChange={(event) => setPeriod(event.currentTarget.value as SalesPeriod)} className="sales-field">
+            <select id="wallet-analytics-period" value={period} onChange={(event) => setPeriod(event.currentTarget.value as Period)}>
               <option value="week">7 дней</option>
               <option value="month">30 дней</option>
               <option value="quarter">90 дней</option>
             </select>
           </label>
         </div>
-        <dl className="sales-metrics">
-          <div><dt>Общая выручка</dt><dd id="sales-total">{rubles.format(data.total)}</dd></div>
-          <div><dt>Заказы</dt><dd id="sales-orders">{data.orders}</dd></div>
-          <div><dt>К прошлому периоду</dt><dd id="sales-change" className="positive-change">{change}</dd></div>
+        <dl className="wallet-metrics">
+          <div><dt>Общая выручка</dt><dd id="wallet-sales-total" aria-label={hideAmounts ? "Сумма скрыта" : undefined}>{hideAmounts ? "•••• ₽" : rubles.format(data.total)}</dd></div>
+          <div><dt>Заказы</dt><dd id="wallet-sales-orders">{data.orders}</dd></div>
+          <div><dt>К прошлому периоду</dt><dd id="wallet-sales-change" className="positive-change">{hideAmounts ? "—" : change}</dd></div>
         </dl>
-        <div className="chart-wrap">
+        <div className="chart-wrap" hidden={hideAmounts}>
           <div className="chart-plot">
-            <div id="sales-bar-chart" ref={bars} role="group" aria-label={`Столбчатая диаграмма выручки за последние ${data.label}`}>
-                    {data.earnings.map((value, index) => barButton(value, index))}
-                  </div>
-            <div id="sales-bar-tooltip" className="chart-tooltip sales-bar-tooltip" ref={tooltip} aria-hidden="true" hidden={!activeBar} style={barPosition}>
+            <div id="wallet-bar-chart" ref={bars} role="group" aria-label={`Столбчатая диаграмма выручки за последние ${data.label}`}>
+              {data.earnings.map((value, index) => barButton(value, index))}
+            </div>
+            <div id="wallet-bar-chart-tooltip" className="chart-tooltip wallet-bar-chart-tooltip" ref={tooltip} aria-hidden="true" hidden={!activeBar} style={barPosition}>
               <span>{activeBar?.label}</span>
-                  <strong>{activeBar?.revenue}</strong>
-                  <small className={activeBar?.tone}>{activeBar?.comparison}</small>
+              <strong>{activeBar?.revenue}</strong>
+              <small className={activeBar?.tone}>{activeBar?.comparison}</small>
             </div>
           </div>
-          <div id="sales-bar-labels" className="chart-labels" aria-hidden="true">{data.labels.map((label) => <span key={label}>{label.replace(" ноября", "").replace("Нед. ", "Н")}</span>)}</div>
+          <div id="wallet-bar-chart-labels" className="chart-labels" aria-hidden="true">{data.labels.map((label) => <span key={label}>{label.replace(" ноября", "").replace("Нед. ", "Н")}</span>)}</div>
         </div>
       </article>
-    </section>
+    </>
   );
 }

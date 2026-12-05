@@ -33,6 +33,10 @@ test('preserves direct links, reloads, history, sidebar and shared header across
         await page.reload();
         await page.getByRole('heading', { level: 1, name: title, exact: true }).waitFor();
         assert.equal(await page.locator('main:visible').count(), 1);
+        assert.equal(await page.locator('#wallet-analytics-period').isVisible(), section === 'wallet');
+        assert.equal(await page.locator('#wallet-balance').isVisible(), section === 'wallet');
+        assert.equal(await page.locator('#seller-orders-title').isVisible(), section === 'sales');
+        assert.equal(await page.locator('#seller-listings').isVisible(), section === 'listings');
         assert.equal(await page.locator('.sidebar-link[aria-current="page"]').getAttribute('href'), '#' + section);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${section} overflow at ${width}px`);
       }
@@ -195,6 +199,14 @@ test('confirms a purchase and keeps purchase search in sync with wallet details 
     await page.waitForURL('**/account/#purchases');
     assert.equal(await page.locator('#purchases-search').inputValue(), 'FP-1048');
     assert.equal(await text(page, '.purchase-row .purchase-status'), 'Завершён');
+    await page.locator('.sidebar-link[href="#wallet"]').click();
+    await page.locator('[data-wallet-filter="income"]').click();
+    await page.locator('#wallet-search').clear();
+    await page.locator('[data-operation="W-2288"]').click();
+    assert.equal(await text(page, '#wallet-dialog-order'), 'FS-1023');
+    await page.locator('#wallet-order-link').click();
+    await page.waitForURL('**/account/#sales');
+    await page.getByText('FS-1023', { exact: true }).waitFor();
   });
 });
 
@@ -282,26 +294,63 @@ test('sends support messages with and without a linked order, manages attachment
   });
 });
 
-test('changes sales periods and renders chart values and keyboard tooltips', async () => {
+test('changes wallet analytics periods, renders chart tooltips and hides financial amounts', async () => {
   await usePage(async (page) => {
-    await go(page, 'sales');
-    await page.locator('#sales-period').selectOption('month');
-    assert.equal(await text(page, '#sales-orders'), '119');
-    assert.match(await text(page, '#sales-total'), /102\s900\s₽/);
-    const bar = page.locator('.sales-bar').nth(1);
+    await go(page, 'wallet');
+    const period = page.locator('#wallet-analytics-period');
+    const statementPeriod = page.locator('#wallet-period');
+    const initialStatementPeriod = await statementPeriod.inputValue();
+    assert.equal(await text(page, '#wallet-sales-orders'), '32');
+    await period.selectOption('month');
+    assert.equal(await statementPeriod.inputValue(), initialStatementPeriod);
+    assert.equal(await text(page, '#wallet-sales-orders'), '119');
+    assert.match(await text(page, '#wallet-sales-total'), /102\s900\s₽/);
+    const bar = page.locator('button.wallet-bar-chart').nth(1);
     await bar.focus();
-    await page.locator('#sales-bar-tooltip').getByText(/1\s640\s₽/).waitFor();
+    await page.locator('#wallet-bar-chart-tooltip').getByText(/1\s640\s₽/).waitFor();
     const chart = page.locator('#earnings-chart');
     await chart.hover({ position: { x: 30, y: 30 } });
     await page.locator('#earnings-tooltip').waitFor();
     assert.ok(await chart.evaluate((canvas) => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(Boolean)));
-    await page.locator('#open-log').click();
-    assert.match(await text(page, '#sales-feedback'), /За 30 дней/);
+    await period.selectOption('quarter');
+    assert.equal(await text(page, '#wallet-sales-orders'), '304');
+    await page.locator('#wallet-privacy').click();
+    assert.equal(await text(page, '#wallet-sales-total'), '•••• ₽');
+    assert.ok(!await chart.isVisible());
+    assert.ok(!await bar.isVisible());
+    await page.locator('#wallet-privacy').click();
+    await chart.waitFor();
+    assert.match(await text(page, '#wallet-sales-total'), /271\s400\s₽/);
     await page.locator('#withdraw').click();
-    assert.match(await text(page, '#sales-feedback'), /Заявка на выплату/);
+    assert.match(await text(page, '#wallet-action-feedback'), /Заявка на выплату/);
     await page.locator('#add-funds').click();
-    assert.match(await text(page, '#sales-feedback'), /Пополнение доступно/);
+    assert.match(await text(page, '#wallet-action-feedback'), /Пополнение доступно/);
   });
+});
+
+test('keeps listing filters above the results and applies them together', async () => {
+  for (const width of [320, 390, 768, 1280, 1440]) {
+    await usePage(async (page) => {
+      await go(page, 'listings');
+      const filters = page.getByRole('group', { name: 'Фильтры объявлений' });
+      const results = page.getByRole('region', { name: 'МОИ ОБЪЯВЛЕНИЯ' });
+      const filterBox = await filters.boundingBox();
+      const resultBox = await results.boundingBox();
+      assert.ok(filterBox && resultBox);
+      assert.ok(filterBox.y + filterBox.height <= resultBox.y, `Filters should be above results at ${width}px`);
+      assert.ok(Math.abs(filterBox.x - resultBox.x) < 1, `Left edges should align at ${width}px`);
+      assert.ok(Math.abs(filterBox.width - resultBox.width) < 1, `Width should match at ${width}px`);
+
+      await filters.getByRole('searchbox').fill('цифровой');
+      await filters.getByRole('combobox', { name: 'Игра или категория' }).selectOption('Xbox');
+      const status = filters.getByRole('combobox', { name: 'Статус объявления' });
+      await status.selectOption('Активно');
+      await results.getByRole('row', { name: /Цифровой код Xbox/ }).waitFor();
+      assert.equal(await page.locator('#seller-listings tr').count(), 1);
+      await status.selectOption('Продано');
+      await results.getByText('Нет объявлений, которые подходят этому фильтру.').waitFor();
+    }, { width });
+  }
 });
 
 test('creates a listing with a live buyer card, manages photos, edits status and deletes the draft', async () => {
@@ -369,10 +418,12 @@ test('creates a listing with a live buyer card, manages photos, edits status and
       assert.ok(await active(edit));
       await page.locator('.sidebar-link[href="#sales"]').click();
       await page.getByRole('heading', { name: 'Мои продажи', exact: true }).waitFor();
-      await row.waitFor();
+      await row.waitFor({ state: 'hidden' });
+      await page.getByRole('heading', { name: 'Заказы покупателей' }).waitFor();
       await page.locator('.sidebar-link[href="#listings"]').click();
+      await row.waitFor();
       await page.locator('#listing-search').fill('Черновик Steam');
-      assert.equal(await page.locator('#sales-listings tr').count(), 1);
+      assert.equal(await page.locator('#seller-listings tr').count(), 1);
       page.once('dialog', (confirmation) => confirmation.accept());
       await button(page, 'Удалить: Черновик Steam').click();
       await page.getByText('Нет объявлений, которые подходят этому фильтру.').waitFor();

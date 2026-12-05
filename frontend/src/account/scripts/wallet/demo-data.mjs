@@ -1,4 +1,5 @@
 import { demoPurchases } from '../purchases/demo-data.mjs';
+import { sellerOrders } from '../sales/orders.mjs';
 import { buildLedger } from './ledger.mjs';
 
 const openingBalance = 7429;
@@ -13,11 +14,15 @@ const purchases = [
   return { id, orderId, timestamp: `${date}T${time}:00+03:00`, title, counterparty: seller, type: 'purchase', amount: -price };
 });
 const [refundedPurchase] = purchases.filter(({ orderId }) => orderId === 'FP-1028');
+const sales = sellerOrders.filter(({ walletOperationId }) => walletOperationId)
+  .map(({ id, walletOperationId, date, price, title }) => ({
+    id: walletOperationId, orderId: id, timestamp: date, title, counterparty: 'Marketplace', type: 'sale', amount: price,
+  }));
 
 export const demoLedger = buildLedger([
   ...purchases,
   { id: 'W-2290', timestamp: '2026-12-03T09:10:00+03:00', title: 'Пополнение кошелька', counterparty: 'Банковская карта', type: 'topup', amount: 2000 },
-  { id: 'W-2288', timestamp: '2026-12-02T13:15:00+03:00', title: 'Выручка за продажу', counterparty: 'Marketplace', type: 'sale', amount: 1250 },
+  ...sales,
   { id: 'W-2287', timestamp: '2026-12-01T10:42:00+03:00', title: 'Вывод на карту', counterparty: 'Банковская карта', type: 'withdrawal', amount: -1500 },
   { id: 'W-2285', timestamp: '2026-11-28T12:40:00+03:00', title: 'Пополнение кошелька', counterparty: 'Банковская карта', type: 'topup', amount: 5000 },
   { ...refundedPurchase, id: 'W-2283', timestamp: '2026-11-25T18:05:00+03:00', type: 'refund', amount: -refundedPurchase.amount },

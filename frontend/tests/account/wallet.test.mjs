@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { demoPurchases } from '../../src/account/scripts/purchases/demo-data.mjs';
-import { demoSales } from '../../src/account/scripts/sales/sales.mjs';
+import { earningsChangePercent, earningsSharePercent, nearestEarningsPointIndex, sumEarnings } from '../../src/account/scripts/wallet/analytics.mjs';
 import { demoLedger, demoWalletBalance } from '../../src/account/scripts/wallet/demo-data.mjs';
 import { buildLedger, filterLedger, groupLedgerByDay, ledgerCsv, summarizeLedger } from '../../src/account/scripts/wallet/ledger.mjs';
 
-test('keeps the wallet balance consistent with the overview and with each posted operation', () => {
+test('keeps the wallet balance consistent with each posted operation', () => {
   assert.equal(demoWalletBalance, 8460);
-  assert.equal(demoWalletBalance, demoSales.balance);
   assert.equal(demoWalletBalance, demoLedger[0].balance);
   for (let index = 0; index < demoLedger.length - 1; index++) {
     assert.equal(demoLedger[index].balance, demoLedger[index + 1].balance + demoLedger[index].amount);
@@ -55,4 +54,39 @@ test('exports only the requested operations and safely escapes spreadsheet text'
   assert.equal(csv.charCodeAt(0), 0xFEFF);
   assert.match(csv, /"W-2291";"Покупка";"' =1\+1";"Продавец ""A""";"FP-1048";-1490;8460$/);
   assert.doesNotMatch(csv, /W-2290/);
+});
+
+test('calculates earnings total without mutating the source values', () => {
+  const values = [180, 230, 165];
+  assert.equal(sumEarnings(values), 575);
+  assert.deepEqual(values, [180, 230, 165]);
+});
+
+test('calculates the percentage for an earnings point and handles invalid positions', () => {
+  const values = [180, 230, 165];
+  assert.equal(earningsSharePercent(values, 1), 40);
+  assert.equal(earningsSharePercent(values, -1), 0);
+  assert.equal(earningsSharePercent([], 0), 0);
+});
+
+test('selects the nearest earnings point along the chart’s horizontal axis', () => {
+  const points = [{ x: 9, y: 20 }, { x: 59, y: 100 }, { x: 109, y: 45 }];
+  assert.equal(nearestEarningsPointIndex(points, 64), 1);
+  assert.equal(nearestEarningsPointIndex(points, 84), 1);
+  assert.equal(nearestEarningsPointIndex(points, 85), 2);
+  assert.equal(nearestEarningsPointIndex(points, 0), 0);
+  assert.equal(nearestEarningsPointIndex(points, 120), 2);
+  assert.equal(nearestEarningsPointIndex([], 60), -1);
+});
+
+test('compares each bar with the previous amount and handles missing or zero baselines', () => {
+  const earnings = [180, 230, 165, 165, 0, 120];
+
+  assert.equal(earningsChangePercent(earnings, 0), null);
+  assert.equal(earningsChangePercent(earnings, 1).toFixed(1), '27.8');
+  assert.equal(earningsChangePercent(earnings, 2).toFixed(1), '-28.3');
+  assert.equal(earningsChangePercent(earnings, 3), 0);
+  assert.equal(earningsChangePercent(earnings, 4), -100);
+  assert.equal(earningsChangePercent(earnings, 5), null);
+  assert.equal(earningsChangePercent(earnings, 6), null);
 });
