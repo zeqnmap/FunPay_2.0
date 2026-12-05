@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { authRequest, getSession } from '../api/auth';
 import type { MouseEventHandler, ReactNode, Ref } from 'react';
 
 const sections = [
@@ -14,9 +15,13 @@ type Props = {
   title?: ReactNode;
   intro?: boolean;
   onHome?: MouseEventHandler<HTMLAnchorElement>;
+  session?: { onLogout: () => void };
 };
 
-export function SiteHeader({ page, help, section, headerRef, title, intro, onHome }: Props) {
+export function SiteHeader({ page, help, section, headerRef, title, intro, onHome, session }: Props) {
+  const [signedIn, setSignedIn] = useState(false);
+  const [authError, setAuthError] = useState('');
+  useEffect(() => { getSession().then((result) => setSignedIn(result.authenticated)).catch(() => setAuthError('Сервер аккаунта недоступен.')); }, []);
   const account = useRef<HTMLDetailsElement>(null);
   const assistance = useRef<HTMLDetailsElement>(null);
   const accountHome = page === 'account' ? '#overview' : '/account/';
@@ -59,6 +64,10 @@ export function SiteHeader({ page, help, section, headerRef, title, intro, onHom
           <summary aria-label="Аккаунт"><span className="account-icon" aria-hidden="true" /></summary>
           <div className="header-popover-content">
             <h2>Аккаунт</h2>
+            {!session && !signedIn && <div className="account-auth-menu">
+              <a className="account-auth-link" href="/auth/">Войти</a>
+              <a className="account-auth-link" href="/auth/?mode=register">Зарегистрироваться</a>
+            </div>}
             <nav className="account-menu" aria-label="Разделы аккаунта" onClick={(event) => {
               if (event.target instanceof Element && event.target.closest('a') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && account.current) {
                 account.current.open = false;
@@ -71,6 +80,11 @@ export function SiteHeader({ page, help, section, headerRef, title, intro, onHom
               {sections.map(([id, label]) => <a key={id} className="account-menu-link" href={accountSection(id)}
                 aria-current={page === 'account' && section === id ? 'page' : undefined}>{label}</a>)}
             </nav>
+            {(session || signedIn) && <button className="account-menu-link account-logout" type="button" onClick={() => {
+              if (session) { session.onLogout(); return; }
+              authRequest('logout').then(() => { setSignedIn(false); window.location.assign('/'); }).catch(() => setAuthError('Не удалось выйти. Попробуйте ещё раз.'));
+            }}>Выйти</button>}
+            {authError && <p role="status">{authError}</p>}
           </div>
         </details>
       </div>

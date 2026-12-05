@@ -1,0 +1,30 @@
+@import url('../shared/styles/theme.css');
+@import url('../shared/styles/skyline.css');
+
+* { box-sizing: border-box; }
+body, h1, p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.auth-header { display: flex; align-items: center; justify-content: space-between; min-height: 68px; padding: 0 var(--page-gutter); gap: 16px; }
+.auth-brand { font-size: clamp(1.125rem, 2.3vw, 1.75rem); font-weight: 800; letter-spacing: -.045em; text-decoration: none; }
+.auth-back { color: var(--muted); font-size: .875rem; font-weight: 650; text-decoration: none; }
+.auth-back:hover { color: var(--ink); }
+.auth-back span { color: var(--accent); margin-left: 4px; }
+.auth-main { min-height: calc(100dvh - 68px); display: grid; place-items: center; padding: 32px var(--page-gutter) 64px; }
+.auth-card { width: min(100%, 460px); padding: clamp(24px, 5vw, 40px); border: 1px solid var(--soft-edge); border-radius: var(--radius-card); background: var(--surface); }
+.auth-card-heading { margin-bottom: 28px; }
+.auth-card-heading h1 { font-size: clamp(1.5rem, 4vw, 1.875rem); line-height: 1.2; letter-spacing: -.035em; }
+.auth-card-heading p { margin-top: 10px; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.auth-form { display: grid; gap: 15px; }
+.auth-form > label:not(.auth-show-password) { display: grid; gap: 7px; color: var(--muted); font-size: .8125rem; font-weight: 610; }
+.auth-form label > input:not([type="checkbox"]) { width: 100%; min-height: 46px; padding: 10px 13px; border: 1px solid var(--soft-edge); border-radius: 12px; background: var(--raised); color: var(--ink); font: 1rem var(--font-ui); }
+.auth-form input::placeholder { color: #777c8d; }
+.auth-show-password { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .8125rem; cursor: pointer; }
+.auth-show-password input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.auth-message { color: var(--accent); font-size: .8125rem; }
+.auth-message:empty { display: none; }
+.auth-submit { width: 100%; min-height: 46px; padding: 9px 20px; border: 1px solid #e2daff; border-radius: var(--radius-pill); background: var(--lilac-light); color: #231a39; font: 750 .875rem var(--font-ui); cursor: pointer; }
+.auth-submit:hover { background: #e5dfff; }
+.auth-switch { margin-top: 24px; color: var(--muted); font-size: .8125rem; text-align: center; }
+.auth-switch a { color: var(--accent); font-weight: 650; text-decoration: none; }
+.auth-switch a:hover { text-decoration: underline; }

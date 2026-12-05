@@ -24,9 +24,14 @@ docker compose up --build -d
 На GitHub результат и логи доступны на вкладке **Checks** в PR. Чтобы воспроизвести проверки из корня проекта:
 
 ```sh
-docker compose up --build -d
+docker compose -f compose.backend.yaml up --build -d
+docker compose -f compose.backend.yaml exec backend python manage.py migrate
 docker build --target browser-checks --tag funpay-browser-checks frontend
-docker run --rm --init --network "container:$(docker compose ps -q frontend)" funpay-browser-checks
+docker run --rm --init --network "container:$(docker compose -f compose.backend.yaml ps -q frontend)" funpay-browser-checks
 ```
 
-[План переноса](REACT-MIGRATION.md) · [Правила дизайна](DESIGN.md) · [Запуск и PyCharm](../README.md)
+[Правила дизайна](DESIGN.md) · [Запуск и PyCharm](../README.md)
+
+## Рабочая папка проекта
+
+Работа над FunPay 2.0 ведётся только в `/Users/yaroslavmanko/PycharmProjects/FunPay_2.0`. Создавать исходные файлы, рабочие копии, временные файлы и папки для этой работы разрешено только внутри этой папки. Не создавать дополнительные рабочие копии Git, папки или файлы проекта в каталогах Codex и любых других местах вне указанного проекта. Ветки переключаются в основной рабочей папке с сохранением существующих изменений пользователя.
