@@ -493,3 +493,30 @@ test('rejects whitespace-only profile names and usernames and trims valid edits'
     assert.equal(await text(page, '#profile-view [data-profile-handle]'), '@maria.demo');
   });
 });
+
+test('opens login and registration forms and validates registration', async () => {
+  for (const width of [320, 390, 768, 1280, 1440]) {
+    await usePage(async (page) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(base + '/account/');
+      await page.getByLabel('Аккаунт', { exact: true }).click();
+      await page.getByRole('button', { name: 'Войти', exact: true }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('heading', { name: 'Вход', exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await dialog.getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
+      await dialog.getByLabel('Имя', { exact: true }).fill('Покупатель');
+      await dialog.getByLabel('Электронная почта').fill('buyer@example.test');
+      await dialog.getByLabel('Пароль', { exact: true }).fill('password123');
+      await dialog.getByLabel('Повторите пароль').fill('password456');
+      await dialog.getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
+      assert.equal(await dialog.getByRole('status').innerText(), 'Пароли не совпадают.');
+      await dialog.getByLabel('Повторите пароль').fill('password123');
+      await dialog.getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
+      assert.match(await dialog.getByRole('status').innerText(), /после подключения сервера/);
+      await page.keyboard.press('Escape');
+      assert.equal(await dialog.isVisible(), false);
+      assert.equal(await page.getByLabel('Аккаунт', { exact: true }).evaluate((element) => element === document.activeElement), true);
+    });
+  }
+});

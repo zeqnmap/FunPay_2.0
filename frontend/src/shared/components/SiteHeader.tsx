@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AuthDialog } from './AuthDialog';
 import type { MouseEventHandler, ReactNode, Ref } from 'react';
 
 const sections = [
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export function SiteHeader({ page, help, section, headerRef, title, intro, onHome }: Props) {
+  const [authMode, setAuthMode] = useState<'login' | 'register' | null>(null);
   const account = useRef<HTMLDetailsElement>(null);
   const assistance = useRef<HTMLDetailsElement>(null);
   const accountHome = page === 'account' ? '#overview' : '/account/';
@@ -59,6 +61,10 @@ export function SiteHeader({ page, help, section, headerRef, title, intro, onHom
           <summary aria-label="Аккаунт"><span className="account-icon" aria-hidden="true" /></summary>
           <div className="header-popover-content">
             <h2>Аккаунт</h2>
+            <div className="account-menu">
+              <button type="button" className="account-menu-link account-auth-action" onClick={() => { if (account.current) account.current.open = false; setAuthMode('login'); }}>Войти</button>
+              <button type="button" className="account-menu-link account-auth-action" onClick={() => { if (account.current) account.current.open = false; setAuthMode('register'); }}>Зарегистрироваться</button>
+            </div>
             <nav className="account-menu" aria-label="Разделы аккаунта" onClick={(event) => {
               if (event.target instanceof Element && event.target.closest('a') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && account.current) {
                 account.current.open = false;
@@ -75,5 +81,9 @@ export function SiteHeader({ page, help, section, headerRef, title, intro, onHom
         </details>
       </div>
     </div>
+    <AuthDialog mode={authMode} onModeChange={setAuthMode} onClose={() => {
+      setAuthMode(null);
+      account.current?.querySelector('summary')?.focus({ preventScroll: true });
+    }} />
   </header>;
 }

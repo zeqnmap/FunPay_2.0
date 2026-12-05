@@ -218,3 +218,5 @@
 
   .header-actions { grid-area: 1 / 2; }
 }
+
+.account-auth-action { width: 100%; text-align: left; font-family: var(--font-ui); cursor: pointer; }
