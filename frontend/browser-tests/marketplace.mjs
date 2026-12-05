@@ -1,35 +1,6 @@
 import assert from 'node:assert/strict';
-import test, { after, before } from 'node:test';
-import { chromium } from 'playwright-core';
-
-const base = process.env.FUNPAY_URL ?? 'http://127.0.0.1:8080';
-let browser;
-
-before(async () => {
-  browser = await chromium.launch(process.env.FUNPAY_CHROME
-    ? { executablePath: process.env.FUNPAY_CHROME }
-    : { channel: 'chrome' });
-});
-after(async () => { await browser?.close(); });
-
-async function usePage(run, { width = 1280, motion = 'reduce' } = {}) {
-  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: motion });
-  page.setDefaultTimeout(6000);
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('response', (response) => {
-    if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) errors.push(response.url());
-  });
-  page.on('console', (message) => {
-    if (message.type() === 'error' && !message.location().url.endsWith('/favicon.ico')) errors.push(message.text());
-  });
-  try {
-    await run(page);
-    assert.deepEqual(errors, []);
-  } finally {
-    await page.close();
-  }
-}
+import test from 'node:test';
+import { base, usePage } from './browser.mjs';
 
 test('selects a game, filters its offers, and opens and closes game details', async () => {
   for (const width of [1440, 390, 320]) {

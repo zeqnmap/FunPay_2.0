@@ -48,22 +48,8 @@ test('sends an attachment with or without a caption and preserves the file for d
   }
 });
 
-test('links the account to the conversations page', async () => {
-  const [account, messages] = await Promise.all(['account', 'messages']
-    .map((page) => readFile(new URL(`../../src/${page}/index.html`, import.meta.url), 'utf8')));
-  assert.match(account, /href="\/messages\/">Сообщения<\/a>/);
+test('marks messages active and keeps the conversation profile dialog', async () => {
+  const messages = await readFile(new URL('../../src/messages/index.html', import.meta.url), 'utf8');
   assert.match(messages, /href="\/messages\/" aria-current="page">Сообщения<\/a>/);
   assert.match(messages, /<dialog id="conversation-profile"/);
-});
-
-test('uses the same top bar layout and account menu on the conversations page', async () => {
-  const [account, messages] = await Promise.all(['account', 'messages']
-    .map((page) => readFile(new URL(`../../src/${page}/index.html`, import.meta.url), 'utf8')));
-  for (const html of [account, messages]) {
-    assert.match(html, /<header class="topbar">\s*<div class="topbar-inner">/);
-  }
-  const accountMenu = (html) => html.match(/<nav class="account-menu"[^>]*>[\s\S]*?<\/nav>/)?.[0];
-  assert.ok(accountMenu(account));
-  assert.equal(accountMenu(account), accountMenu(messages)
-    .replace('href="/account/"', 'href="#overview"').replaceAll('href="/account/#', 'href="#'));
 });

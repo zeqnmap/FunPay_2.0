@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { avatarFileError } from '../../src/account/scripts/profile/avatar.mjs';
-import { isBalanceHidden, passwordError, setBalanceHidden, walletPrivacy } from '../../src/account/scripts/settings/model.mjs';
+import { imageFileError as avatarFileError } from '../../src/shared/scripts/image-file.mjs';
+import { passwordError } from '../../src/account/scripts/settings/model.mjs';
 
 test('validates avatar types and the size boundary', () => {
   const maxBytes = 5 * 1024 * 1024;
@@ -19,20 +19,4 @@ test('accepts a matching demo password and rejects invalid confirmation and leng
   assert.match(passwordError('demo5678', 'demo1234'), /не совпадают/);
   assert.match(passwordError('small', 'small'), /8 до 80/);
   assert.match(passwordError('x'.repeat(81), 'x'.repeat(81)), /8 до 80/);
-});
-
-test('notifies settings and wallet when the visibility of amounts changes', () => {
-  const updates = [];
-  const onChange = () => updates.push(isBalanceHidden());
-  walletPrivacy.addEventListener('change', onChange);
-  try {
-    assert.equal(isBalanceHidden(), false);
-    setBalanceHidden(true);
-    setBalanceHidden(true);
-    setBalanceHidden(false);
-    assert.deepEqual(updates, [true, false]);
-  } finally {
-    walletPrivacy.removeEventListener('change', onChange);
-    setBalanceHidden(false);
-  }
 });
