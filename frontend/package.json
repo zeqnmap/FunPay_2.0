@@ -7,7 +7,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "node --test",
-    "test:browser": "node browser-tests/marketplace.mjs"
+    "test:browser": "node --test browser-tests/marketplace.mjs browser-tests/account.mjs"
   },
   "engines": {
     "node": ">=24"
