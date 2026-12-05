@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { filterOffers, receiptMethods } from '../../src/marketplace/scripts/catalog.mjs';
 import { offers } from '../../src/marketplace/scripts/demo-data.mjs';
-import { games } from '../../src/marketplace/scripts/games.mjs';
+import { games } from '../../src/shared/scripts/games.mjs';
 
 test('combines game, text, region and delivery', () => {
   const result = filterOffers(offers, { game: 'genshin', query: ' АККАУНТ ', region: 'EU', delivery: 'auto' });

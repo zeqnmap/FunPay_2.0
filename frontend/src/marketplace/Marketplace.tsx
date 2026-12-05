@@ -7,7 +7,7 @@ import { TopUp } from './components/TopUp';
 import { useMarketplaceIntro } from './components/useMarketplaceIntro';
 import { filterOffers } from './scripts/catalog.mjs';
 import { offers } from './scripts/demo-data.mjs';
-import { games } from './scripts/games.mjs';
+import { games } from '../shared/scripts/games.mjs';
 import { connectScrollToolbar } from './scripts/scroll-toolbar.mjs';
 
 export function Marketplace() {
