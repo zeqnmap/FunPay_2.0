@@ -1,3 +1,12 @@
+/**
+ * @param {string} id
+ * @param {string} name
+ * @param {string} username
+ * @param {string} tone
+ * @param {string} context
+ * @param {string} bio
+ * @param {['buyer' | 'person', string, string][]} messages
+ */
 function conversation(id, name, username, tone, context, bio, messages) {
   return {
     id,

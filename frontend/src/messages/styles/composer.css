@@ -4,7 +4,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: end;
   gap: 8px;
-  padding: 10px clamp(10px, 2vw, 23px);
+  padding: 10px var(--conversation-inset);
   border-top: 1px solid var(--line);
 }
 
@@ -16,7 +16,7 @@
   resize: none;
   field-sizing: content;
   border: 1px solid var(--soft-edge);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--raised);
   color: var(--ink);
 }
@@ -29,14 +29,14 @@
 
 .composer-send {
   padding-inline: 15px;
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--canvas);
+  border-color: #e2daff;
+  background: var(--lilac-light);
+  color: #231a39;
+  font-weight: 750;
 }
 
 .composer-send:hover:not(:disabled) {
-  border-color: var(--lilac-light);
-  background: var(--lilac-light);
+  background: #e5dfff;
 }
 
 .composer-send:disabled {

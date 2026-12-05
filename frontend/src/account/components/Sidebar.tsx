@@ -1,6 +1,6 @@
 export function Sidebar({ section }: { section: string }) {
   return (
-    <aside className="sidebar" aria-label="Разделы кабинета">
+    <aside className="sidebar sidebar-frame" aria-label="Разделы кабинета">
       <p className="sidebar-title">Личный кабинет</p>
       <nav className="sidebar-nav" aria-label="Личный кабинет">
         <a href="#overview" className="sidebar-link" aria-current={section === "overview" ? "page" : undefined}><span className="sidebar-mark" aria-hidden="true"><span className="icon icon-grid"></span></span>Обзор</a>

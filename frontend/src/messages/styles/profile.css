@@ -1,14 +1,14 @@
 .conversation-profile {
-  width: min(420px, calc(100% - 24px));
+  width: min(460px, calc(100% - 32px));
   padding: 20px;
-  border: 1px solid var(--soft-edge);
+  border: 1px solid #424868;
   border-radius: var(--radius-card);
-  background: var(--panel-gradient);
+  background: var(--surface);
   color: var(--ink);
   text-align: center;
 }
 
-.conversation-profile::backdrop { background: #05050acf; }
+.conversation-profile::backdrop { background: #04050bd1; }
 
 .conversation-profile-header {
   display: flex;

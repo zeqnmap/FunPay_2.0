@@ -20,9 +20,15 @@ export function groupMessagesByDay(messages) {
   return groups;
 }
 
+/**
+ * @param {string} text
+ * @param {File} [file]
+ * @returns {import('../types').Message | undefined}
+ */
 export function createOutgoingMessage(text, file, now = new Date()) {
   const content = text.trim();
   if (!content && !file) return;
+  /** @type {import('../types').Message} */
   const message = { author: 'buyer', timestamp: now.toISOString(), text: content };
   if (file) {
     const download = file.slice(0, file.size, 'application/octet-stream');

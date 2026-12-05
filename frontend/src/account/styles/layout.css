@@ -1,28 +1,5 @@
 * { box-sizing: border-box; }
 body, h1, h2, p, dl, dd, ul { margin: 0; }
-body {
-  isolation: isolate;
-  background: var(--canvas);
-}
-
-body::before {
-  --skyline-x: 50%;
-  --skyline-lift: clamp(64px, 18svh, 190px);
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: url("../../shared/images/marketplace-skyline.webp") var(--skyline-x) calc(100% - var(--skyline-lift)) / cover no-repeat;
-  mask-image: linear-gradient(to bottom, #000 24%, transparent 50%);
-  filter: grayscale(1) brightness(4.5) contrast(2) sepia(1) saturate(3) hue-rotate(220deg);
-  mix-blend-mode: screen;
-  opacity: .34;
-  pointer-events: none;
-}
-
-@media (max-width: 700px) {
-  body::before { --skyline-x: 90%; }
-}
 button, input { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
@@ -36,12 +13,11 @@ a { color: inherit; }
 
 .app-layout {
   --panel-width: clamp(178px, 15vw, 320px);
-  --market-gap: clamp(12px, 2.15vw, 54px);
   display: grid;
-  grid-template-columns: calc(var(--panel-width) - var(--market-gap)) minmax(0, 1fr);
-  gap: var(--market-gap);
+  grid-template-columns: calc(var(--panel-width) - var(--workspace-column-gap)) minmax(0, 1fr);
+  gap: var(--workspace-column-gap);
   align-items: start;
-  padding-block: clamp(16px, 3vw, 56px) clamp(28px, 5vw, 96px);
+  padding-block: var(--workspace-top) clamp(28px, 5vw, 96px);
 }
 
 .content { min-width: 0; container-type: inline-size; scroll-margin-top: calc(var(--topbar-height) + 12px); }
@@ -63,8 +39,4 @@ h1, .panel-heading h2 {
 
 @media (max-width: 900px) {
   .app-layout { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 620px) {
-  .app-layout { padding-top: 22px; }
 }
