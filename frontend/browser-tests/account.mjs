@@ -509,12 +509,36 @@ test('opens full-page authentication and validates registration', async () => {
       await page.getByLabel('Повторите пароль').fill('password456');
       await page.getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
       assert.match(await page.getByRole('status').innerText(), /Пароли не совпадают/);
-      await page.getByLabel('Повторите пароль').fill('password123');
-      await page.getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
-      assert.match(await page.getByRole('status').innerText(), /после подключения сервера/);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await page.reload();
       await page.getByRole('heading', { name: 'Создать аккаунт' }).waitFor();
     });
   }
+});
+
+
+test('registers, signs out and signs in through the site', async () => {
+  await usePage(async (page) => {
+    const email = `buyer-${Date.now()}@example.test`;
+    const password = 'Cedar violet mountain 483!';
+    await page.goto(base + '/auth/?mode=register');
+    await page.getByLabel('Имя', { exact: true }).fill('Покупатель');
+    await page.getByLabel('Электронная почта').fill(email);
+    await page.getByLabel('Пароль', { exact: true }).fill(password);
+    await page.getByLabel('Повторите пароль').fill(password);
+    await page.getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
+    await page.waitForURL(base + '/');
+    await page.goto(base + '/account/');
+    await page.getByLabel('Аккаунт', { exact: true }).click();
+    await page.getByRole('button', { name: 'Выйти', exact: true }).click();
+    await page.waitForURL(base + '/');
+    await page.goto(base + '/auth/');
+    await page.getByLabel('Электронная почта').fill(email);
+    await page.getByLabel('Пароль', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Войти', exact: true }).click();
+    await page.waitForURL(base + '/');
+    await page.goto(base + '/account/');
+    await page.getByLabel('Аккаунт', { exact: true }).click();
+    await page.getByRole('button', { name: 'Выйти', exact: true }).waitFor();
+  });
 });
