@@ -1,3 +1,4 @@
+import { authRequest } from '../shared/api/auth';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 
@@ -6,13 +7,14 @@ export function AuthPage() {
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [message, setMessage] = useState('');
+  const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     document.title = `${register ? 'Регистрация' : 'Вход'} · FunPay 2.0`;
   }, [register]);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
@@ -28,7 +30,17 @@ export function AuthPage() {
       if (confirmationField instanceof HTMLElement) confirmationField.focus();
       return;
     }
-    setMessage('Вход и регистрация станут доступны после подключения сервера.');
+    const fields = new FormData(form);
+    const data: Record<string, string> = { email: String(fields.get('email')), password };
+    if (register) { data.name = String(fields.get('name')); data.confirmation = confirmation; }
+    setPending(true);
+    try {
+      await authRequest(register ? 'register' : 'login', data);
+      window.location.assign('/');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Не удалось подключиться к серверу.');
+      setPending(false);
+    }
   }
 
   return <>
@@ -46,7 +58,7 @@ export function AuthPage() {
           {register && <label>Повторите пароль<input name="confirmation" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={confirmation} onChange={(event) => { setConfirmation(event.currentTarget.value); setMessage(''); }} required minLength={8} maxLength={128} placeholder="Повторите пароль" /></label>}
           <label className="auth-show-password"><input type="checkbox" checked={showPassword} onChange={(event) => setShowPassword(event.currentTarget.checked)} /> Показать пароль</label>
           <p className="auth-message" role="status">{message}</p>
-          <button className="auth-submit" type="submit">{register ? 'Зарегистрироваться' : 'Войти'}</button>
+          <button className="auth-submit" type="submit" disabled={pending}>{register ? 'Зарегистрироваться' : 'Войти'}</button>
         </form>
         <p className="auth-switch">{register ? 'Уже есть аккаунт?' : 'Ещё нет аккаунта?'} <a href={register ? '/auth/' : '/auth/?mode=register'}>{register ? 'Войти' : 'Зарегистрироваться'}</a></p>
       </section>
