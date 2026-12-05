@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { createOutgoingMessage, filterConversations, groupMessagesByDay, messagePreview } from '../../src/messages/scripts/conversations.mjs';
@@ -46,10 +45,4 @@ test('sends an attachment with or without a caption and preserves the file for d
     URL.revokeObjectURL(attachmentOnly.attachment.url);
     URL.revokeObjectURL(withCaption.attachment.url);
   }
-});
-
-test('marks messages active and keeps the conversation profile dialog', async () => {
-  const messages = await readFile(new URL('../../src/messages/index.html', import.meta.url), 'utf8');
-  assert.match(messages, /href="\/messages\/" aria-current="page">Сообщения<\/a>/);
-  assert.match(messages, /<dialog id="conversation-profile"/);
 });

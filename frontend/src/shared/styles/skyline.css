@@ -1,0 +1,23 @@
+body {
+  isolation: isolate;
+  background: var(--canvas);
+}
+
+body::before {
+  --skyline-x: 50%;
+  --skyline-lift: clamp(64px, 18svh, 190px);
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("../../shared/images/marketplace-skyline.webp") var(--skyline-x) calc(100% - var(--skyline-lift)) / cover no-repeat;
+  mask-image: linear-gradient(to bottom, #000 24%, transparent 50%);
+  filter: grayscale(1) brightness(4.5) contrast(2) sepia(1) saturate(3) hue-rotate(220deg);
+  mix-blend-mode: screen;
+  opacity: .34;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  body::before { --skyline-x: 90%; }
+}

@@ -32,8 +32,6 @@
 .button-quiet:hover, .button-small:hover { border-color: var(--accent); background: #2b2541; }
 .button-small { min-height: 36px; padding: 5px 11px; font-size: .8125rem; white-space: nowrap; }
 
-.panel { min-width: 0; border: 1px solid var(--soft-edge); border-radius: var(--radius-card); background: var(--surface); }
-
 .panel-heading {
   display: flex;
   align-items: center;

@@ -1,0 +1,25 @@
+:root {
+  --workspace-top: clamp(16px, 3vw, 56px);
+  --workspace-column-gap: clamp(12px, 2.15vw, 54px);
+  --workspace-selected-border: #2d2e43;
+  --workspace-selected-background: #191a28;
+}
+
+@media (max-width: 620px) {
+  :root { --workspace-top: 22px; }
+}
+
+.sidebar-frame {
+  min-width: 0;
+  padding: clamp(8px, 1.25vw, 16px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--canvas);
+}
+
+.panel {
+  min-width: 0;
+  border: 1px solid var(--soft-edge);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
