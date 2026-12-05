@@ -148,7 +148,7 @@
 .header-popover-content h2 { font-size: .95rem; }
 .header-popover-content p { margin-top: 6px; color: var(--muted); font-size: .875rem; }
 
-.account-menu-link {
+.account-menu-link, .account-auth-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -165,7 +165,7 @@
   text-decoration: none;
 }
 
-.account-menu-link:hover, .account-menu-link[aria-current="page"] {
+.account-menu-link:hover, .account-auth-link:hover, .account-menu-link[aria-current="page"] {
   border-color: #2d2e43;
   background: #191a28;
 }
@@ -218,3 +218,9 @@
 
   .header-actions { grid-area: 1 / 2; }
 }
+
+
+.account-logout { width: 100%; font: 650 .875rem var(--font-ui); cursor: pointer; }
+
+.account-auth-menu { display: grid; gap: 2px; margin-top: 10px; }
+.account-auth-menu .account-auth-link { margin-top: 0; }

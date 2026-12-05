@@ -493,3 +493,52 @@ test('rejects whitespace-only profile names and usernames and trims valid edits'
     assert.equal(await text(page, '#profile-view [data-profile-handle]'), '@maria.demo');
   });
 });
+
+test('opens full-page authentication and validates registration', async () => {
+  for (const width of [320, 390, 768, 1280, 1440]) {
+    await usePage(async (page) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(base + '/account/');
+      await page.getByLabel('Аккаунт', { exact: true }).click();
+      await page.getByRole('link', { name: 'Войти', exact: true }).click();
+      await page.getByRole('heading', { name: 'С возвращением' }).waitFor();
+      await page.getByRole('link', { name: 'Зарегистрироваться' }).click();
+      await page.getByLabel('Имя', { exact: true }).fill('Покупатель');
+      await page.getByLabel('Электронная почта').fill('buyer@example.test');
+      await page.getByLabel('Пароль', { exact: true }).fill('password123');
+      await page.getByLabel('Повторите пароль').fill('password456');
+      await page.getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
+      assert.match(await page.getByRole('status').innerText(), /Пароли не совпадают/);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.reload();
+      await page.getByRole('heading', { name: 'Создать аккаунт' }).waitFor();
+    });
+  }
+});
+
+
+test('registers, signs out and signs in through the site', async () => {
+  await usePage(async (page) => {
+    const email = `buyer-${Date.now()}@example.test`;
+    const password = 'Cedar violet mountain 483!';
+    await page.goto(base + '/auth/?mode=register');
+    await page.getByLabel('Имя', { exact: true }).fill('Покупатель');
+    await page.getByLabel('Электронная почта').fill(email);
+    await page.getByLabel('Пароль', { exact: true }).fill(password);
+    await page.getByLabel('Повторите пароль').fill(password);
+    await page.getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
+    await page.waitForURL(base + '/');
+    await page.goto(base + '/account/');
+    await page.getByLabel('Аккаунт', { exact: true }).click();
+    await page.getByRole('button', { name: 'Выйти', exact: true }).click();
+    await page.waitForURL(base + '/');
+    await page.goto(base + '/auth/');
+    await page.getByLabel('Электронная почта').fill(email);
+    await page.getByLabel('Пароль', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Войти', exact: true }).click();
+    await page.waitForURL(base + '/');
+    await page.goto(base + '/account/');
+    await page.getByLabel('Аккаунт', { exact: true }).click();
+    await page.getByRole('button', { name: 'Выйти', exact: true }).waitFor();
+  });
+});
