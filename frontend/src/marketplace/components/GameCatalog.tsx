@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { Ref } from 'react';
-import { gameCovers, games } from '../scripts/games.mjs';
+import { gameCovers, games } from '../../shared/scripts/games.mjs';
 import { connectGameCarousel } from '../scripts/game-carousel.mjs';
 
 const allGames = [{ id: '', title: 'Все игры', mark: '＋' }, ...games];

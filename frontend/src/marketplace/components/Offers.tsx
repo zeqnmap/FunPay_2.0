@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { deliveryTypes, formatOfferPrice, receiptMethods, regions } from '../scripts/catalog.mjs';
 import { offers } from '../scripts/demo-data.mjs';
-import { gameCovers, games } from '../scripts/games.mjs';
+import { gameCovers, games } from '../../shared/scripts/games.mjs';
 
 export type Offer = (typeof offers)[number];
 

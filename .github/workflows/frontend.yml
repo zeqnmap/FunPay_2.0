@@ -1,0 +1,41 @@
+name: Frontend checks
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run unit tests, check types, and build the site
+        run: docker compose up --build -d
+
+      - name: Build the browser test image
+        run: docker build --target browser-checks --tag funpay-browser-checks frontend
+
+      - name: Test the running site in Chromium
+        run: |
+          curl --fail --retry 5 --retry-connrefused --retry-delay 1 --silent --show-error --output /dev/null http://127.0.0.1:8080/
+          docker run --rm --init --network "container:$(docker compose ps -q frontend)" funpay-browser-checks
+
+      - name: Show site logs if a check fails
+        if: failure()
+        run: docker compose logs --no-color frontend
+
+      - name: Stop the site
+        if: always()
+        run: docker compose down
