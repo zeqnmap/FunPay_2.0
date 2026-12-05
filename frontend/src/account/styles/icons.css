@@ -68,3 +68,5 @@
   background: var(--accent);
   transform: rotate(45deg);
 }
+
+.icon-plus { font-size: 1.2em; line-height: 1; }

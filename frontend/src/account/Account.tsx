@@ -5,13 +5,13 @@ import { AccountSectionContext } from './AccountSectionContext';
 import type { Contact, Purchase, SecurityField } from './accountTypes';
 import { demoProfile, updateProfile } from './scripts/account.mjs';
 import { demoPurchases } from './scripts/purchases/demo-data.mjs';
-import { demoSales } from './scripts/sales/sales.mjs';
 import { Overview } from './components/Overview';
 import { Profile } from './components/Profile';
 import { ProfileEditor } from './components/ProfileEditor';
 import { Purchases } from './components/Purchases';
 import { Reviews } from './components/Reviews';
-import { Seller } from './components/Seller';
+import { Listings } from './components/Listings';
+import { Sales } from './components/Sales';
 import { Settings } from './components/Settings';
 import { Sidebar } from './components/Sidebar';
 import { Support } from './components/Support';
@@ -81,24 +81,21 @@ export function Account() {
     setPurchaseSearch({ query, group: 'all' });
   }
 
-  const balance = new Intl.NumberFormat('ru-RU', {
-    style: 'currency', currency: 'RUB', maximumFractionDigits: 0,
-  }).format(demoSales.balance);
-
   return <AccountSectionContext value={section}>
     <SiteHeader page="account" section={section} help="Имя и контакты можно изменить в профиле. Уведомления и безопасность доступны в настройках." />
     <div className="shell app-layout">
       <Sidebar section={section} />
-      <Overview active={section === 'overview'} name={profile.name} balance={balance} />
+      <Overview active={section === 'overview'} name={profile.name} />
       <Purchases active={section === 'purchases'} orders={orders} setOrders={setOrders} searchState={purchaseSearch} setSearchState={setPurchaseSearch} />
-      <Wallet active={section === 'wallet'} balanceHidden={balanceHidden} setBalanceHidden={setBalanceHidden} onOrder={searchPurchases} />
+      <Wallet active={section === 'wallet'} balanceHidden={balanceHidden} setBalanceHidden={setBalanceHidden} onPurchaseSearch={searchPurchases} />
       <Reviews active={section === 'reviews'} />
       <Profile active={section === 'profile'} profile={profile} avatar={avatar} onEdit={() => setEditor('profile')}
-        onSettings={openSettings} feedback={profileFeedback} setFeedback={setProfileFeedback} />
+        onSettings={openSettings} feedback={profileFeedback} />
       <Settings active={section === 'settings'} profile={profile} onEditContact={setEditor} highlight={highlight}
         balanceHidden={balanceHidden} setBalanceHidden={setBalanceHidden} feedback={settingsFeedback} setFeedback={setSettingsFeedback} />
       <Support active={section === 'support'} orders={orders} onOrder={searchPurchases} />
-      <Seller mode={section === 'sales' || section === 'listings' ? section : null} seller={profile.name} balance={balance} />
+      <Sales active={section === 'sales'} />
+      <Listings active={section === 'listings'} seller={profile.name} />
     </div>
     <ProfileEditor profile={profile} avatar={avatar} target={editor} onClose={() => setEditor(null)} onSave={saveProfile} />
   </AccountSectionContext>;

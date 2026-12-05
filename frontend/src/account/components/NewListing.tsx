@@ -90,7 +90,7 @@ export function NewListing({ active, seller, onClose, onSave }: Props) {
               <input id="listing-title-input" name="title" value={fields.title} onChange={(event) => changeText(event, "title", "Введите название.")} placeholder="Например, подарочная карта Steam" maxLength={80} aria-describedby="listing-title-count" required autoFocus />
             </div>
             <label className="form-field">Товар или категория
-              <select className="sales-field" name="game" value={fields.game} onChange={(event) => update("game", event.currentTarget.value)} required>
+              <select className="listing-field" name="game" value={fields.game} onChange={(event) => update("game", event.currentTarget.value)} required>
                 <option value="">Выберите категорию</option>
                   {listingCategories.map((category) => <option key={category}>{category}</option>)}
               </select>
