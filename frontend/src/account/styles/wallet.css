@@ -1,8 +1,21 @@
-.wallet-top {
+.wallet-dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
-  gap: clamp(12px, 2cqi, 20px);
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.12fr));
+  gap: clamp(12px, 1.6cqi, 20px);
   margin-bottom: clamp(16px, 2.4cqi, 26px);
+}
+
+.wallet-statement { display: grid; gap: clamp(12px, 2cqi, 20px); }
+.wallet-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wallet-card .feedback:empty { display: none; }
+
+@container (max-width: 56rem) {
+  .wallet-dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wallet-dashboard .wallet-card { grid-column: 1 / -1; }
+}
+
+@container (max-width: 38rem) {
+  .wallet-dashboard { grid-template-columns: minmax(0, 1fr); }
 }
 
 .wallet-card,
@@ -284,10 +297,6 @@
 .wallet-empty p {
   margin-block: 4px 14px;
   color: var(--muted);
-}
-
-@container (max-width: 43rem) {
-  .wallet-top { grid-template-columns: minmax(0, 1fr); }
 }
 
 @container (max-width: 30rem) {

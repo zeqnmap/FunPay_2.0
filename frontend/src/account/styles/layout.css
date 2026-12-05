@@ -40,3 +40,13 @@ h1, .panel-heading h2 {
 @media (max-width: 900px) {
   .app-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
