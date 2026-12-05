@@ -27,3 +27,30 @@
 5. Проверяй в Docker успешный сценарий, гостя, владельца записи, другого пользователя и неверный ввод. Перед слиянием запускай тесты, проверки конфигурации Django и проверку миграций.
 
 При подготовке примеров пользовательских сценариев сверяйтесь с общей [дорожной картой](../ROADMAP.md). Эталон клиентских экранов и их состояний описан в [frontend/DESIGN.md](../frontend/DESIGN.md).
+
+## Каркас Django
+
+`config/` содержит настройки и корневые маршруты. В `apps/` выделены области:
+
+- `accounts` — пользователи, профиль и сессии.
+- `catalog` — игры, категории и публичная витрина.
+- `listings` — создание, публикация и управление объявлениями.
+- `orders` — покупки, продажи и переходы заказа.
+- `conversations` — чаты, сообщения и вложения.
+- `payments` — баланс, пополнения и платёжные операции.
+
+В каждой области предусмотрены пакеты `api`, `services`, `migrations` и `tests`. Добавляйте модели и реализацию по мере появления согласованных сценариев. Названия соответствуют предметным областям, клиентские страницы собирают данные из нескольких областей.
+
+Для локального запуска создайте `.env` в корне проекта с переменными `DJANGO_SECRET_KEY`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` и `DJANGO_DEBUG=1`. Ключ Django создайте случайным значением, например через `python -c 'import secrets; print(secrets.token_urlsafe(64))'`. Укажите отдельный пароль для локальной базы. Файл `.env` не добавляется в Git.
+
+```sh
+docker compose -f compose.backend.yaml up --build -d
+docker compose -f compose.backend.yaml exec backend python manage.py migrate
+docker compose -f compose.backend.yaml exec backend python manage.py check
+docker compose -f compose.backend.yaml exec backend python manage.py makemigrations --check --dry-run
+docker compose -f compose.backend.yaml exec backend python manage.py test
+```
+
+PostgreSQL доступен только внутри сети Compose и сохраняет данные в томе `postgres_data`. Фронтенд запускается отдельно существующей командой. Для локальной проверки Django доступен на `127.0.0.1:8000`, порт меняется через `BACKEND_PORT`.
+
+Это каркас разработки. Регистрация, API, модели предметных областей, подключение фронтенда и платежей добавляются в следующих задачах. Перед применением вне локальной среды нужны отдельная конфигурация развёртывания, HTTPS и сервер приложений.
