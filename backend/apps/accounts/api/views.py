@@ -1,13 +1,13 @@
 import json
 import uuid
-from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.utils.cache import patch_cache_control
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
-from apps.accounts.api.forms import LoginForm, RegistrationForm
+from apps.accounts.api.forms import ChangePasswordForm, LoginForm, ProfileForm, RegistrationForm
 from apps.accounts.services.limits import allow_attempt
 
 
@@ -75,3 +75,36 @@ def sign_in(request):
 def sign_out(request):
     logout(request)
     return response({'authenticated': False})
+
+
+@require_POST
+def update_profile(request):
+    if not request.user.is_authenticated:
+        return response({'error': 'Войдите в аккаунт.'}, 401)
+    data = payload(request)
+    if data is None:
+        return response({'error': 'Некорректный запрос.'}, 400)
+    form = ProfileForm(data)
+    if not form.is_valid():
+        return response({'errors': form.errors.get_json_data()}, 400)
+    request.user.first_name = form.cleaned_data['name']
+    request.user.save(update_fields=['first_name'])
+    return response({'user': {'name': request.user.first_name, 'email': request.user.email}})
+
+
+@require_POST
+def change_password(request):
+    if not request.user.is_authenticated:
+        return response({'error': 'Войдите в аккаунт.'}, 401)
+    if not allow_attempt(request, 'change_password'):
+        return response({'error': 'Слишком много попыток. Попробуйте позже.'}, 429)
+    data = payload(request)
+    if data is None:
+        return response({'error': 'Некорректный запрос.'}, 400)
+    form = ChangePasswordForm(data, user=request.user)
+    if not form.is_valid():
+        return response({'errors': form.errors.get_json_data()}, 400)
+    request.user.set_password(form.cleaned_data['password'])
+    request.user.save(update_fields=['password'])
+    update_session_auth_hash(request, request.user)
+    return response({'ok': True})

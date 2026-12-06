@@ -47,3 +47,26 @@ class AuthenticationTests(TestCase):
     def test_rejects_malformed_and_wrong_methods(self):
         self.assertEqual(self.client.get('/api/auth/login/').status_code, 405)
         self.assertEqual(self.client.post('/api/auth/login/', '[]', content_type='application/json', HTTP_X_CSRFTOKEN=self.token).status_code, 400)
+
+    def test_profile_update_requires_session_and_is_isolated(self):
+        self.assertEqual(self.post_json('/api/auth/profile/', {'name': 'Имя'}).status_code, 401)
+        self.assertEqual(self.post_json('/api/auth/register/', self.data).status_code, 201)
+        self.token = self.client.cookies['csrftoken'].value
+        other = get_user_model().objects.create_user(username='other', email='other@example.test', first_name='Другой', password='different-secret')
+        self.assertEqual(self.post_json('/api/auth/profile/', {'name': 'Новое имя', 'id': str(other.pk)}).status_code, 200)
+        self.assertEqual(self.client.get('/api/auth/session/').json()['user']['name'], 'Новое имя')
+        other.refresh_from_db()
+        self.assertEqual(other.first_name, 'Другой')
+        self.assertEqual(self.post_json('/api/auth/profile/', {'name': '<script>'}).status_code, 400)
+
+    def test_change_password_validates_old_and_keeps_current_session(self):
+        self.assertEqual(self.post_json('/api/auth/register/', self.data).status_code, 201)
+        self.token = self.client.cookies['csrftoken'].value
+        data = {'current_password': 'wrong', 'password': 'Another secure password 959!', 'confirmation': 'Another secure password 959!'}
+        self.assertEqual(self.post_json('/api/auth/password/', data).status_code, 400)
+        data['current_password'] = self.data['password']
+        self.assertEqual(self.post_json('/api/auth/password/', data).status_code, 200)
+        self.assertTrue(self.client.get('/api/auth/session/').json()['authenticated'])
+        user = get_user_model().objects.get()
+        self.assertTrue(user.check_password(data['password']))
+        self.assertFalse(user.check_password(self.data['password']))

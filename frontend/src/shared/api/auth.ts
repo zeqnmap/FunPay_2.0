@@ -8,7 +8,7 @@ export async function getSession(): Promise<Session> {
   return response.json();
 }
 
-export async function authRequest(action: 'login' | 'register' | 'logout', data: Record<string, string> = {}): Promise<void> {
+export async function authRequest(action: 'login' | 'register' | 'logout' | 'profile' | 'password', data: Record<string, string> = {}): Promise<void> {
   const session = await getSession();
   const response = await fetch(`/api/auth/${action}/`, {
     method: 'POST', credentials: 'same-origin',

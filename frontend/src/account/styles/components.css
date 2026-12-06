@@ -73,3 +73,9 @@
 }
 .dialog-note { margin-top: 14px; color: var(--muted); font-size: .785rem; }
 .dialog-actions { display: flex; justify-content: end; gap: 8px; margin-top: 20px; }
+
+.account-identity-panel { padding: clamp(20px, 3vw, 32px); }
+.account-identity-panel h2 { font-size: 1.15rem; }
+.account-identity-email { margin-top: 8px; color: var(--muted); }
+.account-identity-form { display: grid; gap: 14px; max-width: 440px; margin-top: 24px; }
+.account-identity-form .button { justify-self: start; }

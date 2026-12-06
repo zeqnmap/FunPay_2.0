@@ -1,3 +1,4 @@
+import { SessionGate } from '../shared/components/SessionGate';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { SiteHeader } from '../shared/components/SiteHeader';
 import { ConversationList } from './components/ConversationList';
@@ -20,6 +21,10 @@ function subscribeToScreen(listener: () => void) {
 }
 
 export function Messages() {
+  return <SessionGate page="messages">{() => <MessagesContent />}</SessionGate>;
+}
+
+function MessagesContent() {
   const hash = useSyncExternalStore(subscribeToHash, () => location.hash);
   const narrow = useSyncExternalStore(subscribeToScreen, () => narrowScreen.matches);
   const [conversations, setConversations] = useState<Conversation[]>(demoConversations);

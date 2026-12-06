@@ -42,8 +42,6 @@ test('preserves direct links, reloads, history, sidebar and shared header across
       }
       await page.locator('.sidebar-link[href="#profile"]').click();
       await page.getByRole('heading', { name: 'Профиль', exact: true }).waitFor();
-      assert.equal(await text(page, '[data-deal-count]'), '24/100');
-      assert.equal(await text(page, '[data-deal-rate]'), '24%');
       await page.goBack();
       await page.getByRole('heading', { name: 'Поддержка', exact: true }).waitFor();
       await page.goForward();
@@ -77,77 +75,6 @@ test('preserves direct links, reloads, history, sidebar and shared header across
       }
     }, { width });
   }
-});
-
-test('edits the profile and avatar, highlights contact rows once, and validates security dialogs', async () => {
-  await usePage(async (page) => {
-    await go(page, 'profile');
-    assert.equal(await text(page, '#profile-view [aria-hidden=true]:text("********")'), '********');
-    const edit = button(page, 'Редактировать профиль');
-    await edit.click();
-    assert.ok(await active(page.locator('#profile-name-input')));
-    await page.locator('#avatar-file').setInputFiles(invalidImage);
-    await page.getByText('Выберите изображение в формате JPG, PNG или WebP.').waitFor();
-    await page.locator('#avatar-file').setInputFiles(image);
-    await page.locator('#avatar-preview').waitFor();
-    await page.locator('#profile-name-input').fill('Мария Ковалёва');
-    await page.locator('#profile-handle-input').fill('@maria.demo');
-    await button(page, 'Сохранить').click();
-    await page.locator('[data-account-avatar]').waitFor();
-    assert.equal(await text(page, '#profile-name'), 'Мария Ковалёва');
-    assert.equal(await text(page, '#profile-view [data-profile-handle]'), '@maria.demo');
-    assert.ok(await active(edit));
-    await edit.click();
-    await button(page, 'Удалить изображение').click();
-    await page.keyboard.press('Escape');
-    await page.locator('#profile-dialog').waitFor({ state: 'hidden' });
-    await page.locator('[data-account-avatar]').waitFor();
-    await edit.click();
-    await button(page, 'Удалить изображение').click();
-    await button(page, 'Сохранить').click();
-    assert.equal(await page.locator('[data-account-avatar]').count(), 0);
-
-    for (const [field, label] of [['email', 'Изменить почту'], ['password', 'Изменить пароль'], ['phone', 'Изменить телефон']]) {
-      await page.getByRole('link', { name: label }).click();
-      const row = page.locator(`.settings-row-highlight:has(#settings-${field})`);
-      await row.waitFor();
-      assert.equal(await page.locator('dialog[open]').count(), 0);
-      await row.waitFor({ state: 'detached' });
-      if (field !== 'phone') await page.locator('.sidebar-link[href="#profile"]').click();
-    }
-    await button(page, 'Изменить телефон').click();
-    await page.locator('#contact-input').fill('+375 29 000-00-00');
-    await button(page, 'Отмена').click();
-    assert.equal(await text(page, '#settings-view [data-profile-phone]'), '+375 29 555-20-20');
-    await button(page, 'Изменить почту').click();
-    await page.locator('#contact-input').fill('demo@example.com');
-    await button(page, 'Сохранить').click();
-    assert.equal(await text(page, '#settings-view [data-profile-email]'), 'demo@example.com');
-    const notification = page.locator('[data-preference="messageNotifications"]');
-    await notification.click();
-    assert.equal(await notification.getAttribute('aria-pressed'), 'false');
-
-    await page.locator('#settings-password').click();
-    await page.locator('#settings-password-new').fill('demo-pass-12');
-    await page.locator('#settings-password-repeat').fill('demo-pass-34');
-    await button(page, 'Проверить').click();
-    assert.equal(await page.locator('#settings-password-repeat').evaluate((field) => field.validationMessage), 'Пароли не совпадают.');
-    await page.locator('#settings-password-repeat').fill('demo-pass-12');
-    await button(page, 'Проверить').click();
-    await page.getByText('Проверка пароля в демо прошла.').waitFor();
-
-    await page.locator('#settings-two-factor').click();
-    await page.locator('#settings-two-factor-code').fill('123456');
-    await button(page, 'Включить в демо').click();
-    assert.equal(await page.locator('#settings-two-factor-code').evaluate((field) => field.validationMessage), 'Тестовый код не совпадает.');
-    await page.locator('#settings-two-factor-code').fill('246810');
-    await button(page, 'Включить в демо').click();
-    assert.equal(await text(page, '#settings-two-factor-status'), 'Включена в демо');
-    await page.locator('#settings-two-factor').click();
-    assert.equal(await page.locator('#settings-two-factor-code').inputValue(), '');
-    await page.keyboard.press('Escape');
-    await page.locator('#settings-two-factor-dialog').waitFor({ state: 'hidden' });
-  });
 });
 
 test('confirms a purchase and keeps purchase search in sync with wallet details and filtered CSV', async () => {
@@ -436,9 +363,7 @@ test('closes account dialogs on browser history navigation and leaves the destin
     await go(page, 'overview');
     const goTo = (section) => page.locator(`.sidebar-link[href="#${section}"]`).click();
     for (const [section, trigger, dialog] of [
-      ['profile', '#edit-profile', '#profile-dialog'],
       ['purchases', '#review-purchase', '#purchase-dialog'],
-      ['settings', '#settings-password', '#settings-password-dialog'],
       ['wallet', '.wallet-row', '#wallet-dialog'],
       ['listings', '#new-listing', '#new-listing-dialog'],
     ]) {
@@ -467,40 +392,13 @@ test('closes account dialogs on browser history navigation and leaves the destin
   });
 });
 
-test('rejects whitespace-only profile names and usernames and trims valid edits', async () => {
-  await usePage(async (page) => {
-    await go(page, 'profile');
-    await button(page, 'Редактировать профиль').click();
-    const name = page.locator('#profile-name-input');
-    const handle = page.locator('#profile-handle-input');
-    const save = button(page, 'Сохранить');
-
-    await name.fill('   ');
-    await save.click();
-    assert.ok(await name.evaluate((field) => field.validity.patternMismatch));
-    assert.equal(await text(page, '#profile-name'), 'Алексей Шевцов');
-
-    await name.fill(' Мария Ковалёва ');
-    await handle.fill('  ');
-    await save.click();
-    assert.ok(await handle.evaluate((field) => field.validity.patternMismatch));
-    assert.equal(await text(page, '#profile-view [data-profile-handle]'), '@alexey.store');
-
-    await handle.fill(' @maria.demo ');
-    await save.click();
-    await page.locator('#profile-dialog[open]').waitFor({ state: 'detached' });
-    assert.equal(await text(page, '#profile-name'), 'Мария Ковалёва');
-    assert.equal(await text(page, '#profile-view [data-profile-handle]'), '@maria.demo');
-  });
-});
-
 test('opens full-page authentication and validates registration', async () => {
   for (const width of [320, 390, 768, 1280, 1440]) {
     await usePage(async (page) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(base + '/account/');
       await page.getByLabel('Аккаунт', { exact: true }).click();
-      await page.getByRole('link', { name: 'Войти', exact: true }).click();
+      await page.getByRole('banner').getByRole('link', { name: 'Войти', exact: true }).click();
       await page.getByRole('heading', { name: 'С возвращением' }).waitFor();
       await page.getByRole('link', { name: 'Зарегистрироваться' }).click();
       await page.getByLabel('Имя', { exact: true }).fill('Покупатель');
@@ -512,7 +410,7 @@ test('opens full-page authentication and validates registration', async () => {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await page.reload();
       await page.getByRole('heading', { name: 'Создать аккаунт' }).waitFor();
-    });
+    }, { mockSession: false });
   }
 });
 
@@ -528,17 +426,51 @@ test('registers, signs out and signs in through the site', async () => {
     await page.getByLabel('Повторите пароль').fill(password);
     await page.getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
     await page.waitForURL(base + '/');
-    await page.goto(base + '/account/');
+    await page.goto(base + '/account/#profile');
+    await page.locator('#profile-name').waitFor();
+    await page.getByLabel('Имя', { exact: true }).fill('Имя из базы');
+    await page.getByRole('button', { name: 'Сохранить имя' }).click();
+    await page.getByText('Имя сохранено.').waitFor();
+    await page.reload();
+    assert.equal(await page.locator('#profile-name').innerText(), 'Имя из базы');
+    await page.goto(base + '/account/#settings');
+    await page.getByLabel('Текущий пароль').fill(password);
+    await page.getByLabel('Новый пароль', { exact: true }).fill('Different forest river 821!');
+    await page.getByLabel('Повторите пароль').fill('Different forest river 821!');
+    await page.getByRole('button', { name: 'Изменить пароль' }).click();
+    await page.getByText('Пароль изменён.').waitFor();
     await page.getByLabel('Аккаунт', { exact: true }).click();
     await page.getByRole('button', { name: 'Выйти', exact: true }).click();
     await page.waitForURL(base + '/');
     await page.goto(base + '/auth/');
     await page.getByLabel('Электронная почта').fill(email);
-    await page.getByLabel('Пароль', { exact: true }).fill(password);
+    await page.getByLabel('Пароль', { exact: true }).fill('Different forest river 821!');
     await page.getByRole('button', { name: 'Войти', exact: true }).click();
     await page.waitForURL(base + '/');
     await page.goto(base + '/account/');
     await page.getByLabel('Аккаунт', { exact: true }).click();
     await page.getByRole('button', { name: 'Выйти', exact: true }).waitFor();
-  });
+  }, { mockSession: false });
+});
+
+
+test('guests are asked to sign in before opening private sections', async () => {
+  await usePage(async (page) => {
+    for (const path of ['/account/#profile', '/messages/#demo']) {
+      await page.goto(base + path);
+      await page.getByRole('heading', { name: 'Войдите в аккаунт' }).waitFor();
+      assert.equal(await page.locator('#profile-view:visible, #messages-workspace:visible').count(), 0);
+    }
+  }, { mockSession: false });
+});
+
+test('shows the signed-in user identity in the account', async () => {
+  for (const user of [{ name: 'Ирина', email: 'irina@example.test' }, { name: 'Михаил', email: 'mikhail@example.test' }]) {
+    await usePage(async (page) => {
+      await page.route('**/api/auth/session/', (route) => route.fulfill({ json: { authenticated: true, user, csrfToken: 'test' } }));
+      await page.goto(base + '/account/#profile');
+      assert.equal(await page.locator('#profile-name').innerText(), user.name);
+      assert.equal(await page.locator('#profile-view .account-identity-email').innerText(), user.email);
+    }, { mockSession: false });
+  }
 });
