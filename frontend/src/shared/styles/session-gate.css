@@ -1,0 +1,9 @@
+.session-gate { padding: var(--workspace-top) var(--page-gutter) 48px; }
+.session-gate-card { max-width: 640px; margin: 0 auto; padding: clamp(24px, 4vw, 36px); border: 1px solid var(--soft-edge); border-radius: var(--radius-card); background: var(--surface); }
+.session-gate-card h1 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.025em; }
+.session-gate-card p { margin-top: 10px; color: var(--muted); }
+.session-gate-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.session-gate-actions a, .session-gate-card button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 8px 18px; border: 1px solid var(--soft-edge); border-radius: var(--radius-pill); background: var(--raised); color: var(--ink); font: 650 .875rem var(--font-ui); text-decoration: none; cursor: pointer; }
+.session-gate-actions a:first-child { border-color: #e2daff; background: var(--lilac-light); color: #231a39; }
+.session-gate-card button { margin-top: 20px; }
+.session-demo-note { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .8125rem; }

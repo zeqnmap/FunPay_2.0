@@ -12,9 +12,14 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
-export async function usePage(run, { width = 1280, motion = 'reduce' } = {}) {
+export async function usePage(run, { width = 1280, motion = 'reduce', mockSession = true } = {}) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: motion });
   page.setDefaultTimeout(6000);
+  if (mockSession) {
+    await page.route('**/api/auth/session/', async (route) => {
+      await route.fulfill({ json: { authenticated: true, user: { name: 'Алексей Шевцов', email: 'alexey@funpay-demo.ru' }, csrfToken: 'test' } });
+    });
+  }
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('response', (response) => {
